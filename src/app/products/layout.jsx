@@ -1,4 +1,4 @@
-import ShopLayout1 from "components/layouts/shop-layout-1";
+import ShopLayout3 from "components/layouts/shop-layout-3";
 
 // API FUNCTIONS
 import api from "utils/__api__/layout";
@@ -6,5 +6,5 @@ export default async function Layout1({
   children
 }) {
   const data = await api.getLayoutData();
-  return <ShopLayout1 data={data}>{children}</ShopLayout1>;
+  return <ShopLayout3 data={data}>{children}</ShopLayout3>;
 }

@@ -2,6 +2,10 @@ import { cache } from "react";
 import axios from "utils/axiosInstance";
 
 // dashboard
+const getPlatformSummary = cache(async () => {
+  const response = await axios.get("/api/admin/platform-summary");
+  return response.data;
+});
 const getAllCard = cache(async () => {
   const response = await axios.get("/api/admin/dashboard-cards");
   return response.data;
@@ -14,7 +18,6 @@ const stockOutProducts = cache(async () => {
   const response = await axios.get("/api/admin/stock-out-products");
   return response.data;
 });
-
 
 // products
 const products = cache(async () => {
@@ -34,21 +37,19 @@ const reviews = cache(async () => {
   return response.data;
 });
 
-
 // orders
 const orders = cache(async () => {
   const response = await axios.get("/api/admin/orders");
   return response.data;
 });
-const getOrder = cache(async id => {
+const getOrder = cache(async (id) => {
   const response = await axios.get("/api/admin/orders/1", {
     params: {
-      id
-    }
+      id,
+    },
   });
   return response.data;
 });
-
 
 // customers
 const customers = cache(async () => {
@@ -56,13 +57,11 @@ const customers = cache(async () => {
   return response.data;
 });
 
-
 // refund request
 const refundRequests = cache(async () => {
   const response = await axios.get("/api/admin/refund-requests");
   return response.data;
 });
-
 
 // sellers
 const sellers = cache(async () => {
@@ -96,10 +95,11 @@ export default {
   getOrder,
   customers,
   getAllCard,
+  getPlatformSummary,
   payoutRequests,
   recentPurchase,
   refundRequests,
   earningHistory,
   packagePayments,
-  stockOutProducts
+  stockOutProducts,
 };

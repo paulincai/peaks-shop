@@ -40,7 +40,7 @@ export default function OrderConfirmationPageView() {
         <h1>Your order is completed!</h1>
         <p>You will be receiving confirmation email with order details.</p>
 
-        <StyledButton color="primary" disableElevation variant="contained" className="button-link" LinkComponent={Link} href="/market-1">
+        <StyledButton color="primary" disableElevation variant="contained" className="button-link" LinkComponent={Link} href="/">
           Browse products
         </StyledButton>
       </Wrapper>

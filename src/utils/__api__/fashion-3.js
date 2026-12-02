@@ -27,11 +27,16 @@ const getBrands = cache(async () => {
   const response = await axios.get("/api/fashion-3/brands");
   return response.data;
 });
+const getCategories = cache(async () => {
+  const response = await axios.get("/api/fashion-3/categories");
+  return response.data;
+});
 export default {
   getProducts,
   getBestProducts,
   getMainCarouselData,
   getServices,
   getBlogs,
-  getBrands
+  getBrands,
+  getCategories,
 };

@@ -8,20 +8,27 @@ import Heading from "../shared/heading";
 import CategoryCard1 from "components/category-cards/category-card-1";
 
 // API FUNCTIONS
-import api from "utils/__api__/fashion-2";
+import api from "utils/__api__/fashion-3";
 export default async function Section4() {
   const categories = await api.getCategories();
-  return <Container className="mt-4">
+  return (
+    <Container className="mt-4">
       <Heading title="Shop By Category" />
 
       <Grid container spacing={3}>
-        {categories.map(item => <Grid size={{
-        md: 3,
-        sm: 6,
-        xs: 12
-      }} key={item.id}>
+        {categories.map((item) => (
+          <Grid
+            size={{
+              md: 3,
+              sm: 6,
+              xs: 12,
+            }}
+            key={item.id}
+          >
             <CategoryCard1 image={item.image} title={item.name} />
-          </Grid>)}
+          </Grid>
+        ))}
       </Grid>
-    </Container>;
+    </Container>
+  );
 }

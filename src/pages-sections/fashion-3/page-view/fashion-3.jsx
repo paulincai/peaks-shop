@@ -1,6 +1,5 @@
 
 // GLOBAL CUSTOM COMPONENTS
-import Setting from "components/settings";
 import Newsletter from "components/newsletter";
 
 // LOCAL CUSTOM COMPONENTS
@@ -60,8 +59,5 @@ export default function FashionThreePageView() {
 
       {/* POPUP NEWSLETTER FORM */}
       <Newsletter />
-
-      {/* SETTINGS IS USED ONLY FOR DEMO, YOU CAN REMOVE THIS */}
-      <Setting />
     </div>;
 }

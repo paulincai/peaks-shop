@@ -10,65 +10,105 @@ import SidebarAccordion from "./sidebar-accordion";
 // LOCAL CUSTOM HOOKS
 import { useLayout } from "../dashboard-layout-context";
 
-// SIDEBAR NAVIGATION LIST
-import { navigation } from "../dashboard-navigation";
+// SIDEBAR NAVIGATION LISTS
+import { adminNavigation, vendorNavigation } from "../dashboard-navigation";
 
 // STYLED COMPONENTS
-import { ListLabel, BadgeValue, StyledText, BulletIcon, ExternalLink, NavItemButton, ListIconWrapper } from "./styles";
+import {
+  ListLabel,
+  BadgeValue,
+  StyledText,
+  BulletIcon,
+  ExternalLink,
+  NavItemButton,
+  ListIconWrapper,
+} from "./styles";
 export default function MultiLevelMenu() {
   const pathname = usePathname();
-  const {
-    COMPACT,
-    TOP_HEADER_AREA,
-    handleCloseMobileSidebar
-  } = useLayout();
+  const { COMPACT, TOP_HEADER_AREA, handleCloseMobileSidebar } = useLayout();
 
-  
-// HANDLE ACTIVE CURRENT PAGE
-  const activeRoute = path => pathname === path ? 1 : 0;
-  const renderLevels = data => {
+  // HANDLE ACTIVE CURRENT PAGE
+  const activeRoute = (path) =>
+    pathname === path || pathname.startsWith(`${path}/`) ? 1 : 0;
+  const navigation = pathname.startsWith("/admin")
+    ? adminNavigation
+    : vendorNavigation;
+  const renderLevels = (data) => {
     return data.map((item, index) => {
       if (item.type === "label") {
-        return <ListLabel key={index} compact={COMPACT}>
+        return (
+          <ListLabel key={index} compact={COMPACT}>
             {item.label}
-          </ListLabel>;
+          </ListLabel>
+        );
       }
       if (item.children) {
-        return <SidebarAccordion key={index} item={item}>
+        return (
+          <SidebarAccordion key={index} item={item}>
             {renderLevels(item.children)}
-          </SidebarAccordion>;
+          </SidebarAccordion>
+        );
       }
       if (item.type === "extLink") {
-        return <ExternalLink key={index} href={item.path} rel="noopener noreferrer" target="_blank">
+        return (
+          <ExternalLink
+            key={index}
+            href={item.path}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
             <NavItemButton key={item.name} name="child" active={0}>
-              {item.icon ? <ListIconWrapper>
+              {item.icon ? (
+                <ListIconWrapper>
                   <item.icon />
-                </ListIconWrapper> : <span className="item-icon icon-text">{item.iconText}</span>}
+                </ListIconWrapper>
+              ) : (
+                <span className="item-icon icon-text">{item.iconText}</span>
+              )}
 
               <StyledText compact={COMPACT}>{item.name}</StyledText>
 
-              {item.badge ? <BadgeValue compact={COMPACT}>{item.badge.value}</BadgeValue> : null}
+              {item.badge ? (
+                <BadgeValue compact={COMPACT}>{item.badge.value}</BadgeValue>
+              ) : null}
             </NavItemButton>
-          </ExternalLink>;
+          </ExternalLink>
+        );
       }
-      return <Link key={index} href={item.path} passHref>
-          <NavItemButton className="navItem" active={activeRoute(item.path)} onClick={handleCloseMobileSidebar}>
-            {item?.icon ? <ListIconWrapper>
+      return (
+        <Link key={index} href={item.path} passHref>
+          <NavItemButton
+            className="navItem"
+            active={activeRoute(item.path)}
+            onClick={handleCloseMobileSidebar}
+          >
+            {item?.icon ? (
+              <ListIconWrapper>
                 <item.icon />
-              </ListIconWrapper> : <BulletIcon active={activeRoute(item.path)} />}
+              </ListIconWrapper>
+            ) : (
+              <BulletIcon active={activeRoute(item.path)} />
+            )}
 
             <StyledText compact={COMPACT}>{item.name}</StyledText>
 
-            {item.badge ? <BadgeValue compact={COMPACT}>{item.badge.value}</BadgeValue> : null}
+            {item.badge ? (
+              <BadgeValue compact={COMPACT}>{item.badge.value}</BadgeValue>
+            ) : null}
           </NavItemButton>
-        </Link>;
+        </Link>
+      );
     });
   };
-  return <OverlayScrollbar sx={{
-    px: 2,
-    overflowX: "hidden",
-    maxHeight: `calc(100vh - ${TOP_HEADER_AREA}px)`
-  }}>
+  return (
+    <OverlayScrollbar
+      sx={{
+        px: 2,
+        overflowX: "hidden",
+        maxHeight: `calc(100vh - ${TOP_HEADER_AREA}px)`,
+      }}
+    >
       {renderLevels(navigation)}
-    </OverlayScrollbar>;
+    </OverlayScrollbar>
+  );
 }
