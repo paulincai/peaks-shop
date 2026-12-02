@@ -1,4 +1,4 @@
-const DEFAULT_SCOPES = "openid profile email";
+const DEFAULT_SCOPES = "openid email";
 const EXAMPLE_AUTH_SECRET = "replace-with-at-least-32-random-characters";
 
 function normalizeUrl(value) {
