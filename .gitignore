@@ -1,0 +1,14 @@
+node_modules/
+package-lock.json
+.env*.local
+/.deploy
+
+.idea
+.idea/*
+*.xml
+settings.json
+.DS_Store
+server/private
+.npmrc
+.next
+.next/*
