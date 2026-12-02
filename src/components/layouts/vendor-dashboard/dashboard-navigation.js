@@ -77,7 +77,7 @@ export const adminNavigation = [
   {
     name: "Logout",
     icon: duotone.Session,
-    path: "/",
+    path: "/api/auth/logout",
   },
 ];
 
@@ -137,6 +137,6 @@ export const vendorNavigation = [
   {
     name: "Logout",
     icon: duotone.Session,
-    path: "/",
+    path: "/api/auth/logout",
   },
 ];

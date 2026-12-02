@@ -102,7 +102,9 @@ export default function AccountPopover() {
         <MenuItem>My Orders</MenuItem>
         <MenuItem>Settings</MenuItem>
         <Divider />
-        <MenuItem>Logout</MenuItem>
+        <MenuItem component="a" href="/api/auth/logout">
+          Logout
+        </MenuItem>
       </Menu>
     </div>
   );

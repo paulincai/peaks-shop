@@ -1,71 +1,43 @@
 "use client";
 
+import Alert from "@mui/material/Alert";
 import LoadingButton from "@mui/lab/LoadingButton";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
+import Typography from "@mui/material/Typography";
 
-// GLOBAL CUSTOM COMPONENTS
-import { TextField, FormProvider } from "components/form-hook";
+export default function LoginPageView({ next = "/", error = null }) {
+  const loginHref =
+    next && next !== "/"
+      ? `/api/auth/login?next=${encodeURIComponent(next)}`
+      : "/api/auth/login";
 
-// LOCAL CUSTOM COMPONENTS
-import Label from "../components/label";
-import EyeToggleButton from "../components/eye-toggle-button";
+  return (
+    <>
+      {error ? (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Sign-in failed. Please try again.
+        </Alert>
+      ) : null}
 
-// LOCAL CUSTOM HOOK
-import usePasswordVisible from "../use-password-visible";
-export default function LoginPageView() {
-  const {
-    visiblePassword,
-    togglePasswordVisible
-  } = usePasswordVisible();
+      <Typography
+        variant="body1"
+        color="text.secondary"
+        textAlign="center"
+        sx={{ mb: 3 }}
+      >
+        Sign in with your organization account to continue.
+      </Typography>
 
-  
-// LOGIN FORM FIELDS INITIAL VALUES
-  const initialValues = {
-    email: "",
-    password: ""
-  };
-
-  
-// LOGIN FORM FIELD VALIDATION SCHEMA
-  const validationSchema = yup.object().shape({
-    password: yup.string().required("Password is required"),
-    email: yup.string().email("Invalid Email Address").required("Email is required")
-  });
-  const methods = useForm({
-    defaultValues: initialValues,
-    resolver: yupResolver(validationSchema)
-  });
-  const {
-    handleSubmit,
-    formState: {
-      isSubmitting
-    }
-  } = methods;
-
-  
-// FORM SUBMIT HANDLER
-  const handleSubmitForm = handleSubmit(values => {
-    alert(JSON.stringify(values, null, 2));
-  });
-  return <FormProvider methods={methods} onSubmit={handleSubmitForm}>
-      <div className="mb-1">
-        <Label>Email or Phone Number</Label>
-        <TextField fullWidth name="email" size="small" type="email" placeholder="exmple@mail.com" />
-      </div>
-
-      <div className="mb-2">
-        <Label>Password</Label>
-        <TextField fullWidth size="small" name="password" autoComplete="on" placeholder="*********" type={visiblePassword ? "text" : "password"} slotProps={{
-        input: {
-          endAdornment: <EyeToggleButton show={visiblePassword} click={togglePasswordVisible} />
-        }
-      }} />
-      </div>
-
-      <LoadingButton fullWidth size="large" type="submit" color="primary" variant="contained" loading={isSubmitting}>
-        Login
+      <LoadingButton
+        fullWidth
+        size="large"
+        type="button"
+        color="primary"
+        variant="contained"
+        component="a"
+        href={loginHref}
+      >
+        Continue with touriel-oidc
       </LoadingButton>
-    </FormProvider>;
+    </>
+  );
 }

@@ -75,27 +75,39 @@ export default function MultiLevelMenu() {
           </ExternalLink>
         );
       }
+      const navItem = (
+        <NavItemButton
+          className="navItem"
+          active={activeRoute(item.path)}
+          onClick={handleCloseMobileSidebar}
+        >
+          {item?.icon ? (
+            <ListIconWrapper>
+              <item.icon />
+            </ListIconWrapper>
+          ) : (
+            <BulletIcon active={activeRoute(item.path)} />
+          )}
+
+          <StyledText compact={COMPACT}>{item.name}</StyledText>
+
+          {item.badge ? (
+            <BadgeValue compact={COMPACT}>{item.badge.value}</BadgeValue>
+          ) : null}
+        </NavItemButton>
+      );
+
+      if (item.path?.startsWith("/api/")) {
+        return (
+          <a key={index} href={item.path}>
+            {navItem}
+          </a>
+        );
+      }
+
       return (
         <Link key={index} href={item.path} passHref>
-          <NavItemButton
-            className="navItem"
-            active={activeRoute(item.path)}
-            onClick={handleCloseMobileSidebar}
-          >
-            {item?.icon ? (
-              <ListIconWrapper>
-                <item.icon />
-              </ListIconWrapper>
-            ) : (
-              <BulletIcon active={activeRoute(item.path)} />
-            )}
-
-            <StyledText compact={COMPACT}>{item.name}</StyledText>
-
-            {item.badge ? (
-              <BadgeValue compact={COMPACT}>{item.badge.value}</BadgeValue>
-            ) : null}
-          </NavItemButton>
+          {navItem}
         </Link>
       );
     });

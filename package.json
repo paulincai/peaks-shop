@@ -3,13 +3,14 @@
   "version": "6.2.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "dev:debug": "next dev --inspect",
+    "dev": "next dev --port 3012",
+    "dev:debug": "next dev --port 3012 --inspect",
     "build": "next build",
     "start": "next start",
     "set-root": "bazaar set-root",
     "lint": "eslint .",
     "db:check": "node --env-file-if-exists=.env.local scripts/check-mongodb.mjs",
+    "auth:secret": "node scripts/generate-auth-secret.mjs",
     "fix:prettier": "prettier --write . '!.next' '!.node_modules' '!tools/output/**/.next'"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "i18next": "^25.1.2",
+    "jose": "^6.2.19",
     "lodash": "^4.17.21",
     "mongoose": "^9.13.1",
     "next": "^16.4.6",
