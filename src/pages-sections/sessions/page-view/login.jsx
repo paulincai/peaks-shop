@@ -1,10 +1,14 @@
 "use client";
 
 import Alert from "@mui/material/Alert";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 
-export default function LoginPageView({ next = "/", error = null }) {
+export default function LoginPageView({
+  next = "/",
+  error = null,
+  errorDescription = null,
+}) {
   const loginHref =
     next && next !== "/"
       ? `/api/auth/login?next=${encodeURIComponent(next)}`
@@ -15,6 +19,11 @@ export default function LoginPageView({ next = "/", error = null }) {
       {error ? (
         <Alert severity="error" sx={{ mb: 2 }}>
           Sign-in failed. Please try again.
+          {errorDescription ? (
+            <Typography variant="body2" sx={{ mt: 1 }}>
+              {errorDescription}
+            </Typography>
+          ) : null}
         </Alert>
       ) : null}
 
@@ -27,7 +36,7 @@ export default function LoginPageView({ next = "/", error = null }) {
         Sign in with your organization account to continue.
       </Typography>
 
-      <LoadingButton
+      <Button
         fullWidth
         size="large"
         type="button"
@@ -37,7 +46,7 @@ export default function LoginPageView({ next = "/", error = null }) {
         href={loginHref}
       >
         Continue with touriel-oidc
-      </LoadingButton>
+      </Button>
     </>
   );
 }

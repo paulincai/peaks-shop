@@ -15,5 +15,16 @@ export default async function Login({ searchParams }) {
   const params = await searchParams;
   const next = typeof params?.next === "string" ? params.next : "/";
   const error = typeof params?.error === "string" ? params.error : null;
-  return <LoginPageView next={next} error={error} />;
+  const errorDescription =
+    process.env.NODE_ENV !== "production" &&
+    typeof params?.error_description === "string"
+      ? params.error_description
+      : null;
+  return (
+    <LoginPageView
+      next={next}
+      error={error}
+      errorDescription={errorDescription}
+    />
+  );
 }

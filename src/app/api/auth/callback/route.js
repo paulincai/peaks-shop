@@ -17,9 +17,17 @@ import {
 
 export const dynamic = "force-dynamic";
 
-function loginErrorUrl(appUrl, reason) {
+function providerDetailsEnabled() {
+  return process.env.NODE_ENV !== "production";
+}
+
+function loginErrorUrl(appUrl, reason, description) {
   const url = new URL("/login", appUrl);
   url.searchParams.set("error", reason);
+
+  if (providerDetailsEnabled() && description) {
+    url.searchParams.set("error_description", description);
+  }
 
   return url;
 }
@@ -63,9 +71,9 @@ export async function GET(request) {
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const transactionToken = request.cookies.get(TRANSACTION_COOKIE)?.value;
-  const fail = (reason) => {
+  const fail = (reason, description) => {
     const response = NextResponse.redirect(
-      loginErrorUrl(config.appUrl, reason),
+      loginErrorUrl(config.appUrl, reason, description),
     );
 
     response.cookies.delete(TRANSACTION_COOKIE);
@@ -74,13 +82,17 @@ export async function GET(request) {
   };
 
   if (oidcError) {
+    const description = url.searchParams.get("error_description");
     console.error(
       "[auth] touriel-oidc returned an error:",
       oidcError,
-      url.searchParams.get("error_description"),
+      description,
     );
 
-    return fail("provider_error");
+    return fail(
+      "provider_error",
+      description ? `${oidcError}: ${description}` : oidcError,
+    );
   }
 
   if (!code || !state || !transactionToken) return fail("invalid_callback");
@@ -139,6 +151,6 @@ export async function GET(request) {
   } catch (error) {
     console.error("[auth] touriel-oidc callback failed:", error);
 
-    return fail("callback_failed");
+    return fail("callback_failed", error?.message || String(error));
   }
 }
