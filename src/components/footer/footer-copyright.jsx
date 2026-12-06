@@ -20,7 +20,7 @@ export default function FooterCopyright({
         sm: 10,
         md: 2
       }}>
-          <p>© {new Date().getFullYear()} By UI Lib. All rights reserved.</p>
+          <p>All rights reserved. © {new Date().getFullYear()} Peaks Sports.</p>
           {children}
         </FlexBetween>
       </Container>

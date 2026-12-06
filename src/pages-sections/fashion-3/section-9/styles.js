@@ -10,7 +10,7 @@ export const BannerWrapper = styled("div")(() => ({
   position: "relative",
   alignItems: "flex-end",
   justifyContent: "center",
-  backgroundColor: "#F891A9",
+  backgroundColor: "#F05B2D",
   ":before": {
     top: 0,
     left: 0,

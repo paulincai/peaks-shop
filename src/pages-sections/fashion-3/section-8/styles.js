@@ -12,7 +12,7 @@ export const RootStyle = styled("div")(({
   position: "relative",
   alignItems: "flex-end",
   justifyContent: "center",
-  backgroundColor: "#F891A9",
+  backgroundColor: "#F05B2D",
   ":before": {
     top: 0,
     left: 0,
@@ -20,7 +20,7 @@ export const RootStyle = styled("div")(({
     width: "100%",
     height: "100%",
     position: "absolute",
-    background: "linear-gradient(180deg, rgba(252, 196, 209, 0.00) 53.41%, #F891A9 100%)"
+    background: "linear-gradient(180deg, rgba(240, 91, 45, 0.00) 53.41%, #F05B2D 100%)"
   },
   p: {
     textDecoration: "underline"
