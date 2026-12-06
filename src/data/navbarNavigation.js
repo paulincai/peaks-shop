@@ -118,7 +118,7 @@ const navbarNavigation = [
       },
       {
         title: "Shop Owner",
-        url: "/vendor/dashboard",
+        url: "/vendor",
       },
       {
         title: "Products",

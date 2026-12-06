@@ -140,6 +140,14 @@ export default function HeaderAccount() {
         <MenuItem component={Link} href="/profile">
           Profile
         </MenuItem>
+        {user.shop?.slug ? (
+          <MenuItem
+            component={Link}
+            href={`/vendor/${user.shop.slug}/dashboard`}
+          >
+            {user.shop.name ? `Manage ${user.shop.name}` : "Manage shop"}
+          </MenuItem>
+        ) : null}
         <MenuItem component={Link} href="/orders">
           My Orders
         </MenuItem>

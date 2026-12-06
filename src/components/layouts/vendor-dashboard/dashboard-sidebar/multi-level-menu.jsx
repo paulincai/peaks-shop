@@ -10,11 +10,7 @@ import SidebarAccordion from "./sidebar-accordion";
 // LOCAL CUSTOM HOOKS
 import { useLayout } from "../dashboard-layout-context";
 
-// SIDEBAR NAVIGATION LISTS
-import { adminNavigation, vendorNavigation } from "../dashboard-navigation";
-
-// AUTH USER TYPES
-import { USER_TYPES } from "lib/auth/roles";
+import { adminNavigation, getVendorNavigation } from "../dashboard-navigation";
 
 // STYLED COMPONENTS
 import {
@@ -28,20 +24,22 @@ import {
 } from "./styles";
 export default function MultiLevelMenu() {
   const pathname = usePathname();
-  const { COMPACT, TOP_HEADER_AREA, user, handleCloseMobileSidebar } =
+  const { COMPACT, TOP_HEADER_AREA, shop, handleCloseMobileSidebar } =
     useLayout();
 
   // HANDLE ACTIVE CURRENT PAGE
   const activeRoute = (path) =>
     pathname === path || pathname.startsWith(`${path}/`) ? 1 : 0;
-  const navigation =
-    user?.userType === USER_TYPES.VENDOR_ADMIN
-      ? vendorNavigation
-      : user?.userType === USER_TYPES.PLATFORM_ADMIN
-        ? adminNavigation
-        : pathname.startsWith("/admin")
-          ? adminNavigation
-          : vendorNavigation;
+
+  // The vendor chrome is rendered by the per-shop layout, which resolves the
+  // shop server-side and passes it through the layout context. Fall back to the
+  // slug in the URL so navigation links stay scoped even before that resolves.
+  const shopSlug =
+    shop?.slug || pathname.match(/^\/vendor\/([^/]+)/)?.[1] || null;
+  const isVendorArea = pathname === "/vendor" || pathname.startsWith("/vendor/");
+  const navigation = isVendorArea
+    ? getVendorNavigation(shopSlug)
+    : adminNavigation;
   const renderLevels = (data) => {
     return data.map((item, index) => {
       if (item.type === "label") {

@@ -28,5 +28,6 @@ export async function getCurrentUser() {
     name: session.name || "",
     role: session.role || null,
     userType: getUserType(session),
+    shop: session.shop || null,
   };
 }

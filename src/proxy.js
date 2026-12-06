@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { isPlatformAdmin, isVendorAdmin } from "./lib/auth/roles";
+import { isPlatformAdmin } from "./lib/auth/roles";
 import { SESSION_COOKIE, unseal } from "./lib/auth/session";
 
 function matchesPath(pathname, prefix) {
@@ -33,9 +33,10 @@ export default async function proxy(request) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 
-  if (matchesPath(pathname, "/vendor") && !isVendorAdmin(session)) {
-    return new NextResponse("Forbidden", { status: 403 });
-  }
+  // The /vendor area is scoped per shop, so its authorization lives in the
+  // per-shop layout (/vendor/[shopSlug]/layout), which re-resolves the shop from
+  // the URL and re-checks live membership. Here we only require a session, which
+  // the check above already enforced.
 
   return NextResponse.next();
 }
@@ -44,6 +45,8 @@ export const config = {
   matcher: [
     "/admin/:path*",
     "/vendor/:path*",
+    "/shops/create",
+    "/shops/create/:path*",
     "/profile/:path*",
     "/orders/:path*",
     "/address/:path*",

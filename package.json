@@ -5,11 +5,13 @@
   "scripts": {
     "dev": "next dev --port 3012",
     "dev:debug": "next dev --port 3012 --inspect",
+    "dev:secrets": "node scripts/dev-with-secrets.mjs",
     "build": "next build",
     "start": "next start",
     "set-root": "bazaar set-root",
     "lint": "eslint .",
     "db:check": "node scripts/check-mongodb.mjs",
+    "shops:backfill": "node scripts/backfill-vendor-shops.mjs",
     "auth:secret": "node scripts/generate-auth-secret.mjs",
     "fix:prettier": "prettier --write . '!.next' '!.node_modules' '!tools/output/**/.next'"
   },

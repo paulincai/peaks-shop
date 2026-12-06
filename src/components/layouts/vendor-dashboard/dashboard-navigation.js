@@ -82,62 +82,71 @@ export const adminNavigation = [
   },
 ];
 
-export const vendorNavigation = [
-  { type: "label", label: "Shop Owner" },
-  {
-    name: "Dashboard",
-    icon: duotone.Dashboard,
-    path: "/vendor/dashboard",
-  },
-  {
-    name: "Earnings",
-    icon: duotone.ProjectChart,
-    children: [
-      { name: "Earning History", path: "/vendor/earning-history" },
-      { name: "Payouts", path: "/vendor/payouts" },
-      { name: "Payout Request", path: "/vendor/payout-requests" },
-      { name: "Payout Settings", path: "/vendor/payout-settings" },
-    ],
-  },
-  {
-    name: "Refund Request",
-    icon: duotone.Refund,
-    path: "/vendor/refund-request",
-  },
-  {
-    name: "Reviews",
-    icon: duotone.Review,
-    path: "/vendor/reviews",
-  },
-  {
-    name: "Shop Setting",
-    icon: duotone.SiteSetting,
-    path: "/vendor/shop-settings",
-  },
-  {
-    name: "Support Tickets",
-    icon: duotone.ElementHub,
-    path: "/vendor/support-tickets",
-  },
-  {
-    name: "Account Settings",
-    icon: duotone.AccountSetting,
-    path: "/vendor/account-settings",
-  },
-  {
-    name: "Site Settings",
-    icon: duotone.SiteSetting,
-    path: "/vendor/site-settings",
-  },
-  { type: "label", label: "Account" },
-  {
-    name: "Visit Store",
-    icon: duotone.SiteSetting,
-    path: "/",
-  },
-  {
-    name: "Logout",
-    icon: duotone.Session,
-    path: LOGOUT_PATH,
-  },
-];
+export function getVendorNavigation(shopSlug) {
+  const base = shopSlug ? `/vendor/${shopSlug}` : "/vendor";
+
+  return [
+    { type: "label", label: "Shop Owner" },
+    {
+      name: "Dashboard",
+      icon: duotone.Dashboard,
+      path: `${base}/dashboard`,
+    },
+    {
+      name: "Create Shop",
+      icon: duotone.Seller,
+      path: "/shops/create",
+    },
+    {
+      name: "Earnings",
+      icon: duotone.ProjectChart,
+      children: [
+        { name: "Earning History", path: `${base}/earning-history` },
+        { name: "Payouts", path: `${base}/payouts` },
+        { name: "Payout Request", path: `${base}/payout-requests` },
+        { name: "Payout Settings", path: `${base}/payout-settings` },
+      ],
+    },
+    {
+      name: "Refund Request",
+      icon: duotone.Refund,
+      path: `${base}/refund-request`,
+    },
+    {
+      name: "Reviews",
+      icon: duotone.Review,
+      path: `${base}/reviews`,
+    },
+    {
+      name: "Shop Setting",
+      icon: duotone.SiteSetting,
+      path: `${base}/shop-settings`,
+    },
+    {
+      name: "Support Tickets",
+      icon: duotone.ElementHub,
+      path: `${base}/support-tickets`,
+    },
+    {
+      name: "Account Settings",
+      icon: duotone.AccountSetting,
+      path: `${base}/account-settings`,
+    },
+    {
+      name: "Site Settings",
+      icon: duotone.SiteSetting,
+      path: `${base}/site-settings`,
+    },
+    { type: "label", label: "Account" },
+    {
+      name: "Visit Store",
+      icon: duotone.SiteSetting,
+      path: shopSlug ? `/shops/${shopSlug}` : "/shops",
+    },
+    {
+      name: "Logout",
+      icon: duotone.Session,
+      path: LOGOUT_PATH,
+    },
+  ];
+}

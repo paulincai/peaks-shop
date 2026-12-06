@@ -9,6 +9,7 @@ import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import FavoriteBorder from "@mui/icons-material/FavoriteBorder";
 import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
+import Storefront from "@mui/icons-material/Storefront";
 
 // STYLED COMPONENTS
 import { StyledLink } from "./styles";
@@ -18,7 +19,8 @@ const icons = {
   PlaceOutlined,
   PersonOutlined,
   FavoriteBorder,
-  ShoppingBagOutlined
+  ShoppingBagOutlined,
+  Storefront
 };
 
 

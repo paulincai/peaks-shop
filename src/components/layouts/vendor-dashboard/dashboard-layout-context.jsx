@@ -11,7 +11,8 @@ const LayoutContext = createContext({});
 export const useLayout = () => useContext(LayoutContext);
 export const LayoutProvider = ({
   children,
-  user = null
+  user = null,
+  shop = null
 }) => {
   const [isSidebarHover, setIsSidebarHover] = useState(false);
   const [sidebarCompact, setSidebarCompact] = useState(false);
@@ -37,6 +38,7 @@ export const LayoutProvider = ({
     COMPACT,
     TOP_HEADER_AREA,
     user,
+    shop,
     sidebarCompact,
     isSidebarHover,
     showMobileSideBar,

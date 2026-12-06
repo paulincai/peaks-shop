@@ -27,7 +27,7 @@ const Divider = styled("div")(({ theme }) => ({
   border: `1px dashed ${theme.palette.grey[200]}`,
 }));
 export default function AccountPopover() {
-  const { user } = useLayout();
+  const { user, shop } = useLayout();
   const displayName = user?.name || user?.email || "Account";
   const roleName = ROLE_LABELS[user?.userType] || "Account";
   const [anchorEl, setAnchorEl] = useState(null);
@@ -103,7 +103,7 @@ export default function AccountPopover() {
               color: "grey.500",
             }}
           >
-            {roleName}
+            {shop?.name ? `${roleName} · ${shop.name}` : roleName}
           </Typography>
         </Box>
 

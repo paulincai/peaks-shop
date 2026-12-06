@@ -9,11 +9,13 @@ import { exchangeCode, fetchUserInfo, verifyIdToken } from "lib/auth/oidc";
 import { LOGOUT_PATH } from "lib/auth/paths";
 import { USER_TYPES } from "lib/auth/roles";
 import { provisionUser } from "lib/auth/users";
+import { getVendorMembership, toSessionShop } from "lib/shops";
 import {
   ID_TOKEN_COOKIE,
   SESSION_COOKIE,
-  SESSION_MAX_AGE,
   TRANSACTION_COOKIE,
+  createSession,
+  remainingSessionMaxAge,
   seal,
   unseal,
 } from "lib/auth/session";
@@ -122,6 +124,7 @@ export async function GET(request) {
       userInfo.sub && userInfo.sub === idTokenClaims.sub ? userInfo : {};
     const claims = sessionClaims(idTokenClaims, boundUserInfo);
     let role = USER_TYPES.CUSTOMER;
+    let shop = null;
 
     try {
       const user = await provisionUser({
@@ -131,6 +134,18 @@ export async function GET(request) {
       });
 
       role = user?.role || USER_TYPES.CUSTOMER;
+
+      // Vendor access comes from owning or administering a shop, not from being
+      // plain staff of one. Platform admins keep their role and are not scoped
+      // to a shop.
+      if (role !== USER_TYPES.PLATFORM_ADMIN) {
+        const membership = await getVendorMembership(claims.sub);
+
+        if (membership) {
+          role = USER_TYPES.VENDOR_ADMIN;
+          shop = toSessionShop(membership.shop, membership.role);
+        }
+      }
     } catch (error) {
       console.error(
         "[auth] failed to provision user; defaulting to customer:",
@@ -138,7 +153,13 @@ export async function GET(request) {
       );
     }
 
-    const session = { ...claims, role };
+    const session = createSession({
+      sub: claims.sub,
+      email: claims.email,
+      name: claims.name,
+      role,
+      shop,
+    });
     const requestedArea = transaction.next.startsWith("/admin")
       ? USER_TYPES.PLATFORM_ADMIN
       : transaction.next.startsWith("/vendor")
@@ -150,13 +171,7 @@ export async function GET(request) {
         `[auth] user role "${role}" requested ${transaction.next}; access will be denied.`,
       );
     }
-    const tokenLifetime = idTokenClaims.exp
-      ? idTokenClaims.exp - Math.floor(Date.now() / 1000)
-      : SESSION_MAX_AGE;
-    const sessionMaxAge = Math.max(
-      60,
-      Math.min(SESSION_MAX_AGE, tokenLifetime),
-    );
+    const sessionMaxAge = remainingSessionMaxAge(idTokenClaims.exp);
     const response = NextResponse.redirect(
       new URL(safeRedirectPath(transaction.next), config.appUrl),
     );

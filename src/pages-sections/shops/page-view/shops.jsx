@@ -1,6 +1,10 @@
 import Grid from "@mui/material/Grid";
+import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
+
+// GLOBAL CUSTOM COMPONENTS
+import { FlexBetween } from "components/flex-box";
 
 // LOCAL CUSTOM COMPONENT
 import ShopCard from "../shop-card";
@@ -22,11 +26,17 @@ export default function ShopsPageView({
   shops
 }) {
   return <Container className="mt-2 mb-3">
-      <Typography variant="h2" sx={{
-      mb: 3
-    }}>
-        All Shops
-      </Typography>
+      <FlexBetween sx={{ mb: 3 }} gap={2}>
+        <Typography variant="h2">All Shops</Typography>
+
+        <Button
+          href="/shops/create"
+          color="primary"
+          variant="contained"
+        >
+          Open your shop
+        </Button>
+      </FlexBetween>
 
       {/* ALL SHOP LIST AREA */}
       <Grid container spacing={3}>

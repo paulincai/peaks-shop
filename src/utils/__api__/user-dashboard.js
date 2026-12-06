@@ -34,5 +34,12 @@ const MENUS = [{
     href: "/payment-methods",
     title: "Payment Methods"
   }]
+}, {
+  title: "SELLING",
+  list: [{
+    icon: "Storefront",
+    href: "/shops/create",
+    title: "Open a Shop"
+  }]
 }];
 export const getNavigation = cache(async () => MENUS);

@@ -15,3 +15,5 @@ server/private
 firebase-debug.log
 .next
 .next/*
+.vercel
+.env*
