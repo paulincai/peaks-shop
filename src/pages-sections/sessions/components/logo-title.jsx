@@ -5,10 +5,10 @@ import Typography from "@mui/material/Typography";
 import FlexRowCenter from "components/flex-box/flex-row-center";
 
 // IMPORT IMAGES
-import logo from "../../../../public/assets/images/bazaar-black-sm.svg";
+import logo from "../../../../public/peaks-logo-black.png";
 export default function LogoWithTitle() {
   return <FlexRowCenter flexDirection="column" gap={1.5} mb={4}>
-      <Image src={logo} alt="bazaar" />
-      <Typography variant="h5">Welcome To Bazaar</Typography>
+      <Image src={logo} alt="peaks" width={180} height={57} />
+      <Typography variant="h5">Welcome to Peaks Sports</Typography>
     </FlexRowCenter>;
 }

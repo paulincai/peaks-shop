@@ -8,8 +8,7 @@ export default function LoginBottom() {
       textAlign="center"
       mt={3}
     >
-      Access is managed by touriel-oidc. Contact your administrator if you need
-      an account.
+      Access is managed by Touriel OIDC.
     </Typography>
   );
 }

@@ -12,10 +12,8 @@ import Place from "@mui/icons-material/Place";
 import { FlexBetween, FlexBox } from "components/flex-box";
 
 // CUSTOM ICON COMPONENTS
-import TwitterFilled from "icons/TwitterFilled";
-import YoutubeFilled from "icons/YoutubeFilled";
-import FacebookFilled from "icons/FacebookFilled";
-import InstagramFilled from "icons/InstagramFilled";
+import Instagram from "icons/Instagram";
+import Youtube from "icons/Youtube";
 
 // CUSTOM DATA MODEL
 
@@ -37,17 +35,19 @@ export default function ShopIntroCard({
     socialLinks
   } = shop;
   const socials = [{
-    Icon: FacebookFilled,
-    url: socialLinks.facebook
-  }, {
-    Icon: TwitterFilled,
-    url: socialLinks.twitter
-  }, {
-    Icon: YoutubeFilled,
-    url: socialLinks.youtube
-  }, {
-    Icon: InstagramFilled,
+    Icon: Instagram,
+    size: {
+      width: 24,
+      height: 24
+    },
     url: socialLinks.instagram
+  }, {
+    Icon: Youtube,
+    size: {
+      width: 32,
+      height: 23
+    },
+    url: socialLinks.youtube
   }];
   return <Card sx={{
     mb: 4,
@@ -85,10 +85,12 @@ export default function ShopIntroCard({
             <FlexBox my={1} gap={1.5}>
               {socials.map(({
               Icon,
+              size,
               url
             }, index) => url ? <a href={url} target="_blank" rel="noreferrer noopener" key={index}>
                     <Icon sx={{
-                fontSize: 27
+                color: "grey.700",
+                ...size
               }} />
                   </a> : null)}
             </FlexBox>

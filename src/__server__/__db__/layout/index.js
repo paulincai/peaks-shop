@@ -17,7 +17,7 @@ export const LayoutEndpoints = Mock => {
         footer: {
           appStoreUrl: "#",
           playStoreUrl: "#",
-          logo: "/assets/images/logo.svg",
+          logo: "/peaks-logo-black.png",
           contact: db.footerContact,
           about: db.footerAboutLinks,
           socials: db.footerSocialLinks,
@@ -27,7 +27,7 @@ export const LayoutEndpoints = Mock => {
         mobileNavigation: {
           version1: db.mobileNavigation,
           version2: db.mobileNavigationTwo,
-          logo: "/assets/images/bazaar-black-sm.svg"
+          logo: "/peaks-logo-black.png"
         },
         topbar: {
           label: "HOT",
@@ -39,7 +39,7 @@ export const LayoutEndpoints = Mock => {
           categories: db.categories,
           categoryMenus: categoryMenus,
           navigation: navbarNavigation,
-          logo: "/assets/images/logo2.svg"
+          logo: "/peaks-logo-black.png"
         }
       }];
     } catch (err) {

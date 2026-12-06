@@ -3,9 +3,6 @@
 import FlexBox from "components/flex-box/flex-box";
 import IconComponent from "components/IconComponent";
 
-// STYLED COMPONENTS
-import { StyledIconButton } from "./styles";
-
 
 // ==============================================================
 
@@ -17,28 +14,32 @@ export default function FooterSocialLinks({
   links
 }) {
   const {
-    twitter,
-    facebook,
     instagram,
-    youtube,
-    google
+    youtube
   } = links;
-  return <FlexBox className="flex" mx={-0.625}>
-      {twitter ? <LinkItem variant={variant} icon="Twitter" url={twitter} /> : null}
-      {facebook ? <LinkItem variant={variant} icon="Facebook" url={facebook} /> : null}
-      {instagram ? <LinkItem variant={variant} icon="Instagram" url={instagram} /> : null}
-      {youtube ? <LinkItem variant={variant} icon="Youtube" url={youtube} /> : null}
-      {google ? <LinkItem variant={variant} icon="Google" url={google} /> : null}
+  const color = variant === "dark" ? "grey.700" : "white";
+  return <FlexBox className="flex" mx={-0.625} color={color}>
+      {instagram ? <LinkItem icon="Instagram" url={instagram} /> : null}
+      {youtube ? <LinkItem icon="Youtube" url={youtube} /> : null}
     </FlexBox>;
 }
 function LinkItem({
   url,
-  icon,
-  variant
+  icon
 }) {
-  return <a href={url} target="_blank" rel="noreferrer noopenner">
-      <StyledIconButton variant={variant}>
-        <IconComponent icon={icon} fontSize="inherit" className="icon" />
-      </StyledIconButton>
+  const size = icon === "Youtube" ? {
+    width: 26,
+    height: 19
+  } : {
+    width: 20,
+    height: 20
+  };
+  return <a href={url} target="_blank" rel="noreferrer noopenner" style={{
+    display: "inline-flex"
+  }}>
+      <IconComponent icon={icon} sx={{
+      mx: 0.5,
+      ...size
+    }} />
     </a>;
 }

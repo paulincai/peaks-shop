@@ -8,9 +8,8 @@ import ShoppingBagOutlined from "icons/ShoppingBagOutlined";
 
 // TOP BAR SOCIAL LINKS
 export const topbarSocialLinks = {
-  facebook: "https://www.facebook.com/",
-  twitter: "https://twitter.com/",
-  instagram: "https://www.instagram.com/"
+  instagram: "https://www.instagram.com/peaks_sports/",
+  youtube: "https://www.youtube.com/@PeaksSports"
 };
 
 
@@ -131,10 +130,7 @@ export const footerCustomerCareLinks = [{
   url: "#"
 }];
 export const footerSocialLinks = {
-  facebook: "https://www.facebook.com/",
-  twitter: "https://twitter.com/",
-  instagram: "https://www.instagram.com/",
-  youtube: "https://www.instagram.com/",
-  google: "https://www.instagram.com/"
+  instagram: "https://www.instagram.com/peaks_sports/",
+  youtube: "https://www.youtube.com/@PeaksSports"
 };
 export const footerDescription = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Auctor libero id et, in gravida. Sit diam duis mauris nulla cursus. Erat et lectus vel ut sollicitudin elit at amet.";

@@ -32,7 +32,7 @@ export default function Footer2({
         sm: 6
       }}>
           <Link href="/">
-            <Image alt="logo" width={105} height={50} src="/assets/images/logo.svg" style={{
+            <Image alt="logo" width={105} height={50} src="/peaks-logo-black.png" style={{
             marginBottom: "1.25rem"
           }} />
           </Link>

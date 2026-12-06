@@ -11,6 +11,8 @@
     "set-root": "bazaar set-root",
     "lint": "eslint .",
     "db:check": "node scripts/check-mongodb.mjs",
+    "db:seed": "node --no-warnings scripts/seed.mjs --dry-run",
+    "db:seed:apply": "node --no-warnings scripts/seed.mjs --yes --allow-remote",
     "shops:backfill": "node scripts/backfill-vendor-shops.mjs",
     "auth:secret": "node scripts/generate-auth-secret.mjs",
     "fix:prettier": "prettier --write . '!.next' '!.node_modules' '!tools/output/**/.next'"

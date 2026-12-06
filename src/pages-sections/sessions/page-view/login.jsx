@@ -27,25 +27,16 @@ export default function LoginPageView({
         </Alert>
       ) : null}
 
-      <Typography
-        variant="body1"
-        color="text.secondary"
-        textAlign="center"
-        sx={{ mb: 3 }}
-      >
-        Sign in with your organization account to continue.
-      </Typography>
-
       <Button
         fullWidth
-        size="large"
+        size="small"
         type="button"
         color="primary"
         variant="contained"
         component="a"
         href={loginHref}
       >
-        Continue with touriel-oidc
+        Sign In
       </Button>
     </>
   );

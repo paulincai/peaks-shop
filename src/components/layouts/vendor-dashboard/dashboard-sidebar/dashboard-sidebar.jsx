@@ -24,7 +24,7 @@ export default function DashboardSidebar() {
   if (downLg) {
     return <LayoutDrawer open={showMobileSideBar ? true : false} onClose={handleCloseMobileSidebar}>
         <Box p={2} maxHeight={TOP_HEADER_AREA}>
-          <Image alt="Logo" width={105} height={50} src="/assets/images/logo.svg" style={{
+          <Image alt="Logo" width={105} height={50} src="/peaks-logo-black.png" style={{
           marginLeft: 8
         }} />
         </Box>

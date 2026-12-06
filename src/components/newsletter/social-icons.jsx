@@ -1,35 +1,30 @@
 import IconButton from "@mui/material/IconButton";
 
-// MUI ICON COMPONENTS
-import Google from "@mui/icons-material/Google";
-import Twitter from "@mui/icons-material/Twitter";
-import Instagram from "@mui/icons-material/Instagram";
-
 // GLOBAL CUSTOM COMPONENT
 import FlexRowCenter from "components/flex-box/flex-row-center";
 
-// CUSTOM ICON COMPONENT
-import Facebook from "icons/Facebook";
+// CUSTOM ICON COMPONENTS
+import Instagram from "icons/Instagram";
+import Youtube from "icons/Youtube";
 const STYLE = {
-  fontSize: 20,
-  color: "grey.900"
+  color: "grey.800"
 };
 export default function SocialIcons() {
   return <FlexRowCenter mt={4} mb={2}>
       <IconButton>
-        <Facebook sx={STYLE} />
+        <Instagram sx={{
+        ...STYLE,
+        width: 20,
+        height: 20
+      }} />
       </IconButton>
 
       <IconButton>
-        <Twitter sx={STYLE} />
-      </IconButton>
-
-      <IconButton>
-        <Instagram sx={STYLE} />
-      </IconButton>
-
-      <IconButton>
-        <Google sx={STYLE} />
+        <Youtube sx={{
+        ...STYLE,
+        width: 26,
+        height: 19
+      }} />
       </IconButton>
     </FlexRowCenter>;
 }
