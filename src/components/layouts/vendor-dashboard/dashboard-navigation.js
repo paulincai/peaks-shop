@@ -1,4 +1,5 @@
 import duotone from "icons/duotone";
+import { LOGOUT_PATH } from "lib/auth/paths";
 
 export const adminNavigation = [
   { type: "label", label: "Platform Admin" },
@@ -77,7 +78,7 @@ export const adminNavigation = [
   {
     name: "Logout",
     icon: duotone.Session,
-    path: "/api/auth/logout",
+    path: LOGOUT_PATH,
   },
 ];
 
@@ -137,6 +138,6 @@ export const vendorNavigation = [
   {
     name: "Logout",
     icon: duotone.Session,
-    path: "/api/auth/logout",
+    path: LOGOUT_PATH,
   },
 ];

@@ -1,0 +1,46 @@
+/**
+ * Shared helpers for turning the (client-side) cart into trusted values for a
+ * Stripe PaymentIntent. Prices are supplied in major units (e.g. dollars) and
+ * converted to the smallest currency unit (cents) here, exactly once.
+ */
+
+const MAX_ITEMS = 100;
+const MAX_TEXT_LENGTH = 250;
+
+export function normalizeCartItems(items) {
+  if (!Array.isArray(items) || items.length === 0 || items.length > MAX_ITEMS) {
+    return null;
+  }
+
+  const normalized = [];
+
+  for (const item of items) {
+    const id = String(item?.id ?? "")
+      .trim()
+      .slice(0, MAX_TEXT_LENGTH);
+    const title = String(item?.title ?? "")
+      .trim()
+      .slice(0, MAX_TEXT_LENGTH);
+    const price = Number(item?.price);
+    const qty = Math.trunc(Number(item?.qty));
+
+    if (!id || !title) return null;
+    if (!Number.isFinite(price) || price <= 0) return null;
+    if (!Number.isFinite(qty) || qty < 1 || qty > 999) return null;
+
+    normalized.push({ id, title, price, qty });
+  }
+
+  return normalized;
+}
+
+export function toMinorUnits(amount) {
+  return Math.round(Number(amount) * 100);
+}
+
+export function calculateCartAmount(items) {
+  return items.reduce(
+    (total, item) => total + toMinorUnits(item.price) * item.qty,
+    0,
+  );
+}

@@ -9,7 +9,7 @@ import SideNavbarTwo from "components/page-sidenav/side-navbar-2";
 import { CategoryList } from "components/categories";
 import { MobileMenu } from "components/navbar/mobile-menu";
 import { MobileNavigationBar } from "components/mobile-navigation";
-import { Header, HeaderCart, HeaderLogin } from "components/header";
+import { Header, HeaderCart, HeaderAccount } from "components/header";
 import { MobileHeader, HeaderSearch } from "components/header/mobile-header";
 import { Topbar, TopbarLanguageSelector, TopbarSocialLinks } from "components/topbar";
 import { SearchInputWithCategory, SearchInput } from "components/search-box";
@@ -72,7 +72,7 @@ export default function ShopLayout4({
           <SearchInput />
         </HeaderSearch>
 
-        <HeaderLogin />
+        <HeaderAccount />
         <HeaderCart />
       </MobileHeader.Right>
     </MobileHeader>;
@@ -100,7 +100,7 @@ export default function ShopLayout4({
 
           <Header.Right>
             {/* HEADER LOGIN BUTTON */}
-            <HeaderLogin />
+            <HeaderAccount />
 
             {/* HEADER CART BUTTON */}
             <HeaderCart />

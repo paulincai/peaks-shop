@@ -10,6 +10,7 @@ import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 
 import { USER_TYPES } from "lib/auth/roles";
+import { LOGOUT_PATH } from "lib/auth/paths";
 
 // LOCAL CUSTOM HOOK
 import { useLayout } from "../dashboard-layout-context";
@@ -111,7 +112,7 @@ export default function AccountPopover() {
         <MenuItem>My Orders</MenuItem>
         <MenuItem>Settings</MenuItem>
         <Divider />
-        <MenuItem component="a" href="/api/auth/logout">
+        <MenuItem component="a" href={LOGOUT_PATH}>
           Logout
         </MenuItem>
       </Menu>

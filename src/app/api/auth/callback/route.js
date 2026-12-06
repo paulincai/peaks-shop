@@ -6,6 +6,7 @@ import {
   safeRedirectPath,
 } from "lib/auth/config";
 import { exchangeCode, fetchUserInfo, verifyIdToken } from "lib/auth/oidc";
+import { LOGOUT_PATH } from "lib/auth/paths";
 import { USER_TYPES } from "lib/auth/roles";
 import { provisionUser } from "lib/auth/users";
 import {
@@ -173,7 +174,7 @@ export async function GET(request) {
         config.sessionSecret,
         sessionMaxAge,
       ),
-      getCookieOptions(sessionMaxAge, "/api/auth/logout"),
+      getCookieOptions(sessionMaxAge, LOGOUT_PATH),
     );
 
     return response;

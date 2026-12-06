@@ -1,69 +1,246 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { loadStripe } from "@stripe/stripe-js";
+import {
+  Elements,
+  PaymentElement,
+  useElements,
+  useStripe,
+} from "@stripe/react-stripe-js";
 
 // MUI
+import Alert from "@mui/material/Alert";
 import Card from "@mui/material/Card";
 import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import LoadingButton from "@mui/lab/LoadingButton";
 
 // GLOBAL CUSTOM COMPONENTS
 import FlexBox from "components/flex-box/flex-box";
 
+// GLOBAL CUSTOM HOOK
+import useCart from "hooks/useCart";
+
 // LOCAL CUSTOM COMPONENTS
 import FormLabel from "./form-label";
-import CreditCardForm from "./credit-card-form";
+
+const PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = PUBLISHABLE_KEY ? loadStripe(PUBLISHABLE_KEY) : null;
+
 export default function PaymentForm() {
   const [paymentMethod, setPaymentMethod] = useState("credit-card");
-  return <Fragment>
-      <Card sx={{
-      padding: {
-        sm: 3,
-        xs: 2
-      },
-      mb: 4
-    }}>
+  const { state } = useCart();
+
+  const total = state.cart.reduce(
+    (acc, item) => acc + item.price * item.qty,
+    0,
+  );
+
+  const options = useMemo(
+    () => ({
+      mode: "payment",
+      // Deferred intent creation: Elements needs the amount/currency up front
+      // so it can render the available payment methods.
+      amount: Math.max(Math.round(total * 100), 50),
+      currency: (
+        process.env.NEXT_PUBLIC_STRIPE_CURRENCY || "usd"
+      ).toLowerCase(),
+      appearance: { theme: "stripe" },
+    }),
+    [total],
+  );
+
+  if (!stripePromise) {
+    return (
+      <Alert severity="warning">
+        Stripe is not configured. Set NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY to
+        accept card payments.
+      </Alert>
+    );
+  }
+
+  return (
+    <Elements stripe={stripePromise} options={options}>
+      <PaymentMethods
+        paymentMethod={paymentMethod}
+        setPaymentMethod={setPaymentMethod}
+      />
+    </Elements>
+  );
+}
+
+function PaymentMethods({ paymentMethod, setPaymentMethod }) {
+  const router = useRouter();
+  const stripe = useStripe();
+  const elements = useElements();
+  const { state } = useCart();
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError(null);
+
+    // Only the card flow goes through Stripe.
+    if (paymentMethod !== "credit-card") {
+      router.push("/order-confirmation");
+      return;
+    }
+
+    if (!stripe || !elements) {
+      setError("Payment is still loading. Please try again in a moment.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { error: submitError } = await elements.submit();
+      if (submitError) {
+        setError(submitError.message || "Please check your card details.");
+        return;
+      }
+
+      const response = await fetch("/api/checkout/payment-intent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: state.cart.map(({ id, title, price, qty }) => ({
+            id,
+            title,
+            price,
+            qty,
+          })),
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.clientSecret) {
+        setError(data.error || "Unable to initialize payment.");
+        return;
+      }
+
+      const { error: confirmError, paymentIntent } =
+        await stripe.confirmPayment({
+          elements,
+          clientSecret: data.clientSecret,
+          confirmParams: {
+            return_url: `${window.location.origin}/order-confirmation`,
+          },
+          redirect: "if_required",
+        });
+
+      if (confirmError) {
+        setError(confirmError.message || "Payment failed. Please try again.");
+        return;
+      }
+
+      const query = paymentIntent?.id
+        ? `?payment_intent=${paymentIntent.id}`
+        : "";
+      router.push(`/order-confirmation${query}`);
+    } catch (requestError) {
+      console.error("[checkout] Payment error:", requestError);
+      setError("Something went wrong while processing your payment.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Card sx={{ padding: { sm: 3, xs: 2 }, mb: 4 }}>
         {/* CREDIT CARD OPTION */}
-        <FormLabel name="credit-card" title="Pay with credit card" checked={paymentMethod === "credit-card"} handleChange={e => setPaymentMethod(e.target.name)} />
+        <FormLabel
+          name="credit-card"
+          title="Pay with credit card"
+          checked={paymentMethod === "credit-card"}
+          handleChange={(e) => setPaymentMethod(e.target.name)}
+        />
 
-        {paymentMethod === "credit-card" && <CreditCardForm />}
+        {paymentMethod === "credit-card" && (
+          <Fragment>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              Your card details are handled securely by Stripe.
+            </Typography>
 
-        <Divider sx={{
-        my: 3,
-        mx: -4
-      }} />
+            <PaymentElement id="payment-element" options={{ layout: "tabs" }} />
+          </Fragment>
+        )}
+
+        <Divider sx={{ my: 3, mx: -4 }} />
 
         {/* PAYPAL CARD OPTION */}
-        <FormLabel name="paypal" title="Pay with Paypal" checked={paymentMethod === "paypal"} handleChange={e => setPaymentMethod(e.target.name)} />
+        <FormLabel
+          name="paypal"
+          title="Pay with Paypal"
+          checked={paymentMethod === "paypal"}
+          handleChange={(e) => setPaymentMethod(e.target.name)}
+        />
 
-        {paymentMethod === "paypal" && <FlexBox alignItems="center" gap={2} mt={1} mb={4}>
-            <TextField fullWidth name="email" type="email" label="Paypal Email" />
+        {paymentMethod === "paypal" && (
+          <FlexBox alignItems="center" gap={2} mt={1} mb={4}>
+            <TextField
+              fullWidth
+              name="email"
+              type="email"
+              label="Paypal Email"
+            />
             <Button variant="outlined" color="primary" type="button">
               Submit
             </Button>
-          </FlexBox>}
+          </FlexBox>
+        )}
 
-        <Divider sx={{
-        my: 3,
-        mx: -4
-      }} />
+        <Divider sx={{ my: 3, mx: -4 }} />
 
         {/* CASH ON DELIVERY OPTION */}
-        <FormLabel name="cod" title="Cash On Delivery" checked={paymentMethod === "cod"} handleChange={e => setPaymentMethod(e.target.name)} />
+        <FormLabel
+          name="cod"
+          title="Cash On Delivery"
+          checked={paymentMethod === "cod"}
+          handleChange={(e) => setPaymentMethod(e.target.name)}
+        />
+
+        {error && (
+          <Alert severity="error" sx={{ mt: 3 }} role="alert">
+            {error}
+          </Alert>
+        )}
       </Card>
 
       {/* BUTTONS SECTION */}
       <Stack direction="row" spacing={3}>
-        <Button LinkComponent={Link} href="/checkout" variant="outlined" color="primary" type="button" fullWidth>
+        <Button
+          LinkComponent={Link}
+          href="/checkout"
+          variant="outlined"
+          color="primary"
+          type="button"
+          fullWidth
+        >
           Back to checkout
         </Button>
 
-        <Button LinkComponent={Link} variant="contained" color="primary" href="/orders" type="submit" fullWidth>
-          Review
-        </Button>
+        <LoadingButton
+          type="submit"
+          variant="contained"
+          color="primary"
+          fullWidth
+          loading={loading}
+          disabled={paymentMethod === "credit-card" && !stripe}
+        >
+          {paymentMethod === "credit-card" ? "Place Order" : "Review"}
+        </LoadingButton>
       </Stack>
-    </Fragment>;
+    </form>
+  );
 }

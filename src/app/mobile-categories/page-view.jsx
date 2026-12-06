@@ -11,7 +11,7 @@ import SearchInput from "components/SearchInput";
 import IconComponent from "components/IconComponent";
 import OverlayScrollbar from "components/overlay-scrollbar";
 import { MobileNavigationBar } from "components/mobile-navigation";
-import { HeaderCart, HeaderLogin } from "components/header";
+import { HeaderCart, HeaderAccount } from "components/header";
 import { MobileMenu } from "components/navbar/mobile-menu";
 import { HeaderSearch, MobileHeader } from "components/header/mobile-header";
 import renderChild from "./render-child";
@@ -50,7 +50,7 @@ export default function MobileCategoriesPageView({
               <SearchInput />
             </HeaderSearch>
 
-            <HeaderLogin />
+            <HeaderAccount />
             <HeaderCart />
           </MobileHeader.Right>
         </MobileHeader>

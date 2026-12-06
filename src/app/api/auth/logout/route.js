@@ -2,11 +2,10 @@ import { NextResponse } from "next/server";
 
 import { getOidcConfig } from "lib/auth/config";
 import { buildLogoutUrl } from "lib/auth/oidc";
+import { LOGOUT_PATH } from "lib/auth/paths";
 import { ID_TOKEN_COOKIE, SESSION_COOKIE, unseal } from "lib/auth/session";
 
 export const dynamic = "force-dynamic";
-
-const ID_TOKEN_PATH = "/api/auth/logout";
 
 export async function GET(request) {
   let target = new URL("/login", request.url);
@@ -22,12 +21,10 @@ export async function GET(request) {
 
     idToken = idTokenPayload?.idToken;
 
-    const logoutUrl = await buildLogoutUrl({
+    target = await buildLogoutUrl({
       idTokenHint: idToken,
       postLogoutRedirectUri: config.postLogoutRedirectUri,
     });
-
-    target = logoutUrl || new URL(config.postLogoutRedirectUri);
   } catch (error) {
     console.error("[auth] touriel-oidc logout failed:", error);
   }
@@ -39,7 +36,7 @@ export async function GET(request) {
     httpOnly: true,
     sameSite: "lax",
     secure: (process.env.APP_URL || "").startsWith("https://"),
-    path: ID_TOKEN_PATH,
+    path: LOGOUT_PATH,
     maxAge: 0,
   });
 

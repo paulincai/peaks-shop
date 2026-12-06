@@ -12,7 +12,7 @@ import { CategoryList } from "components/categories";
 import { Navbar, NavigationList } from "components/navbar";
 import { MobileMenu } from "components/navbar/mobile-menu";
 import { MobileNavigationBar } from "components/mobile-navigation";
-import { Header, HeaderCart, HeaderLogin } from "components/header";
+import { Header, HeaderCart, HeaderAccount } from "components/header";
 import { MobileHeader, HeaderSearch } from "components/header/mobile-header";
 import { Topbar, TopbarLanguageSelector, TopbarSocialLinks } from "components/topbar";
 import { SearchInput, SearchInputWithCategory } from "components/search-box";
@@ -49,7 +49,7 @@ export default function ShopLayout1({
           <SearchInput />
         </HeaderSearch>
 
-        <HeaderLogin />
+        <HeaderAccount />
         <HeaderCart />
       </MobileHeader.Right>
     </MobileHeader>;
@@ -77,7 +77,7 @@ export default function ShopLayout1({
 
           <Header.Right>
             {/* HEADER LOGIN BUTTON */}
-            <HeaderLogin />
+            <HeaderAccount />
 
             {/* HEADER CART BUTTON */}
             <HeaderCart />

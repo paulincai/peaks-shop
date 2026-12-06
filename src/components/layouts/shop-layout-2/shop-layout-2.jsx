@@ -8,7 +8,7 @@ import Sticky from "components/sticky";
 import { SearchInput } from "components/search-box";
 import { CategoryList } from "components/categories";
 import { MobileMenu } from "components/navbar/mobile-menu";
-import { Header, HeaderCart, HeaderLogin } from "components/header";
+import { Header, HeaderCart, HeaderAccount } from "components/header";
 import { MobileHeader, HeaderSearch } from "components/header/mobile-header";
 import { Topbar, TopbarLanguageSelector, TopbarSocialLinks } from "components/topbar";
 
@@ -44,7 +44,7 @@ export default function ShopLayout2({
           <SearchInput />
         </HeaderSearch>
 
-        <HeaderLogin />
+        <HeaderAccount />
         <HeaderCart />
       </MobileHeader.Right>
     </MobileHeader>;
@@ -72,7 +72,7 @@ export default function ShopLayout2({
 
           <Header.Right>
             {/* HEADER LOGIN BUTTON */}
-            <HeaderLogin />
+            <HeaderAccount />
 
             {/* HEADER CART BUTTON */}
             <HeaderCart />

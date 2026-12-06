@@ -1,7 +1,20 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI =
-  process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/peaks-shop";
+const FALLBACK_URI = "mongodb://127.0.0.1:27017/bazaar";
+
+// Production must configure MONGODB_URI explicitly; falling back to a local
+// default there would silently connect to (and write into) the wrong database.
+function getMongoUri() {
+  const uri = process.env.MONGODB_URI;
+
+  if (uri) return uri;
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("MONGODB_URI is required in production");
+  }
+
+  return FALLBACK_URI;
+}
 
 const globalWithMongoose = globalThis;
 
@@ -16,7 +29,11 @@ export async function connectDB() {
 
   if (!cached.promise) {
     cached.promise = mongoose
-      .connect(MONGODB_URI, { bufferCommands: false })
+      .connect(getMongoUri(), {
+        bufferCommands: false,
+        maxPoolSize: 10,
+        serverSelectionTimeoutMS: 5000,
+      })
       .then((mongooseInstance) => mongooseInstance);
   }
 

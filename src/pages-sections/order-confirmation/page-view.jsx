@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -9,11 +10,11 @@ import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import { styled } from "@mui/material/styles";
 
+// LOCAL CUSTOM COMPONENT
+import PaymentStatus from "./payment-status";
 
 // STYLED COMPONENT
-const Wrapper = styled(Card)(({
-  theme
-}) => ({
+const Wrapper = styled(Card)(({ theme }) => ({
   margin: "auto",
   padding: "3rem",
   maxWidth: "630px",
@@ -22,27 +23,45 @@ const Wrapper = styled(Card)(({
     marginTop: "1.5rem",
     lineHeight: 1.1,
     fontSize: 30,
-    fontWeight: 600
+    fontWeight: 600,
   },
   p: {
     color: theme.palette.grey[800],
-    marginTop: "0.3rem"
-  }
+    marginTop: "0.3rem",
+  },
 }));
 const StyledButton = styled(Button)({
   marginTop: "2rem",
-  padding: "11px 24px"
+  padding: "11px 24px",
 });
 export default function OrderConfirmationPageView() {
-  return <Container className="mt-2 mb-5">
+  return (
+    <Container className="mt-2 mb-5">
       <Wrapper>
-        <Image width={116} height={116} alt="complete" src="/assets/images/illustrations/party-popper.svg" />
+        <Image
+          width={116}
+          height={116}
+          alt="complete"
+          src="/assets/images/illustrations/party-popper.svg"
+        />
         <h1>Your order is completed!</h1>
         <p>You will be receiving confirmation email with order details.</p>
 
-        <StyledButton color="primary" disableElevation variant="contained" className="button-link" LinkComponent={Link} href="/">
+        <Suspense fallback={null}>
+          <PaymentStatus />
+        </Suspense>
+
+        <StyledButton
+          color="primary"
+          disableElevation
+          variant="contained"
+          className="button-link"
+          LinkComponent={Link}
+          href="/"
+        >
           Browse products
         </StyledButton>
       </Wrapper>
-    </Container>;
+    </Container>
+  );
 }

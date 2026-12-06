@@ -182,12 +182,25 @@ export async function fetchUserInfo(accessToken) {
 
 export async function buildLogoutUrl({ idTokenHint, postLogoutRedirectUri }) {
   const config = getOidcConfig();
-  const discovery = await getDiscovery();
-  const endpoint =
-    discovery.end_session_endpoint ||
-    process.env.TOURIEL_OIDC_END_SESSION_ENDPOINT;
+  let endpoint = process.env.TOURIEL_OIDC_END_SESSION_ENDPOINT;
 
-  if (!endpoint) return null;
+  // Discovery is the source of the end-session endpoint, but logout must never
+  // silently skip the provider: if discovery is unreachable or advertises no
+  // end_session_endpoint, fall back to the conventional <issuer>/logout path so
+  // the provider session is still cleared.
+  if (!endpoint) {
+    try {
+      const discovery = await getDiscovery();
+      endpoint = discovery.end_session_endpoint;
+    } catch (error) {
+      console.warn(
+        "[auth] OIDC discovery unavailable for logout; using issuer fallback:",
+        error?.message || error,
+      );
+    }
+  }
+
+  endpoint = endpoint || `${config.issuer.replace(/\/+$/, "")}/logout`;
 
   const url = new URL(endpoint);
   url.searchParams.set("client_id", config.clientId);
