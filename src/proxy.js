@@ -1,31 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { isPlatformAdmin, isVendorAdmin } from "./lib/auth/roles";
 import { SESSION_COOKIE, unseal } from "./lib/auth/session";
-
-function parseList(value) {
-  return value
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
-function toList(value) {
-  if (Array.isArray(value)) return value;
-  if (typeof value === "string") return [value];
-
-  return [];
-}
-
-function hasAccess(session, allowed) {
-  if (allowed.length === 0) return true;
-
-  const granted = new Set([
-    ...toList(session.roles),
-    ...toList(session.permissions),
-  ]);
-
-  return allowed.some((value) => granted.has(value));
-}
 
 function matchesPath(pathname, prefix) {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -42,11 +18,6 @@ function redirectToLogin(request) {
   return NextResponse.redirect(loginUrl);
 }
 
-const adminRoles = parseList(process.env.TOURIEL_OIDC_ADMIN_ROLES || "admin");
-const vendorRoles = parseList(
-  process.env.TOURIEL_OIDC_VENDOR_ROLES || "vendor,shop_owner,seller",
-);
-
 export default async function proxy(request) {
   const secret = process.env.AUTH_SECRET;
   const token = request.cookies.get(SESSION_COOKIE)?.value;
@@ -56,17 +27,13 @@ export default async function proxy(request) {
     return redirectToLogin(request);
   }
 
-  if (
-    matchesPath(request.nextUrl.pathname, "/admin") &&
-    !hasAccess(session, adminRoles)
-  ) {
+  const pathname = request.nextUrl.pathname;
+
+  if (matchesPath(pathname, "/admin") && !isPlatformAdmin(session)) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 
-  if (
-    matchesPath(request.nextUrl.pathname, "/vendor") &&
-    !hasAccess(session, vendorRoles)
-  ) {
+  if (matchesPath(pathname, "/vendor") && !isVendorAdmin(session)) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 

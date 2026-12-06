@@ -10,9 +10,10 @@ import DashboardSidebar from "./dashboard-sidebar/dashboard-sidebar";
 // LOCAL LAYOUT CONTEXT PROVIDER
 import { LayoutProvider } from "./dashboard-layout-context";
 export default function VendorDashboardLayout({
-  children
+  children,
+  user
 }) {
-  return <LayoutProvider>
+  return <LayoutProvider user={user}>
       {/* DASHBOARD SIDEBAR NAVIGATION */}
       <DashboardSidebar />
 

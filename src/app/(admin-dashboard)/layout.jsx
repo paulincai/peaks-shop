@@ -1,6 +1,8 @@
 import VendorDashboardLayout from "components/layouts/vendor-dashboard";
-export default function Layout({
-  children
-}) {
-  return <VendorDashboardLayout>{children}</VendorDashboardLayout>;
+import { getCurrentUser } from "lib/auth/server";
+
+export default async function Layout({ children }) {
+  const user = await getCurrentUser();
+
+  return <VendorDashboardLayout user={user}>{children}</VendorDashboardLayout>;
 }

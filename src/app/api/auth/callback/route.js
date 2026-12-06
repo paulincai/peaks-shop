@@ -6,6 +6,8 @@ import {
   safeRedirectPath,
 } from "lib/auth/config";
 import { exchangeCode, fetchUserInfo, verifyIdToken } from "lib/auth/oidc";
+import { USER_TYPES } from "lib/auth/roles";
+import { provisionUser } from "lib/auth/users";
 import {
   ID_TOKEN_COOKIE,
   SESSION_COOKIE,
@@ -47,8 +49,6 @@ function sessionClaims(idTokenClaims, userInfo) {
     sub: idTokenClaims.sub,
     email: idTokenClaims.email || userInfo.email,
     name: idTokenName || userInfoName || idTokenClaims.preferred_username || "",
-    roles: idTokenClaims.roles || userInfo.roles || [],
-    permissions: idTokenClaims.permissions || userInfo.permissions || [],
   };
 }
 
@@ -120,6 +120,35 @@ export async function GET(request) {
     const boundUserInfo =
       userInfo.sub && userInfo.sub === idTokenClaims.sub ? userInfo : {};
     const claims = sessionClaims(idTokenClaims, boundUserInfo);
+    let role = USER_TYPES.CUSTOMER;
+
+    try {
+      const user = await provisionUser({
+        sub: claims.sub,
+        email: claims.email,
+        name: claims.name,
+      });
+
+      role = user?.role || USER_TYPES.CUSTOMER;
+    } catch (error) {
+      console.error(
+        "[auth] failed to provision user; defaulting to customer:",
+        error,
+      );
+    }
+
+    const session = { ...claims, role };
+    const requestedArea = transaction.next.startsWith("/admin")
+      ? USER_TYPES.PLATFORM_ADMIN
+      : transaction.next.startsWith("/vendor")
+        ? USER_TYPES.VENDOR_ADMIN
+        : null;
+
+    if (requestedArea && role !== requestedArea) {
+      console.warn(
+        `[auth] user role "${role}" requested ${transaction.next}; access will be denied.`,
+      );
+    }
     const tokenLifetime = idTokenClaims.exp
       ? idTokenClaims.exp - Math.floor(Date.now() / 1000)
       : SESSION_MAX_AGE;
@@ -134,7 +163,7 @@ export async function GET(request) {
     response.cookies.delete(TRANSACTION_COOKIE);
     response.cookies.set(
       SESSION_COOKIE,
-      await seal(claims, config.sessionSecret, sessionMaxAge),
+      await seal(session, config.sessionSecret, sessionMaxAge),
       getCookieOptions(sessionMaxAge),
     );
     response.cookies.set(

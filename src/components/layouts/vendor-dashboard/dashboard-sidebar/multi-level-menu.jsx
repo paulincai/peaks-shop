@@ -13,6 +13,9 @@ import { useLayout } from "../dashboard-layout-context";
 // SIDEBAR NAVIGATION LISTS
 import { adminNavigation, vendorNavigation } from "../dashboard-navigation";
 
+// AUTH USER TYPES
+import { USER_TYPES } from "lib/auth/roles";
+
 // STYLED COMPONENTS
 import {
   ListLabel,
@@ -25,14 +28,20 @@ import {
 } from "./styles";
 export default function MultiLevelMenu() {
   const pathname = usePathname();
-  const { COMPACT, TOP_HEADER_AREA, handleCloseMobileSidebar } = useLayout();
+  const { COMPACT, TOP_HEADER_AREA, user, handleCloseMobileSidebar } =
+    useLayout();
 
   // HANDLE ACTIVE CURRENT PAGE
   const activeRoute = (path) =>
     pathname === path || pathname.startsWith(`${path}/`) ? 1 : 0;
-  const navigation = pathname.startsWith("/admin")
-    ? adminNavigation
-    : vendorNavigation;
+  const navigation =
+    user?.userType === USER_TYPES.VENDOR_ADMIN
+      ? vendorNavigation
+      : user?.userType === USER_TYPES.PLATFORM_ADMIN
+        ? adminNavigation
+        : pathname.startsWith("/admin")
+          ? adminNavigation
+          : vendorNavigation;
   const renderLevels = (data) => {
     return data.map((item, index) => {
       if (item.type === "label") {

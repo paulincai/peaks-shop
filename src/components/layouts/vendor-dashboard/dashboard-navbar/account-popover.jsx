@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { usePathname } from "next/navigation";
 
 // MUI
 import Box from "@mui/material/Box";
@@ -10,16 +9,26 @@ import { styled } from "@mui/material/styles";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 
+import { USER_TYPES } from "lib/auth/roles";
+
+// LOCAL CUSTOM HOOK
+import { useLayout } from "../dashboard-layout-context";
+
+const ROLE_LABELS = {
+  [USER_TYPES.PLATFORM_ADMIN]: "Platform Admin",
+  [USER_TYPES.VENDOR_ADMIN]: "Shop Owner",
+  [USER_TYPES.CUSTOMER]: "Customer",
+};
+
 // STYLED COMPONENT
 const Divider = styled("div")(({ theme }) => ({
   margin: "0.5rem 0",
   border: `1px dashed ${theme.palette.grey[200]}`,
 }));
 export default function AccountPopover() {
-  const pathname = usePathname();
-  const isPlatformAdmin = pathname.startsWith("/admin");
-  const displayName = isPlatformAdmin ? "Gage Paquette" : "Maruf Ahmed";
-  const roleName = isPlatformAdmin ? "Platform Admin" : "Shop Owner";
+  const { user } = useLayout();
+  const displayName = user?.name || user?.email || "Account";
+  const roleName = ROLE_LABELS[user?.userType] || "Account";
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
   const handleClose = () => setAnchorEl(null);

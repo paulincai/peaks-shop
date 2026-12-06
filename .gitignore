@@ -10,5 +10,6 @@ settings.json
 .DS_Store
 server/private
 .npmrc
+firebase-debug.log
 .next
 .next/*
