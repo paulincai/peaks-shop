@@ -1,14 +1,8 @@
 export const resources = {
   en: {
-    translation: {
-      HOT: "HOT",
-      "Free Express Shipping": "Free Express Shipping"
-    }
+    translation: {}
   },
   es: {
-    translation: {
-      HOT: "HEISS",
-      "Free Express Shipping": "Gratis Expresverzending"
-    }
+    translation: {}
   }
 };

@@ -371,8 +371,6 @@ async function buildDatasets() {
       logo: "/peaks-logo-black.png",
     },
     topbar: {
-      label: "HOT",
-      title: "Free Express Shipping",
       socials: layoutData.topbarSocialLinks,
       languageOptions: layoutData.languageOptions,
     },

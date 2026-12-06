@@ -30,8 +30,6 @@ export const LayoutEndpoints = Mock => {
           logo: "/peaks-logo-black.png"
         },
         topbar: {
-          label: "HOT",
-          title: "Free Express Shipping",
           socials: db.topbarSocialLinks,
           languageOptions: db.languageOptions
         },
