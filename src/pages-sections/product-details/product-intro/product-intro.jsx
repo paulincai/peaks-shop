@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "components/smart-link";
 
 // MUI
 import Grid from "@mui/material/Grid";
@@ -25,7 +25,8 @@ import { StyledRoot } from "./styles";
 // ================================================================
 
 export default function ProductIntro({
-  product
+  product,
+  embedded = false
 }) {
   return <StyledRoot>
       <Grid container spacing={3} justifyContent="space-around">
@@ -57,11 +58,11 @@ export default function ProductIntro({
             </p>}
 
           {/* PRODUCT RATING */}
-          <div className="rating">
+          {!embedded && <div className="rating">
             <span>Rated:</span>
             <Rating readOnly color="warn" size="small" value={product.rating} />
             <Typography variant="h6">({product.reviews?.length || 0})</Typography>
-          </div>
+          </div>}
 
           {/* PRODUCT VARIANTS */}
           <ProductVariantSelector />
@@ -83,7 +84,7 @@ export default function ProductIntro({
           <AddToCart product={product} />
 
           {/* SHOP NAME */}
-          {product.shop && <p className="shop">
+          {!embedded && product.shop && <p className="shop">
               Sold By:
               <Link href={`/shops/${product.shop.slug}`}>
                 <strong>{product.shop.name}</strong>

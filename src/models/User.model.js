@@ -7,6 +7,10 @@ const userSchema = new mongoose.Schema(
     sub: { type: String, required: true, unique: true, index: true },
     email: { type: String, default: "" },
     name: { type: String, default: "" },
+    phone: { type: String, default: "" },
+    dateOfBirth: { type: Date, default: null },
+    avatar: { type: String, default: "" },
+    verified: { type: Boolean, default: false },
     role: {
       type: String,
       enum: USER_ROLES,

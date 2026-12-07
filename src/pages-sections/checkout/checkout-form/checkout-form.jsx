@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "components/smart-link";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import clsx from "clsx";
+
+// GLOBAL CUSTOM CONTEXT
+import { useEmbedNavigation } from "contexts/EmbedContext";
 
 // MUI
 import Button from "@mui/material/Button";
@@ -45,7 +47,7 @@ const validationSchema = yup.object().shape({
 // billing_address1: yup.string().required("required"),
 });
 export default function CheckoutForm() {
-  const router = useRouter();
+  const { push } = useEmbedNavigation();
   const initialValues = {
     shipping_zip: "",
     shipping_name: "",
@@ -84,7 +86,7 @@ export default function CheckoutForm() {
   } = methods;
   const handleSubmitForm = handleSubmit(values => {
     alert(JSON.stringify(values, null, 2));
-    router.push("/payment");
+    push("/payment");
   });
   const sameAsShipping = watch("same_as_shipping");
   return <FormProvider methods={methods} onSubmit={handleSubmitForm}>

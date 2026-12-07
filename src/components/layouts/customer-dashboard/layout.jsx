@@ -6,7 +6,8 @@ import Container from "@mui/material/Container";
 // LOCAL CUSTOM COMPONENTS
 import Navigation from "./navigation";
 export default function CustomerDashboardLayout({
-  children
+  children,
+  embedded = false
 }) {
   return <Container className="mt-2 mb-2">
       <Grid container spacing={3}>
@@ -19,7 +20,7 @@ export default function CustomerDashboardLayout({
           lg: "block"
         }
       }}>
-          <Navigation />
+          <Navigation embedded={embedded} />
         </Grid>
 
         <Grid size={{

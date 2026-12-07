@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "components/smart-link";
 import { Fragment, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { loadStripe } from "@stripe/stripe-js";
 import {
   Elements,
@@ -10,6 +9,9 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
+
+// GLOBAL CUSTOM CONTEXT
+import { useEmbedHref, useEmbedNavigation } from "contexts/EmbedContext";
 
 // MUI
 import Alert from "@mui/material/Alert";
@@ -76,7 +78,8 @@ export default function PaymentForm() {
 }
 
 function PaymentMethods({ paymentMethod, setPaymentMethod }) {
-  const router = useRouter();
+  const { push } = useEmbedNavigation();
+  const to = useEmbedHref();
   const stripe = useStripe();
   const elements = useElements();
   const { state } = useCart();
@@ -90,7 +93,7 @@ function PaymentMethods({ paymentMethod, setPaymentMethod }) {
 
     // Only the card flow goes through Stripe.
     if (paymentMethod !== "credit-card") {
-      router.push("/order-confirmation");
+      push("/order-confirmation");
       return;
     }
 
@@ -133,7 +136,7 @@ function PaymentMethods({ paymentMethod, setPaymentMethod }) {
           elements,
           clientSecret: data.clientSecret,
           confirmParams: {
-            return_url: `${window.location.origin}/order-confirmation`,
+            return_url: `${window.location.origin}${to("/order-confirmation")}`,
           },
           redirect: "if_required",
         });
@@ -146,7 +149,7 @@ function PaymentMethods({ paymentMethod, setPaymentMethod }) {
       const query = paymentIntent?.id
         ? `?payment_intent=${paymentIntent.id}`
         : "";
-      router.push(`/order-confirmation${query}`);
+      push(`/order-confirmation${query}`);
     } catch (requestError) {
       console.error("[checkout] Payment error:", requestError);
       setError("Something went wrong while processing your payment.");

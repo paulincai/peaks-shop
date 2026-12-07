@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "components/smart-link";
 import Card from "@mui/material/Card";
 import { styled } from "@mui/material/styles";
 export const MainContainer = styled(Card)(({

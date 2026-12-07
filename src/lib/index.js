@@ -54,3 +54,16 @@ export function currency(price, fraction = 2) {
     maximumFractionDigits: fraction
   }).format(price);
 }
+
+/**
+ * BUILD THE INITIALS SHOWN IN AN AVATAR FROM A FULL NAME
+ * @param name - FULL NAME STRING
+ * @returns - ONE OR TWO UPPERCASE LETTERS, OR "?" WHEN EMPTY
+ */
+
+export function initials(name) {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
+}

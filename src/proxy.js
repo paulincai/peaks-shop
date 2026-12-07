@@ -8,7 +8,12 @@ function matchesPath(pathname, prefix) {
 }
 
 function redirectToLogin(request) {
-  const loginUrl = new URL("/login", request.url);
+  const pathname = request.nextUrl.pathname;
+  // Keep unauthenticated embed users inside the embedded login view.
+  const loginPath = pathname === "/embed" || pathname.startsWith("/embed/")
+    ? "/embed/login"
+    : "/login";
+  const loginUrl = new URL(loginPath, request.url);
 
   loginUrl.searchParams.set(
     "next",
@@ -53,5 +58,11 @@ export const config = {
     "/payment-methods/:path*",
     "/support-tickets/:path*",
     "/wish-list/:path*",
+    "/embed/profile/:path*",
+    "/embed/orders/:path*",
+    "/embed/address/:path*",
+    "/embed/payment-methods/:path*",
+    "/embed/support-tickets/:path*",
+    "/embed/wish-list/:path*",
   ],
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "components/smart-link";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 

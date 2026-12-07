@@ -39,6 +39,10 @@ const orderSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// Supports the customer profile analytics aggregation, which matches orders by
+// customer.sub and groups by status.
+orderSchema.index({ "customer.sub": 1, status: 1 });
+
 const Order = mongoose.models.Order || mongoose.model("Order", orderSchema);
 
 export default Order;

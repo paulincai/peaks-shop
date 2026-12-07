@@ -26,7 +26,7 @@ export default function ProfileEditPageView({
       p: 3
     }}>
         {/* USER PROFILE PIC */}
-        <ProfilePicUpload image={user.avatar} />
+        <ProfilePicUpload name={user.name} avatar={user.avatar} />
 
         {/* PROFILE EDITOR FORM */}
         <ProfileEditForm user={user} />

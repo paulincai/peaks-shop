@@ -1,5 +1,5 @@
 import Container from "@mui/material/Container";
-import Steppers from "../steppers";
+import Steppers from "pages-sections/checkout/steppers";
 export default function Layout({
   children
 }) {

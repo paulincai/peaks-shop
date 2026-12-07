@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "components/smart-link";
 import Image from "next/image";
 import Card from "@mui/material/Card";
 import IconButton from "@mui/material/IconButton";

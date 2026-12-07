@@ -31,19 +31,20 @@ const StyledTabs = styled(Tabs)(({
 
 export default function ProductTabs({
   reviews,
-  description
+  description,
+  embedded = false
 }) {
   const [selectedOption, setSelectedOption] = useState(0);
   const handleChangeTab = (_, value) => setSelectedOption(value);
   return <Fragment>
       <StyledTabs textColor="primary" value={selectedOption} indicatorColor="primary" onChange={handleChangeTab}>
         <Tab className="inner-tab" label="Description" />
-        <Tab className="inner-tab" label="Review (3)" />
+        {!embedded && <Tab className="inner-tab" label="Review (3)" />}
       </StyledTabs>
 
       <div className="mb-3">
         {selectedOption === 0 && description}
-        {selectedOption === 1 && reviews}
+        {!embedded && selectedOption === 1 && reviews}
       </div>
     </Fragment>;
 }

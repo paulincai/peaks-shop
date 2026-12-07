@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "components/smart-link";
 import Card from "@mui/material/Card";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";

@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 // MUI
 import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid";
@@ -10,10 +8,7 @@ import Typography from "@mui/material/Typography";
 import { FlexBetween, FlexBox } from "components/flex-box";
 
 // CUSTOM UTILS LIBRARY FUNCTION
-import { currency } from "lib";
-
-// CUSTOM DATA MODEL
-
+import { currency, initials } from "lib";
 
 // API FUNCTIONS
 import api from "utils/__api__/users";
@@ -31,7 +26,7 @@ export default async function UserAnalytics({
     balance,
     orderSummary,
     type
-  } = await api.getUserAnalytics(user.id);
+  } = await api.getUserAnalytics(user.sub);
   return <Grid container spacing={3}>
       <Grid size={{
       md: 6,
@@ -48,18 +43,18 @@ export default async function UserAnalytics({
           height: 65,
           width: 65
         }}>
-            <Image fill alt={user.name.firstName} src={user.avatar} sizes="(65px, 65px)" />
+            {initials(user.name)}
           </Avatar>
 
           <FlexBetween flexWrap="wrap" flex={1}>
             <div>
-              <Typography variant="h5">{`${user.name.firstName} ${user.name.lastName}`}</Typography>
+              <Typography variant="h5">{user.name || "My Account"}</Typography>
 
               <FlexBox alignItems="center" gap={1}>
                 <Typography variant="body1" sx={{
                 color: "grey.600"
               }}>
-                  Balance:
+                  Total spent:
                 </Typography>
 
                 <Typography variant="body1" color="primary">

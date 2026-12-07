@@ -40,6 +40,7 @@ export default function NavItem({
   } = item;
   const pathname = usePathname();
   const Icon = icons[icon];
+
   return <StyledLink href={href} key={title} isActive={pathname === href}>
       <div className="title">
         <Icon color="inherit" fontSize="small" className="nav-icon" />

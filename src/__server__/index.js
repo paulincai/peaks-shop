@@ -2,7 +2,6 @@ import { FashionEndpoints } from "./__db__/fashion-3";
 import { RelatedProductsEndpoints } from "./__db__/related-products";
 import { ShopEndpoints } from "./__db__/shop";
 import { SalesEndpoints } from "./__db__/sales";
-import { UsersEndpoints } from "./__db__/users";
 import { TicketsEndpoints } from "./__db__/ticket";
 import { VendorEndpoints } from "./__db__/vendor";
 import { UserOrders1Endpoints } from "./__db__/orders";
@@ -15,7 +14,6 @@ export const MockEndPoints = (Mock) => {
   FashionEndpoints(Mock);
   ShopEndpoints(Mock);
   SalesEndpoints(Mock);
-  UsersEndpoints(Mock);
   VendorEndpoints(Mock);
   TicketsEndpoints(Mock);
   ProductsEndpoints(Mock);

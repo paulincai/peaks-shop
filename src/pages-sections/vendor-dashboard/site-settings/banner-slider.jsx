@@ -1,5 +1,5 @@
-import NextImage from "next/image";
 import { useState } from "react";
+import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import Button from "@mui/material/Button";
 import { styled } from "@mui/material/styles";
@@ -34,19 +34,25 @@ export default function BannerSlider() {
     e.preventDefault();
     console.log(e);
   };
-  const deleteNewImage = name => {
-    setNewFiles(state => state.filter(item => item.name !== name));
+  // Descriptors carry a unique S3 key; key identity, not the filename.
+  const deleteNewImage = key => {
+    setNewFiles(state => state.filter(item => item.key !== key));
   };
   return <form onSubmit={handleFormSubmit} encType="multipart/form-data">
       <Grid container spacing={3}>
         <Grid size={12}>
-          <DropZone onChange={files => console.log(files)} />
+          {/* DropZone uploads to S3 and hands back the CDN descriptors */}
+          <DropZone onChange={files => setNewFiles(files)} />
 
-          {/* PREVIEW UPLOAD IMAGES */}
+          {/* PREVIEW UPLOAD IMAGES (rendered straight from the immutable CDN) */}
           {newFiles.length > 0 ? <FlexBox gap={1} mt={2}>
-              {newFiles.map((file, index) => <UploadBox key={index}>
-                  <NextImage width={240} height={100} objectFit="cover" src={file.preview} layout="responsive" alt="file" />
-                  <StyledClear onClick={() => deleteNewImage(file.name)} />
+              {newFiles.map(file => <UploadBox key={file.key}>
+                  <Box component="img" alt={file.name || "banner"} src={file.preview} sx={{
+                  display: "block",
+                  width: "100%",
+                  height: "auto"
+                }} />
+                  <StyledClear onClick={() => deleteNewImage(file.key)} />
                 </UploadBox>)}
             </FlexBox> : null}
         </Grid>

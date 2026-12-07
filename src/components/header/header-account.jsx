@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "components/smart-link";
 
 // MUI
 import Box from "@mui/material/Box";
@@ -16,6 +16,9 @@ import AccountCircleOutlined from "@mui/icons-material/AccountCircleOutlined";
 
 import { LOGOUT_PATH } from "lib/auth/paths";
 import { USER_TYPES } from "lib/auth/roles";
+
+// GLOBAL CUSTOM CONTEXT
+import { useEmbedBasePath } from "contexts/EmbedContext";
 
 // The account state is shared by every header instance on the page (desktop and
 // mobile) so they only ever trigger one request to the session endpoint. Only a
@@ -49,6 +52,9 @@ export default function HeaderAccount() {
   const [user, setUser] = useState(() => cachedUser ?? null);
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
+  // Inside the embeddable shop only shopper-facing account links are shown;
+  // vendor/admin and shop-onboarding functions belong to the standalone shop.
+  const embedded = Boolean(useEmbedBasePath());
 
   useEffect(() => {
     let active = true;
@@ -146,7 +152,7 @@ export default function HeaderAccount() {
         <MenuItem component={Link} href="/orders">
           My Orders
         </MenuItem>
-        {isVendor && user.shop?.slug ? (
+        {!embedded && isVendor && user.shop?.slug ? (
           <MenuItem
             component={Link}
             href={`/vendor/${user.shop.slug}/dashboard`}
@@ -154,10 +160,12 @@ export default function HeaderAccount() {
             {user.shop.name ? `Manage ${user.shop.name}` : "Manage shop"}
           </MenuItem>
         ) : null}
-        <MenuItem component={Link} href="/shops/create">
-          Create Shop
-        </MenuItem>
-        {isPlatformAdmin ? (
+        {!embedded ? (
+          <MenuItem component={Link} href="/shops/create">
+            Create Shop
+          </MenuItem>
+        ) : null}
+        {!embedded && isPlatformAdmin ? (
           <MenuItem component={Link} href="/admin/dashboard">
             Platform Admin
           </MenuItem>

@@ -5,10 +5,43 @@ const { loadSecrets } = require("./scripts/load-secrets.cjs");
 // configuration is never overwritten by the local secrets file.
 loadSecrets();
 
+// Uploaded media is served from the configured CDN origin (S3_CDN_BASE_URL),
+// so next/image must be allowed to optimize it. The list is baked into the
+// build output, so S3_CDN_BASE_URL must be present at BUILD time; the config
+// warns loudly when it is missing instead of silently dropping the host. The
+// demo template host is retained for seeded products.
+function remotePatterns() {
+  const patterns = [{ protocol: "https", hostname: "ui-lib.com" }];
+
+  const cdnUrl = process.env.S3_CDN_BASE_URL;
+
+  if (!cdnUrl) {
+    console.warn(
+      "[next.config] S3_CDN_BASE_URL is not set at build time; uploaded CDN images will not be allowlisted for next/image.",
+    );
+
+    return patterns;
+  }
+
+  try {
+    const { hostname, protocol } = new URL(cdnUrl);
+
+    if (hostname && !patterns.some((pattern) => pattern.hostname === hostname)) {
+      patterns.push({ protocol: protocol.replace(":", ""), hostname });
+    }
+  } catch {
+    console.warn(
+      "[next.config] S3_CDN_BASE_URL is not a valid URL; ignoring it.",
+    );
+  }
+
+  return patterns;
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "ui-lib.com" }]
+    remotePatterns: remotePatterns()
   },
   // The vendor dashboard moved from flat /vendor/<page> routes to
   // /vendor/[shopSlug]/<page>. Redirect the old paths to /vendor, which resolves

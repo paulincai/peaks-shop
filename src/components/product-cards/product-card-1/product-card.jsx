@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "components/smart-link";
 import Rating from "@mui/material/Rating";
 import IconButton from "@mui/material/IconButton";
 import RemoveRedEye from "@mui/icons-material/RemoveRedEye";

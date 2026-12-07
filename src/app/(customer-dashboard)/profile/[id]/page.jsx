@@ -6,15 +6,11 @@ import api from "utils/__api__/users";
 export async function generateMetadata() {
   const user = await api.getUser();
   if (!user) notFound();
-  const name = `${user.name.firstName} ${user.name.lastName}`;
+  const name = user.name || "My Profile";
   return {
-    title: name + " - Bazaar Next.js E-commerce Template",
-    description: "Bazaar is a React Next.js E-commerce template.",
-    authors: [{
-      name: "UI-LIB",
-      url: "https://ui-lib.com"
-    }],
-    keywords: ["e-commerce", "e-commerce template", "next.js", "react"]
+    title: "Edit " + name + " - Peaks",
+    description: "Update your Peaks account profile.",
+    keywords: ["account", "profile", "e-commerce"]
   };
 }
 export default async function ProfileEdit() {

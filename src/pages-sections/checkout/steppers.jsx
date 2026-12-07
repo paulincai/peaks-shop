@@ -1,7 +1,10 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+
+// GLOBAL CUSTOM CONTEXT
+import { useEmbedBasePath, useEmbedNavigation } from "contexts/EmbedContext";
 
 // MUI
 import Box from "@mui/material/Box";
@@ -58,11 +61,16 @@ const STEPPER_LIST = [{
 }];
 export default function Steppers() {
   const [selectedStep, setSelectedStep] = useState(0);
-  const router = useRouter();
+  const { push } = useEmbedNavigation();
+  const basePath = useEmbedBasePath();
   const pathname = usePathname();
+  const localPath =
+    basePath && pathname.startsWith(basePath)
+      ? pathname.slice(basePath.length) || "/"
+      : pathname;
   const handleStepChange = step => {
     const routes = ["/cart", "/checkout", "/payment", "/orders"];
-    if (routes[step]) router.push(routes[step]);
+    if (routes[step]) push(routes[step]);
   };
   useEffect(() => {
     const pathToStep = {
@@ -71,8 +79,8 @@ export default function Steppers() {
       "/payment": 2,
       "/checkout": 1
     };
-    setSelectedStep(pathToStep[pathname] || 0);
-  }, [pathname]);
+    setSelectedStep(pathToStep[localPath] || 0);
+  }, [localPath]);
   return <StyledRoot>
       {STEPPER_LIST.map((step, ind) => <Fragment key={step.title}>
           <StyledChip disabled={step.disabled} active={ind <= selectedStep} label={`${ind + 1}. ${step.title}`} onClick={() => handleStepChange(ind)} />

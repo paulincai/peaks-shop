@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "components/smart-link";
 import { usePathname } from "next/navigation";
 import { styled } from "@mui/material/styles";
 import clsx from "clsx";

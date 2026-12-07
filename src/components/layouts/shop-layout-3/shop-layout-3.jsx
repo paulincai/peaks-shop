@@ -30,9 +30,11 @@ import { Topbar, TopbarLanguageSelector, TopbarSocialLinks } from "components/to
 export default function ShopLayout3({
   data,
   children,
+  navigation,
   showFooter = true,
   showMobileMenu = true,
   showTopbar = true,
+  showLogo = true,
   centeredNavigation = false
 }) {
   const {
@@ -41,12 +43,13 @@ export default function ShopLayout3({
     footer,
     mobileNavigation
   } = data;
+  const menuNavigation = navigation ?? header.navigation;
   const MOBILE_VERSION_HEADER = <MobileHeader>
       <MobileHeader.Left>
-        <MobileMenu navigation={header.navigation} />
+        <MobileMenu navigation={menuNavigation} />
       </MobileHeader.Left>
 
-      <MobileHeader.Logo logoUrl={mobileNavigation.logo} />
+      {showLogo ? <MobileHeader.Logo logoUrl={mobileNavigation.logo} /> : null}
 
       <MobileHeader.Right>
         <HeaderSearch>
@@ -71,11 +74,11 @@ export default function ShopLayout3({
       {/* HEADER */}
       <Sticky fixedOn={0} scrollDistance={300}>
         <Header mobileHeader={MOBILE_VERSION_HEADER}>
-          <Header.Logo url={header.logo} />
+          {showLogo ? <Header.Logo url={header.logo} /> : null}
 
           <Header.Mid>
             <Box mr="auto" ml={centeredNavigation ? "auto" : "2rem"}>
-              <NavigationList navigation={header.navigation} />
+              <NavigationList navigation={menuNavigation} />
             </Box>
           </Header.Mid>
 

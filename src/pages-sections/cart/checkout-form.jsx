@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "components/smart-link";
 
 // MUI
 import Card from "@mui/material/Card";

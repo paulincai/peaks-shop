@@ -18,18 +18,19 @@ import ProductDescription from "../product-description";
 // ==============================================================
 
 export default function ProductDetailsPageView(props) {
+  const embedded = props.embedded ?? false;
   return <Container className="mt-2 mb-2">
       {/* PRODUCT DETAILS INFO AREA */}
-      <ProductIntro product={props.product} />
+      <ProductIntro product={props.product} embedded={embedded} />
 
       {/* PRODUCT DESCRIPTION AND REVIEW */}
-      <ProductTabs description={<ProductDescription />} reviews={<ProductReviews />} />
+      <ProductTabs description={<ProductDescription />} reviews={<ProductReviews />} embedded={embedded} />
 
       {/* FREQUENTLY BOUGHT PRODUCTS AREA */}
-      <FrequentlyBought products={props.frequentlyBought} />
+      {!embedded && <FrequentlyBought products={props.frequentlyBought} />}
 
       {/* AVAILABLE SHOPS AREA */}
-      <AvailableShops />
+      {!embedded && <AvailableShops />}
 
       {/* RELATED PRODUCTS AREA */}
       <RelatedProducts products={props.relatedProducts} />

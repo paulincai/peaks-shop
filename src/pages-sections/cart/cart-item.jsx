@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "components/smart-link";
 import Image from "next/image";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";

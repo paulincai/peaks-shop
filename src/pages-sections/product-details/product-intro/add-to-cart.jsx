@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import LoadingButton from "@mui/lab/LoadingButton";
+
+// GLOBAL CUSTOM CONTEXT
+import { useEmbedNavigation } from "contexts/EmbedContext";
 
 // GLOBAL CUSTOM HOOK
 import useCart from "hooks/useCart";
@@ -25,7 +27,7 @@ export default function AddToCart({
     slug,
     thumbnail
   } = product;
-  const router = useRouter();
+  const { push } = useEmbedNavigation();
   const [isLoading, setLoading] = useState(false);
   const {
     dispatch
@@ -44,7 +46,7 @@ export default function AddToCart({
           qty: 1
         }
       });
-      router.push("/mini-cart", {
+      push("/mini-cart", {
         scroll: false
       });
       setLoading(false);

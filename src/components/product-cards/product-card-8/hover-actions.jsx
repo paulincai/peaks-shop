@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { useRouter } from "next/navigation";
+
+// GLOBAL CUSTOM CONTEXT
+import { useEmbedNavigation } from "contexts/EmbedContext";
 
 // MUI ICON COMPONENTS
 import Favorite from "@mui/icons-material/Favorite";
@@ -35,7 +37,7 @@ export default function HoverActions({
   const {
     dispatch
   } = useCart();
-  const router = useRouter();
+  const { push } = useEmbedNavigation();
   const [isFavorite, setFavorite] = useState(false);
   const handleFavorite = () => {
     setFavorite(state => !state);
@@ -52,7 +54,7 @@ export default function HoverActions({
         qty: 1
       }
     });
-    router.push("/mini-cart", {
+    push("/mini-cart", {
       scroll: false
     });
   };
@@ -69,7 +71,7 @@ export default function HoverActions({
 
       {/* PRODUCT QUICK VIEW BUTTON */}
       <div className="quick-view-btn">
-        <QuickViewButton fullWidth size="large" color="dark" variant="contained" className="product-view-action" onClick={() => router.push(`/products/${slug}/view`, {
+        <QuickViewButton fullWidth size="large" color="dark" variant="contained" className="product-view-action" onClick={() => push(`/products/${slug}/view`, {
         scroll: false
       })}>
           Quick View

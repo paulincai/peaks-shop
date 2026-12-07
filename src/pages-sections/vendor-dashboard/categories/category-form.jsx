@@ -55,22 +55,19 @@ export default function CategoryForm(props) {
   
 // FORM SUBMIT HANDLER
   const handleSubmitForm = handleSubmit(values => {
-    alert(JSON.stringify(values, null, 2));
+    alert(JSON.stringify({ ...values, images: files.map(file => file.url) }, null, 2));
   });
 
   
-// HANDLE UPDATE NEW IMAGE VIA DROP ZONE
+// HANDLE UPDATE NEW IMAGE VIA DROP ZONE (files are S3 CDN descriptors)
   const handleChangeDropZone = files => {
-    files.forEach(file => Object.assign(file, {
-      preview: URL.createObjectURL(file)
-    }));
     setFiles(files);
   };
 
   
 // HANDLE DELETE UPLOAD IMAGE
   const handleFileDelete = file => () => {
-    setFiles(files => files.filter(item => item.name !== file.name));
+    setFiles(files => files.filter(item => item.key !== file.key));
   };
   return <Card className="p-3">
       <FormProvider methods={methods} onSubmit={handleSubmitForm}>
@@ -96,8 +93,8 @@ export default function CategoryForm(props) {
             <DropZone onChange={files => handleChangeDropZone(files)} />
 
             <FlexBox flexDirection="row" mt={2} flexWrap="wrap" gap={1}>
-              {files.map((file, index) => {
-              return <UploadImageBox key={index}>
+              {files.map(file => {
+              return <UploadImageBox key={file.key}>
                     <Box component="img" alt="product" src={file.preview} width="100%" />
                     <StyledClear onClick={handleFileDelete(file)} />
                   </UploadImageBox>;
