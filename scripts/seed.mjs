@@ -23,9 +23,17 @@
 import { register, registerHooks, createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
-import dns from "node:dns";
 
 import { resolve as aliasResolve } from "./seed/alias-loader.mjs";
+import {
+  DEFAULT_KEEP_SHOP_SLUG,
+  DEMO_COLLECTIONS,
+  FALLBACK_URI,
+  connectWithSrvRetry,
+  describeUri,
+  parseArgs,
+  safeFileName,
+} from "./seed/shared.mjs";
 
 // The static data files import via the Next.js `data/*` alias; teach Node the
 // same mapping before any data module is loaded. registerHooks (Node 22.15+)
@@ -42,9 +50,18 @@ require("./load-secrets.cjs").loadSecrets();
 const mongoose = (await import("mongoose")).default;
 const { BSON } = mongoose.mongo;
 
-const FALLBACK_URI = "mongodb://127.0.0.1:27017/bazaar";
-const PUBLIC_DNS = ["8.8.8.8", "1.1.1.1"];
-const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "0.0.0.0"]);
+// Only the real shop survives a reseed; the template's static data has no
+// `peaks-sports`, so in practice these datasets seed empty.
+const KEEP_SHOP_SLUG = process.env.KEEP_SHOP_SLUG || DEFAULT_KEEP_SHOP_SLUG;
+
+// Collections a full reseed must never empty: the real catalog and real users.
+// Without this, empty-first would delete the kept shop, its products, and every
+// user and then reinsert nothing for them (the static data has no `peaks-sports`).
+const PRESERVE_COLLECTIONS = new Set(["shops", "products", "users"]);
+
+// Demo datasets (the shared demo collections plus the demo users) that must
+// never be recreated by a reseed. The shared list also drives the purge script.
+const DEMO_DATASETS = new Set([...DEMO_COLLECTIONS, "users"]);
 
 const args = parseArgs(process.argv.slice(2));
 const dryRun = args.flags.has("dry-run");
@@ -63,19 +80,6 @@ const only = args.options.only
 
 const uri = args.options.uri || process.env.MONGODB_URI || FALLBACK_URI;
 const now = new Date();
-
-function parseArgs(argv) {
-  const flags = new Set();
-  const options = {};
-  for (const arg of argv) {
-    if (arg.startsWith("--")) {
-      const [key, value] = arg.slice(2).split("=");
-      if (value === undefined) flags.add(key);
-      else options[key] = value;
-    }
-  }
-  return { flags, options };
-}
 
 function fullName(name) {
   if (!name) return "";
@@ -124,24 +128,6 @@ function stripPasswords(value) {
     out[key] = stripPasswords(val);
   }
   return out;
-}
-
-async function connect() {
-  try {
-    return await mongoose.connect(uri, { serverSelectionTimeoutMS: 12000 });
-  } catch (error) {
-    // Some resolvers answer Atlas `mongodb+srv` SRV lookups with a response
-    // c-ares rejects (EBADRESP). Retry once through public resolvers.
-    const srvIssue =
-      uri.startsWith("mongodb+srv") &&
-      /querySrv|EBADRESP|SRV|ENOTFOUND|ETIMEOUT|ESERVFAIL/i.test(error.message);
-    if (!srvIssue) throw error;
-    dns.setServers(PUBLIC_DNS);
-    console.warn(
-      `[seed] SRV lookup failed (${error.message}); retrying via ${PUBLIC_DNS.join(", ")}`,
-    );
-    return mongoose.connect(uri, { serverSelectionTimeoutMS: 15000 });
-  }
 }
 
 // --- dataset builders -------------------------------------------------------
@@ -216,7 +202,9 @@ async function buildDatasets() {
   const navbarNavigation = navbarNavigationModule.default;
   const shopsRaw = shopsModule.default;
 
-  const products = productsData.uniqueProducts;
+  const products = productsData.uniqueProducts.filter(
+    (product) => product.shop?.slug === KEEP_SHOP_SLUG,
+  );
   const relatedProducts = relatedProductsData.relatedProducts;
   const frequentlyBought = relatedProductsData.frequentlyBoughtData;
 
@@ -263,8 +251,9 @@ async function buildDatasets() {
   // that is not already represented. Slugs are unique in the Shop model, so keep
   // the first document per slug.
   const shopSources = [...shopsRaw, ...products.map((product) => product.shop)];
-  const shops = dedupeBy(shopSources.filter(Boolean), (shop) => shop.slug).map(
-    (shop) => {
+  const shops = dedupeBy(shopSources.filter(Boolean), (shop) => shop.slug)
+    .filter((shop) => shop.slug === KEEP_SHOP_SLUG)
+    .map((shop) => {
       const ownerSub = subFor(shop.user) || `seed:shop:${shop.slug}`;
       return {
         ownerSub,
@@ -286,8 +275,7 @@ async function buildDatasets() {
         createdAt: now,
         updatedAt: now,
       };
-    },
-  );
+    });
 
   // Orders: keep the template payload under `legacy` and add the fields the
   // Order model requires (unique paymentIntentId, currency, amount) so seeding
@@ -430,16 +418,10 @@ async function buildDatasets() {
     { name: "stockoutproducts", docs: dashboardData.stockOutProducts },
     { name: "adminproducts", docs: dashboardProducts.products },
     { name: "layouts", docs: [storeConfig] },
-  ];
+  ].filter((dataset) => !DEMO_DATASETS.has(dataset.name));
 }
 
 // --- backup / reset ---------------------------------------------------------
-
-// Keep backup filenames filesystem-safe: a collection name is database-controlled
-// and could otherwise contain path separators or `..`.
-function safeFileName(name) {
-  return name.replace(/[^a-zA-Z0-9._-]/g, "_");
-}
 
 async function backupDatabase(db, stamp) {
   const dir = path.join(process.cwd(), ".seed-backups", stamp);
@@ -494,16 +476,9 @@ async function main() {
     throw new Error("MONGODB_URI is required in production");
   }
 
-  let parsed;
-  try {
-    parsed = new URL(uri);
-  } catch {
-    parsed = null;
-  }
+  const { isLocal, display } = describeUri(uri);
 
-  console.log(
-    `[seed] Target: ${parsed ? `${parsed.host}${parsed.pathname}` : uri}`,
-  );
+  console.log(`[seed] Target: ${display}`);
   console.log(
     `[seed] Mode: ${dryRun ? "dry-run" : "apply"}${keep ? ", keep existing" : ", empty first"}`,
   );
@@ -519,14 +494,17 @@ async function main() {
   for (const dataset of datasets) {
     console.log(`  - ${dataset.name}: ${dataset.docs.length}`);
   }
+  // Demo datasets are excluded from the seed; show them as 0 so the report still
+  // accounts for every collection a full reset touches.
+  for (const name of DEMO_DATASETS) {
+    console.log(`  - ${name}: 0 (excluded, demo)`);
+  }
 
   if (dryRun) {
     console.log("[seed] Dry run complete. No changes written.");
     return;
   }
 
-  const host = parsed?.hostname || "";
-  const isLocal = !parsed || LOCAL_HOSTS.has(host);
   if (!confirmed) {
     throw new Error(
       "Refusing to empty the database without --yes. Use --dry-run to preview.",
@@ -534,11 +512,11 @@ async function main() {
   }
   if (!isLocal && !allowRemote) {
     throw new Error(
-      `Refusing to wipe non-local host "${host}" without --allow-remote.`,
+      `Refusing to wipe non-local host "${display}" without --allow-remote.`,
     );
   }
 
-  await connect();
+  await connectWithSrvRetry(mongoose, uri);
   const db = mongoose.connection.db;
 
   let backupDir = null;
@@ -548,11 +526,19 @@ async function main() {
         db,
         new Date().toISOString().replace(/[:.]/g, "-"),
       );
-    // Only clear the collections being seeded so --only cannot wipe the whole
-    // database; without --only this is every collection (a full reset).
+    // On a full reset, empty the collections being seeded and the demo
+    // collections, but never the real data (shops, products, users): the static
+    // data has no `peaks-sports`, so emptying them would delete the live shop
+    // and catalog and then reinsert nothing. With --only, empty only the
+    // explicitly requested datasets.
     const namesToEmpty = only
       ? datasets.map((dataset) => dataset.name)
-      : (await db.listCollections().toArray()).map((c) => c.name);
+      : [
+          ...new Set([
+            ...datasets.map((dataset) => dataset.name),
+            ...DEMO_COLLECTIONS,
+          ]),
+        ].filter((name) => !PRESERVE_COLLECTIONS.has(name));
     await emptyDatabase(db, namesToEmpty);
   }
 

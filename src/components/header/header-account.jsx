@@ -15,6 +15,7 @@ import Typography from "@mui/material/Typography";
 import AccountCircleOutlined from "@mui/icons-material/AccountCircleOutlined";
 
 import { LOGOUT_PATH } from "lib/auth/paths";
+import { USER_TYPES } from "lib/auth/roles";
 
 // The account state is shared by every header instance on the page (desktop and
 // mobile) so they only ever trigger one request to the session endpoint. Only a
@@ -81,6 +82,8 @@ export default function HeaderAccount() {
   }
 
   const displayName = user.name || user.email || "Account";
+  const isVendor = user.userType === USER_TYPES.VENDOR_ADMIN;
+  const isPlatformAdmin = user.userType === USER_TYPES.PLATFORM_ADMIN;
 
   return (
     <>
@@ -140,7 +143,10 @@ export default function HeaderAccount() {
         <MenuItem component={Link} href="/profile">
           Profile
         </MenuItem>
-        {user.shop?.slug ? (
+        <MenuItem component={Link} href="/orders">
+          My Orders
+        </MenuItem>
+        {isVendor && user.shop?.slug ? (
           <MenuItem
             component={Link}
             href={`/vendor/${user.shop.slug}/dashboard`}
@@ -148,9 +154,14 @@ export default function HeaderAccount() {
             {user.shop.name ? `Manage ${user.shop.name}` : "Manage shop"}
           </MenuItem>
         ) : null}
-        <MenuItem component={Link} href="/orders">
-          My Orders
+        <MenuItem component={Link} href="/shops/create">
+          Create Shop
         </MenuItem>
+        {isPlatformAdmin ? (
+          <MenuItem component={Link} href="/admin/dashboard">
+            Platform Admin
+          </MenuItem>
+        ) : null}
         <MenuItem component="a" href={LOGOUT_PATH}>
           Sign out
         </MenuItem>

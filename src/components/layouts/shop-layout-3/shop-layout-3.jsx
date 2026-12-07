@@ -32,6 +32,7 @@ export default function ShopLayout3({
   children,
   showFooter = true,
   showMobileMenu = true,
+  showTopbar = true,
   centeredNavigation = false
 }) {
   const {
@@ -58,12 +59,14 @@ export default function ShopLayout3({
     </MobileHeader>;
   return <Fragment>
       {/* TOP BAR SECTION */}
-      <Topbar label={topbar.label} title={topbar.title}>
-        <Topbar.Right>
-          <TopbarLanguageSelector languages={topbar.languageOptions} />
-          <TopbarSocialLinks links={topbar.socials} />
-        </Topbar.Right>
-      </Topbar>
+      {showTopbar ? (
+        <Topbar label={topbar.label} title={topbar.title}>
+          <Topbar.Right>
+            <TopbarLanguageSelector languages={topbar.languageOptions} />
+            <TopbarSocialLinks links={topbar.socials} />
+          </Topbar.Right>
+        </Topbar>
+      ) : null}
 
       {/* HEADER */}
       <Sticky fixedOn={0} scrollDistance={300}>

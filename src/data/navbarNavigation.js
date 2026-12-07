@@ -107,40 +107,5 @@ const navbarNavigation = [
       },
     ],
   },
-  {
-    title: "Admin",
-    megaMenu: false,
-    megaMenuWithSub: false,
-    child: [
-      {
-        title: "Platform Admin",
-        url: "/admin/dashboard",
-      },
-      {
-        title: "Shop Owner",
-        url: "/vendor",
-      },
-      {
-        title: "Products",
-        url: "/admin/products",
-      },
-      {
-        title: "Orders",
-        url: "/admin/orders",
-      },
-      {
-        title: "Customers",
-        url: "/admin/customers",
-      },
-      {
-        title: "Sellers",
-        url: "/admin/sellers",
-      },
-      {
-        title: "Payouts",
-        url: "/admin/payouts",
-      },
-    ],
-  },
 ];
 export default navbarNavigation;
