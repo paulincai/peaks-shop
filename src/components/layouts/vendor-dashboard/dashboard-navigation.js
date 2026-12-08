@@ -93,11 +93,6 @@ export function getVendorNavigation(shopSlug) {
       path: `${base}/dashboard`,
     },
     {
-      name: "Create Shop",
-      icon: duotone.Seller,
-      path: "/shops/create",
-    },
-    {
       name: "Earnings",
       icon: duotone.ProjectChart,
       children: [
@@ -142,6 +137,11 @@ export function getVendorNavigation(shopSlug) {
       name: "Visit Store",
       icon: duotone.SiteSetting,
       path: shopSlug ? `/shops/${shopSlug}` : "/shops",
+    },
+    {
+      name: "Create Shop",
+      icon: duotone.Seller,
+      path: "/shops/create",
     },
     {
       name: "Logout",

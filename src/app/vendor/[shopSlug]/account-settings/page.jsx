@@ -1,4 +1,8 @@
+import { notFound } from "next/navigation";
 import { AccountSettingsPageView } from "pages-sections/vendor-dashboard/account-settings/page-view";
+
+// API FUNCTIONS
+import api from "utils/__api__/users";
 export const metadata = {
   title: "Account Settings - Next.js E-commerce Template",
   description: `Bazaar is a React Next.js E-commerce template. Build SEO friendly Online store, delivery app and Multi vendor store`,
@@ -8,6 +12,8 @@ export const metadata = {
   }],
   keywords: ["e-commerce", "e-commerce template", "next.js", "react"]
 };
-export default function AccountSettings() {
-  return <AccountSettingsPageView />;
+export default async function AccountSettings() {
+  const user = await api.getUser();
+  if (!user) notFound();
+  return <AccountSettingsPageView user={user} />;
 }

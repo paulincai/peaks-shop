@@ -9,6 +9,9 @@ import { FlexBetween, FlexBox } from "components/flex-box";
 // CUSTOM UTILS LIBRARY FUNCTION
 import { currency } from "lib";
 
+// CUSTOM SVG ICONS
+import DirhamSymbol from "icons/DirhamSymbol";
+
 
 // ==============================================================
 
@@ -46,7 +49,7 @@ export default function TotalSummery({
         </Typography>
 
         <FlexBox alignItems="center" gap={1} maxWidth={100}>
-          <p>$</p>
+          <DirhamSymbol />
           <TextField color="info" defaultValue={10} type="number" fullWidth />
         </FlexBox>
       </FlexBetween>
@@ -59,7 +62,7 @@ export default function TotalSummery({
         </Typography>
 
         <FlexBox alignItems="center" gap={1} maxWidth={100}>
-          <p>$</p>
+          <p>%</p>
           <TextField color="info" defaultValue={discount} type="number" fullWidth />
         </FlexBox>
       </FlexBetween>

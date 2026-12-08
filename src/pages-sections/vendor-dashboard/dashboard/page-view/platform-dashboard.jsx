@@ -70,7 +70,11 @@ export default async function PlatformDashboardPageView() {
     {
       label: "Gross Sales",
       value: currency(summary.grossSales),
-      helper: `${currency(summary.commissionEarned)} platform commission`,
+      helper: (
+        <>
+          {currency(summary.commissionEarned)} platform commission
+        </>
+      ),
     },
     {
       label: "Customers",

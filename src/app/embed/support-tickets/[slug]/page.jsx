@@ -12,7 +12,7 @@ export async function generateMetadata({
   } = await params;
   const ticket = await api.getTicket(slug);
   return {
-    title: ticket.title
+    title: ticket?.title || "Support Ticket"
   };
 }
 

@@ -32,15 +32,8 @@ const searchProducts = cache(async (name, category) => {
   });
   return response.data;
 });
-
-// product reviews
-const getProductReviews = cache(async () => {
-  const response = await axios.get("/api/product/reviews");
-  return response.data;
-});
 export default {
   getSlugs,
   getProduct,
-  searchProducts,
-  getProductReviews
+  searchProducts
 };

@@ -1,4 +1,7 @@
+import { createElement } from "react";
 import { formatDistanceStrict } from "date-fns";
+
+import DirhamSymbol from "icons/DirhamSymbol";
 
 /**
  * GET THE DIFFERENCE DATE FORMAT
@@ -41,16 +44,34 @@ export function calculateDiscount(price, discount) {
 }
 
 /**
- * CHANGE THE CURRENCY FORMAT
+ * FORMAT A PRICE IN AED, PREFIXED WITH THE OFFICIAL UAE DIRHAM SYMBOL
+ * (U+20C3). RETURNS A REACT ELEMENT RATHER THAN A STRING BECAUSE THE SYMBOL
+ * IS VECTOR ARTWORK: SYSTEM FONTS DO NOT YET RENDER U+20C3, SO AN INLINE SVG
+ * IS THE ONLY WAY TO SHOW IT RELIABLY ON EVERY DEVICE.
  * @param  price - PRODUCT PRICE
  * @param  fraction - HOW MANY FRACTION WANT TO SHOW
- * @returns - RETURN PRICE WITH CURRENCY
+ * @returns - PRICE ELEMENT WITH THE DIRHAM SYMBOL
  */
 
 export function currency(price, fraction = 2) {
-  return Intl.NumberFormat("en-US", {
-    currency: "USD",
-    style: "currency",
+  return createElement(
+    "span",
+    { style: { whiteSpace: "nowrap" } },
+    createElement(DirhamSymbol, { key: "symbol" }),
+    formatAmount(price, fraction)
+  );
+}
+
+/**
+ * FORMAT A NUMERIC AMOUNT WITH GROUPING AND A FIXED NUMBER OF DECIMALS.
+ * @param  price - AMOUNT TO FORMAT
+ * @param  fraction - HOW MANY FRACTION WANT TO SHOW
+ * @returns - FORMATTED NUMBER STRING, E.G. "1,234.50"
+ */
+
+function formatAmount(price, fraction = 2) {
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: fraction,
     maximumFractionDigits: fraction
   }).format(price);
 }

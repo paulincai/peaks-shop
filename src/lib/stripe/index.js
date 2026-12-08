@@ -4,7 +4,7 @@ import Stripe from "stripe";
 // dependency so the SDK types and the wire format stay in sync.
 export const STRIPE_API_VERSION = "2026-11-18.endive";
 
-export const DEFAULT_STRIPE_CURRENCY = "usd";
+export const DEFAULT_STRIPE_CURRENCY = "aed";
 
 let stripeClient = null;
 

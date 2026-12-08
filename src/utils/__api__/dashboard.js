@@ -1,6 +1,10 @@
 import { cache } from "react";
 import axios from "utils/axiosInstance";
 
+import connectDB from "lib/mongodb";
+import { toRefundRequestDTO } from "lib/refunds";
+import RefundRequest from "models/RefundRequest.model";
+
 // dashboard
 const getPlatformSummary = cache(async () => {
   const response = await axios.get("/api/admin/platform-summary");
@@ -58,9 +62,16 @@ const customers = cache(async () => {
 });
 
 // refund request
+// Platform-wide list for the admin dashboard, read from the database only; the
+// static demo list under src/__server__/__db__/dashboard is no longer consulted.
+// Only the columns the table renders are projected, newest first.
 const refundRequests = cache(async () => {
-  const response = await axios.get("/api/admin/refund-requests");
-  return response.data;
+  await connectDB();
+  const docs = await RefundRequest.find()
+    .sort({ _id: -1 })
+    .select("orderNo shopName name image amount status")
+    .lean();
+  return docs.map(toRefundRequestDTO);
 });
 
 // sellers

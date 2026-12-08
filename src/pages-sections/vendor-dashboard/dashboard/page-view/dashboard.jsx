@@ -35,7 +35,7 @@ export default async function DashboardPageView() {
           sm: 6,
           xs: 12
         }} key={item.id}>
-              <Card1 title={item.title} color={item.color} amount1={item.amount1} amount2={item.amount2} percentage={item.percentage} status={item.status === "down" ? "down" : "up"} />
+              <Card1 title={item.title} color={item.color} amount1={item.amount1} amount2={item.amount2} money={item.money} percentage={item.percentage} status={item.status === "down" ? "down" : "up"} />
             </Grid>)}
         </Grid>
 

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 
 // GLOBAL CUSTOM COMPONENTS
@@ -32,7 +31,6 @@ export default function ProductCard9({
     title,
     price,
     discount,
-    rating,
     slug
   } = product;
   return <Wrapper>
@@ -62,9 +60,6 @@ export default function ProductCard9({
                 {title}
               </Typography>
             </Link>
-
-            {/* PRODUCT RATING / REVIEW  */}
-            <Rating size="small" value={rating} color="warn" readOnly />
 
             {/* PRODUCT PRICE */}
             <ProductPrice price={price} discount={discount} />

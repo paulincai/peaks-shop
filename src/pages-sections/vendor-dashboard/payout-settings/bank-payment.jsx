@@ -18,7 +18,7 @@ const validationSchema = yup.object().shape({
 });
 export default function BankPayment() {
   const initialValues = {
-    amount: "$250",
+    amount: "250",
     routingNo: "255",
     accountNo: "12345678910",
     accountHolderName: "Gage Paquette"

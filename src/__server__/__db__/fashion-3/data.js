@@ -8,7 +8,7 @@ export const mainCarouselData = [{
   buttonText: "Shop Now",
   title: "Lifestyle collection",
   imgUrl: "/assets/images/banners/banner-24.jpg",
-  description: "Get Free Shipping on orders over $99.00"
+  description: "Get Free Shipping on orders over AED 99.00"
 }, {
   id: 2,
   discount: 35,
@@ -17,7 +17,7 @@ export const mainCarouselData = [{
   buttonText: "Shop Now",
   title: "Lifestyle collection",
   imgUrl: "/assets/images/banners/banner-23.jpg",
-  description: "Get Free Shipping on orders over $99.00"
+  description: "Get Free Shipping on orders over AED 99.00"
 }];
 
 
@@ -863,7 +863,7 @@ export const serviceList = [{
   id: "68164965-8d4d-4989-b3f8-4ee3fbcf2ce5",
   icon: "Truck",
   title: "Fast Delivery",
-  description: "Start from $10"
+  description: "Start from AED 10"
 }, {
   id: "23bc91e8-3cee-4571-a7ba-a7aee6dc99bd",
   icon: "MoneyGuarantee",

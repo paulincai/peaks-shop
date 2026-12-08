@@ -1,11 +1,17 @@
 /**
  * Shared helpers for turning the (client-side) cart into trusted values for a
- * Stripe PaymentIntent. Prices are supplied in major units (e.g. dollars) and
- * converted to the smallest currency unit (cents) here, exactly once.
+ * Stripe PaymentIntent. Prices are supplied in major units (e.g. AED) and
+ * converted to the smallest currency unit (fils) here, exactly once.
  */
 
 const MAX_ITEMS = 100;
 const MAX_TEXT_LENGTH = 250;
+
+// Stripe enforces a per-currency minimum on PaymentIntents. For AED (the
+// default currency) the minimum is 2.00, i.e. 200 fils (minor units). Shared
+// by the checkout elements (client) and the payment-intent route (server) so
+// the amount the form renders and the amount the server accepts cannot drift.
+export const MINIMUM_PAYMENT_AMOUNT = 200;
 
 export function normalizeCartItems(items) {
   if (!Array.isArray(items) || items.length === 0 || items.length > MAX_ITEMS) {

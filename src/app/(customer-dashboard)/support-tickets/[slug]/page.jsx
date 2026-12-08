@@ -14,7 +14,9 @@ export async function generateMetadata({
   } = await params;
   const ticket = await api.getTicket(slug);
   return {
-    title: ticket.title + " - Bazaar Next.js E-commerce Template",
+    title: ticket
+      ? ticket.title + " - Bazaar Next.js E-commerce Template"
+      : "Support Ticket - Bazaar Next.js E-commerce Template",
     description: "Bazaar is a React Next.js E-commerce template.",
     authors: [{
       name: "UI-LIB",

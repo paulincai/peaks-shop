@@ -10,7 +10,7 @@ export default function CashPayment() {
         Cash Payment
       </Typography>
 
-      <TextField fullWidth color="info" size="medium" name="amount" label="Amount" defaultValue="$250" sx={{
+      <TextField fullWidth color="info" size="medium" name="amount" label="Amount" defaultValue="250" sx={{
       mb: 3
     }} />
 

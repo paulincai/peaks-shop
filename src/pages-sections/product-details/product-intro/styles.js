@@ -8,12 +8,6 @@ export const StyledRoot = styled("div")(({
   "& strong": {
     fontWeight: 600
   },
-  "& .rating": {
-    display: "flex",
-    alignItems: "center",
-    gap: theme.spacing(1),
-    marginBottom: theme.spacing(2)
-  },
   "& .price": {
     paddingTop: theme.spacing(1),
     marginBottom: theme.spacing(3)

@@ -4,11 +4,10 @@ import Container from "@mui/material/Container";
 import { styled } from "@mui/material/styles";
 import { layoutConstant } from "utils/constants";
 export const StyledRoot = styled("div", {
-  shouldForwardProp: prop => prop !== "bgColor" && prop !== "expand"
+  shouldForwardProp: prop => prop !== "bgColor"
 })(({
   theme,
-  bgColor,
-  expand
+  bgColor
 }) => ({
   fontSize: 12,
   height: layoutConstant.topbarHeight,
@@ -20,10 +19,6 @@ export const StyledRoot = styled("div", {
   },
   "& .marginRight": {
     marginRight: "1.25rem"
-  },
-  "& .expand": {
-    display: "none",
-    padding: 0
   },
   "& .handler": {
     height: layoutConstant.topbarHeight
@@ -37,31 +32,22 @@ export const StyledRoot = styled("div", {
     display: "flex",
     alignItems: "center"
   },
+  "& .pk-eyebrow": {
+    fontSize: "clamp(0.44rem, 1.9vw, 0.66rem)",
+    [theme.breakpoints.down("sm")]: {
+      letterSpacing: "0.1em"
+    }
+  },
   [theme.breakpoints.down("sm")]: {
-    height: expand ? 80 : layoutConstant.topbarHeight,
+    height: layoutConstant.topbarHeight,
     "& .MuiSvgIcon-root": {
       color: theme.palette.common.ink
-    },
-    "& .topbarRight": {
-      paddingBottom: 5,
-      alignItems: "center",
-      display: expand ? "flex" : "none"
-    },
-    "& .expand": {
-      display: "block",
-      height: layoutConstant.topbarHeight
     }
   }
 }));
-export const StyledContainer = styled(Container)(({
-  theme
-}) => ({
+export const StyledContainer = styled(Container)(() => ({
   height: "100%",
   display: "flex",
   alignItems: "center",
-  justifyContent: "space-between",
-  [theme.breakpoints.down("sm")]: {
-    alignItems: "start",
-    flexDirection: "column"
-  }
+  justifyContent: "space-between"
 }));

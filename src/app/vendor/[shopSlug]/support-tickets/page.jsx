@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { SupportTicketsPageView } from "pages-sections/vendor-dashboard/support-tickets/page-view";
 
 // API FUNCTIONS
@@ -16,6 +15,5 @@ export default async function SupportTickets() {
   const {
     tickets
   } = await api.getTicketList();
-  if (!tickets || tickets.length === 0) notFound();
   return <SupportTicketsPageView tickets={tickets} />;
 }

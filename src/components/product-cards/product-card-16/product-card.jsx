@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 
 // GLOBAL CUSTOM COMPONENTS
@@ -31,8 +30,7 @@ export default function ProductCard16({
     title,
     thumbnail,
     price,
-    discount,
-    rating
+    discount
   } = product;
   return <StyledRoot>
       <Link href={`/products/${slug}`}>
@@ -54,8 +52,6 @@ export default function ProductCard16({
               {title}
             </Typography>
           </Link>
-
-          <Rating readOnly value={rating} size="small" precision={0.5} />
 
           <PriceText>
             {calculateDiscount(price, discount)}

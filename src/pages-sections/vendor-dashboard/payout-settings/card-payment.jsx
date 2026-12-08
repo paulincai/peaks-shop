@@ -18,7 +18,7 @@ const validationSchema = yup.object().shape({
 });
 export default function CardPayment() {
   const initialValues = {
-    amount: "$250",
+    amount: "250",
     cardCvc: "255",
     cardNo: "12345678910",
     cardHolderName: "Gage Paquette"

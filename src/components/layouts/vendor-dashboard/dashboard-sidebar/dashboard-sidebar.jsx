@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Box from "@mui/material/Box";
+import Avatar from "@mui/material/Avatar";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
 // LOCAL CUSTOM COMPONENTS
@@ -24,8 +24,10 @@ export default function DashboardSidebar() {
   if (downLg) {
     return <LayoutDrawer open={showMobileSideBar ? true : false} onClose={handleCloseMobileSidebar}>
         <Box p={2} maxHeight={TOP_HEADER_AREA}>
-          <Image alt="Logo" width={105} height={50} src="/peaks-logo-white.png" style={{
-          marginLeft: 8
+          <Avatar alt="Peaks Logo" src="/peaks-logo-white.png" sx={{
+          borderRadius: 0,
+          width: "auto",
+          marginLeft: 1
         }} />
         </Box>
 

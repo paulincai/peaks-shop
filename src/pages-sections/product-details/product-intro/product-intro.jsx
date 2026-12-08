@@ -2,7 +2,6 @@ import Link from "components/smart-link";
 
 // MUI
 import Grid from "@mui/material/Grid";
-import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 
 // LOCAL CUSTOM COMPONENTS
@@ -56,13 +55,6 @@ export default function ProductIntro({
           {product.brand && <p className="brand">
               Brand: <strong>{product.brand}</strong>
             </p>}
-
-          {/* PRODUCT RATING */}
-          {!embedded && <div className="rating">
-            <span>Rated:</span>
-            <Rating readOnly color="warn" size="small" value={product.rating} />
-            <Typography variant="h6">({product.reviews?.length || 0})</Typography>
-          </div>}
 
           {/* PRODUCT VARIANTS */}
           <ProductVariantSelector />

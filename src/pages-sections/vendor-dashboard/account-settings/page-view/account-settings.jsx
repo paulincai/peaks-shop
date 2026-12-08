@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -7,36 +9,49 @@ import * as yup from "yup";
 // MUI
 import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid";
+import Alert from "@mui/material/Alert";
 import LoadingButton from "@mui/lab/LoadingButton";
 
 // GLOBAL CUSTOM COMPONENTS
-import { Autocomplete, FormProvider, TextField } from "components/form-hook";
-
-// DATA
-import countryList from "data/countryList";
+import { FormProvider, TextField } from "components/form-hook";
 
 // LOCAL CUSTOM COMPONENT
 import PageWrapper from "../../page-wrapper";
 import CoverPicSection from "../cover-pic-section";
+
+const ERROR_MESSAGES = {
+  name_required: "Please enter your name.",
+  unauthenticated: "Your session has expired. Please sign in again.",
+  not_found: "We could not find your account. Please sign in again."
+};
+
 const validationSchema = yup.object().shape({
-  city: yup.string().required("City is required"),
-  country: yup.mixed().required("Country is required"),
-  contact: yup.string().required("Contact is required"),
-  last_name: yup.string().required("Last name is required"),
-  first_name: yup.string().required("First name is required"),
-  email: yup.string().email("Invalid Email").required("Email is required")
+  contact: yup.string(),
+  last_name: yup.string(),
+  first_name: yup.string().trim().required("First name is required"),
+  email: yup.string()
 });
-export default function AccountSettingsPageView() {
+
+// The user document stores a single `name`; the form edits it as first/last.
+function splitName(name) {
+  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+  return {
+    first_name: parts.shift() || "",
+    last_name: parts.join(" ")
+  };
+}
+
+export default function AccountSettingsPageView({ user }) {
+  const router = useRouter();
+  const [status, setStatus] = useState(null);
+
+  const { first_name, last_name } = splitName(user?.name);
+
   const initialValues = {
-    city: "",
-    email: "",
-    contact: "",
-    last_name: "",
-    first_name: "",
-    country: {
-      label: "",
-      value: ""
-    }
+    first_name,
+    last_name,
+    email: user?.email || "",
+    contact: user?.phone || ""
   };
   const methods = useForm({
     defaultValues: initialValues,
@@ -49,10 +64,34 @@ export default function AccountSettingsPageView() {
     }
   } = methods;
 
+  // FORM SUBMIT HANDLER
+  const handleSubmitForm = handleSubmit(async values => {
+    setStatus(null);
 
-// FORM SUBMIT HANDLER
-  const handleSubmitForm = handleSubmit(values => {
-    alert(JSON.stringify(values, null, 2));
+    try {
+      const response = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: `${values.first_name} ${values.last_name}`.trim(),
+          phone: values.contact
+        })
+      });
+      const payload = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        setStatus({
+          severity: "error",
+          message: ERROR_MESSAGES[payload?.error] || "We could not save your account. Please try again."
+        });
+        return;
+      }
+
+      setStatus({ severity: "success", message: "Your account has been updated." });
+      router.refresh();
+    } catch {
+      setStatus({ severity: "error", message: "Network error. Please try again." });
+    }
   });
   return <PageWrapper title="Account Setting">
       <Card className="p-2">
@@ -61,6 +100,12 @@ export default function AccountSettingsPageView() {
 
         {/* FORM SECTION */}
         <FormProvider methods={methods} onSubmit={handleSubmitForm}>
+          {status ? <Alert severity={status.severity} sx={{
+          mb: 3
+        }}>
+              {status.message}
+            </Alert> : null}
+
           <Grid container spacing={3}>
             <Grid size={{
             md: 6,
@@ -80,7 +125,7 @@ export default function AccountSettingsPageView() {
             md: 6,
             xs: 12
           }}>
-              <TextField fullWidth name="email" type="email" label="Email" size="medium" />
+              <TextField fullWidth disabled name="email" type="email" label="Email" size="medium" />
             </Grid>
 
             <Grid size={{
@@ -88,20 +133,6 @@ export default function AccountSettingsPageView() {
             xs: 12
           }}>
               <TextField fullWidth type="tel" size="medium" label="Phone" name="contact" />
-            </Grid>
-
-            <Grid size={{
-            md: 6,
-            xs: 12
-          }}>
-              <Autocomplete disablePortal size="medium" name="country" label="Country" placeholder="Select Country" options={countryList} getOptionLabel={option => typeof option === "string" ? option : option.label} />
-            </Grid>
-
-            <Grid size={{
-            md: 6,
-            xs: 12
-          }}>
-              <TextField fullWidth name="city" label="City" color="info" size="medium" />
             </Grid>
 
             <Grid size={12}>

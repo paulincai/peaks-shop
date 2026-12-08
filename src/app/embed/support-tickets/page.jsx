@@ -14,8 +14,5 @@ export default async function SupportTickets({
     page
   } = await searchParams;
   const data = await api.getTicketList(+page || 1);
-  if (!data || data.tickets.length === 0) {
-    return <div>Data not found</div>;
-  }
   return <TicketsPageView tickets={data.tickets} totalPages={data.totalPages} />;
 }

@@ -22,6 +22,7 @@ import CreditCardVerified from "./CreditCardVerified";
 import CustomerService from "./CustomerService";
 import Delivery from "./Delivery";
 import DeliveryBox from "./DeliveryBox";
+import DirhamSymbol from "./DirhamSymbol";
 import DottedStar from "./DottedStar";
 import Dress from "./Dress";
 import DrillMachine from "./DrillMachine";
@@ -240,6 +241,7 @@ const appIcons = {
   CategoryOutlined,
   Delivery,
   DeliveryBox,
+  DirhamSymbol,
   DottedStar,
   Dress,
   Eye,

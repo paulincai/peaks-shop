@@ -101,7 +101,11 @@ export default function HeaderAccount() {
         aria-expanded={open ? "true" : undefined}
         aria-controls={open ? "header-account-menu" : undefined}
       >
-        <Avatar alt={displayName} sx={{ width: 32, height: 32 }}>
+        <Avatar
+          alt={displayName}
+          src="/assets/images/avatars/001-man.svg"
+          sx={{ width: 32, height: 32 }}
+        >
           {displayName.charAt(0).toUpperCase()}
         </Avatar>
       </IconButton>

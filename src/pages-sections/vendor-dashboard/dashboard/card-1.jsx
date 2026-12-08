@@ -8,6 +8,9 @@ import ArrowDropDown from "@mui/icons-material/ArrowDropDown";
 // GLOBAL CUSTOM COMPONENTS
 import { FlexBetween, FlexBox } from "components/flex-box";
 
+// CUSTOM UTILS LIBRARY FUNCTION
+import { currency } from "lib";
+
 
 // ========================================================
 
@@ -20,6 +23,7 @@ export default function Card1(props) {
     amount1,
     amount2,
     percentage,
+    money = false,
     status = "up",
     color = "info.main"
   } = props;
@@ -34,7 +38,7 @@ export default function Card1(props) {
       <Typography variant="h3" sx={{
       mb: 0.3
     }}>
-        {amount1}
+        {money ? currency(amount1) : amount1}
       </Typography>
 
       <FlexBetween>

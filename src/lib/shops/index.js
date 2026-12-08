@@ -74,6 +74,30 @@ export async function createShop({
   throw conflict;
 }
 
+// Applies an already-validated patch to a shop's editable profile fields and
+// returns the updated document. Callers clear undefined values first so a
+// partial update never blanks a field the request did not include.
+export async function updateShopSettings(slug, fields) {
+  if (!slug) return null;
+
+  await connectDB();
+
+  const $set = {};
+  for (const [key, value] of Object.entries(fields || {})) {
+    if (value !== undefined) $set[key] = value;
+  }
+
+  if (Object.keys($set).length === 0) {
+    return Shop.findOne({ slug }).lean();
+  }
+
+  return Shop.findOneAndUpdate(
+    { slug },
+    { $set },
+    { new: true, runValidators: true },
+  ).lean();
+}
+
 // Returns the user's relationship to a shop, preferring a shop they own over one
 // they were only added to, so an owner always resolves as OWNER. A single
 // bounded aggregation picks one match and projects only the fields callers use,

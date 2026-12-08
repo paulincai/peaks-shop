@@ -29,6 +29,9 @@ import FlexBox from "components/flex-box/flex-box";
 // GLOBAL CUSTOM HOOK
 import useCart from "hooks/useCart";
 
+// SHARED CHECKOUT CONSTANTS
+import { MINIMUM_PAYMENT_AMOUNT } from "lib/stripe/cart";
+
 // LOCAL CUSTOM COMPONENTS
 import FormLabel from "./form-label";
 
@@ -48,10 +51,11 @@ export default function PaymentForm() {
     () => ({
       mode: "payment",
       // Deferred intent creation: Elements needs the amount/currency up front
-      // so it can render the available payment methods.
-      amount: Math.max(Math.round(total * 100), 50),
+      // so it can render the available payment methods. Prices are in AED
+      // (fils minor unit); Stripe's minimum for AED is 2.00 (200 fils).
+      amount: Math.max(Math.round(total * 100), MINIMUM_PAYMENT_AMOUNT),
       currency: (
-        process.env.NEXT_PUBLIC_STRIPE_CURRENCY || "usd"
+        process.env.NEXT_PUBLIC_STRIPE_CURRENCY || "aed"
       ).toLowerCase(),
       appearance: { theme: "stripe" },
     }),

@@ -3,7 +3,6 @@ import Container from "@mui/material/Container";
 // LOCAL CUSTOM COMPONENTS
 import ProductTabs from "../product-tabs";
 import ProductIntro from "../product-intro";
-import ProductReviews from "../product-reviews";
 import AvailableShops from "../available-shops";
 import RelatedProducts from "../related-products";
 import FrequentlyBought from "../frequently-bought";
@@ -23,8 +22,8 @@ export default function ProductDetailsPageView(props) {
       {/* PRODUCT DETAILS INFO AREA */}
       <ProductIntro product={props.product} embedded={embedded} />
 
-      {/* PRODUCT DESCRIPTION AND REVIEW */}
-      <ProductTabs description={<ProductDescription />} reviews={<ProductReviews />} embedded={embedded} />
+      {/* PRODUCT DESCRIPTION */}
+      <ProductTabs description={<ProductDescription />} />
 
       {/* FREQUENTLY BOUGHT PRODUCTS AREA */}
       {!embedded && <FrequentlyBought products={props.frequentlyBought} />}

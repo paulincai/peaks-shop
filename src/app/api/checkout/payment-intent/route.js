@@ -3,13 +3,14 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "lib/auth/server";
 import connectDB from "lib/mongodb";
 import { getStripe, getStripeCurrency } from "lib/stripe";
-import { calculateCartAmount, normalizeCartItems } from "lib/stripe/cart";
+import {
+  MINIMUM_PAYMENT_AMOUNT,
+  calculateCartAmount,
+  normalizeCartItems,
+} from "lib/stripe/cart";
 import Order from "models/Order.model";
 
 export const dynamic = "force-dynamic";
-
-// Stripe enforces a per-currency minimum (US$0.50 for usd) on PaymentIntents.
-const MINIMUM_AMOUNT = 50;
 
 export async function POST(request) {
   let body;
@@ -31,7 +32,7 @@ export async function POST(request) {
 
   const amount = calculateCartAmount(items);
 
-  if (amount < MINIMUM_AMOUNT) {
+  if (amount < MINIMUM_PAYMENT_AMOUNT) {
     return NextResponse.json(
       { error: "The order total is below the minimum charge amount." },
       { status: 400 },

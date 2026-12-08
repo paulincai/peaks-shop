@@ -16,15 +16,17 @@ export const cardList = [{
 }, {
   id: 3,
   title: "Gross Sale",
-  amount1: "$12,460.25",
+  amount1: 12460.25,
   amount2: 11350,
+  money: true,
   color: "success.main",
   percentage: "10.25%"
 }, {
   id: 4,
   title: "Total Shipping Cost",
-  amount1: "$6,240",
+  amount1: 6240,
   amount2: 4350,
+  money: true,
   color: "error.main",
   percentage: "13.15%",
   status: "down"

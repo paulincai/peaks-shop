@@ -1,15 +1,8 @@
 "use client";
 
-import { useState } from "react";
-
 // MUI
 import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-
-// MUI ICON COMPONENTS
-import Add from "@mui/icons-material/Add";
-import Remove from "@mui/icons-material/Remove";
 
 // STYLED COMPONENTS
 import { StyledContainer, StyledRoot } from "./styles";
@@ -24,24 +17,21 @@ export default function Topbar({
   bgColor,
   children
 }) {
-  const [expand, setExpand] = useState(false);
-  return <StyledRoot bgColor={bgColor} expand={expand}>
+  return <StyledRoot bgColor={bgColor}>
       <StyledContainer>
         {/* PEAKS SPORTS BRANDING */}
         <Box sx={{
         display: "flex",
         alignItems: "center",
         gap: 1.25,
-        minWidth: 0
+        minWidth: 0,
+        flex: 1,
+        mr: 2
       }}>
-          <IconButton disableRipple className="expand" onClick={() => setExpand(state => !state)}>
-            {expand ? <Remove /> : <Add />}
-          </IconButton>
-
           <Typography className="pk-eyebrow" sx={{
           color: "common.ink",
-          display: { xs: "none", md: "block" },
-          whiteSpace: "nowrap"
+          whiteSpace: "nowrap",
+          overflow: "hidden"
         }}>
             Born in the mountains · Made for everywhere
           </Typography>
