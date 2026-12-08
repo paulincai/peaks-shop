@@ -5,7 +5,6 @@
 
 import dns from "node:dns";
 
-export const FALLBACK_URI = "mongodb://127.0.0.1:27017/bazaar";
 export const PUBLIC_DNS = ["8.8.8.8", "1.1.1.1"];
 export const LOCAL_HOSTS = new Set([
   "127.0.0.1",

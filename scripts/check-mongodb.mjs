@@ -4,7 +4,14 @@ import mongoose from "mongoose";
 const require = createRequire(import.meta.url);
 require("./load-secrets.cjs").loadSecrets();
 
-const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/bazaar";
+const uri = process.env.MONGODB_URI;
+
+if (!uri) {
+  console.error(
+    "MONGODB_URI is required; configure it in secrets/secrets.json or the environment.",
+  );
+  process.exit(1);
+}
 
 try {
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });

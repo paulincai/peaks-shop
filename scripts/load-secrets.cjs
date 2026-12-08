@@ -8,23 +8,29 @@ const DEFAULT_SECRETS_FILE = path.join(
   "secrets.json",
 );
 
-function loadSecrets() {
+function readSecrets() {
   const file = process.env.SECRETS_FILE || DEFAULT_SECRETS_FILE;
 
-  if (!fs.existsSync(file)) {
+  if (!fs.existsSync(file)) return null;
+
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    throw new Error(`Failed to parse secrets file ${file}: ${error.message}`);
+  }
+}
+
+function loadSecrets() {
+  const file = process.env.SECRETS_FILE || DEFAULT_SECRETS_FILE;
+  const parsed = readSecrets();
+
+  if (!parsed) {
     // Not fatal: production provisions real env vars instead of this file. The
     // warning keeps a missing/unconfigured setup from failing silently.
     console.warn(
       `[secrets] No secrets file at ${file}; relying on existing environment variables.`,
     );
     return;
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch (error) {
-    throw new Error(`Failed to parse secrets file ${file}: ${error.message}`);
   }
 
   for (const [key, value] of Object.entries(parsed)) {
@@ -34,4 +40,4 @@ function loadSecrets() {
   }
 }
 
-module.exports = { loadSecrets, DEFAULT_SECRETS_FILE };
+module.exports = { loadSecrets, readSecrets, DEFAULT_SECRETS_FILE };

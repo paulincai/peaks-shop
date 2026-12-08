@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
+const { loadSecrets, readSecrets } = require("./load-secrets.cjs");
 
 // Mirror Next.js dev env precedence. Node's process.loadEnvFile does not
 // overwrite variables that are already set, so loading the highest-priority
@@ -27,19 +28,22 @@ if (typeof process.loadEnvFile === "function") {
 }
 
 // Fill anything still unset from the git-ignored secrets file.
-require("./load-secrets.cjs").loadSecrets();
+loadSecrets();
 
-const mongoUri = process.env.MONGODB_URI;
+// The dev script always prefers the secrets file for MongoDB, even if a stale
+// .env file still defines MONGODB_URI.
+const secrets = readSecrets();
+const mongoUri = secrets?.MONGODB_URI;
 
 if (!mongoUri) {
-  console.error(
-    "[dev] MONGODB_URI is not configured (looked in .env files, secrets/secrets.json, and the environment).",
-  );
+  console.error("[dev] MONGODB_URI is not configured in secrets/secrets.json.");
   console.error(
     "[dev] Refusing to start so dev does not silently fall back to the local database.",
   );
   process.exit(1);
 }
+
+process.env.MONGODB_URI = String(mongoUri);
 
 try {
   const parsed = new URL(mongoUri);
