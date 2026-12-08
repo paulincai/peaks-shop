@@ -1,25 +1,9 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { useRouter } from "next/navigation";
-
-// MUI
-import Drawer from "@mui/material/Drawer";
-
-// GLOBAL CUSTOM COMPONENTS
-import { MiniCart } from "pages-sections/mini-cart";
-
-// The mini cart opens as a drawer inside the embed instead of through the
-// standalone shop's intercepted modal route.
-export default function EmbedMiniCartDrawer() {
-  const router = useRouter();
-  return <Drawer open anchor="right" onClose={() => router.back()} sx={{
-    zIndex: 9999
-  }} PaperProps={{
-    sx: {
-      borderTopLeftRadius: 12,
-      borderBottomLeftRadius: 12
-    }
-  }}>
-      <MiniCart />
-    </Drawer>;
+// The mini cart is shown as an intercepted drawer over whatever page the
+// shopper is viewing (see ./@modal/(.)mini-cart). On a hard load there is no
+// page underneath, so send the shopper back to the embedded shop home instead
+// of rendering a drawer over an empty page.
+export default function EmbedMiniCartPage() {
+  redirect("/embed");
 }

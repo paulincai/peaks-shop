@@ -65,9 +65,3 @@ export const StyledContainer = styled(Container)(({
     flexDirection: "column"
   }
 }));
-export const LeftContent = styled("div")(() => ({
-  width: "100%",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between"
-}));

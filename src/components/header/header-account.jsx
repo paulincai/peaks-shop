@@ -152,6 +152,9 @@ export default function HeaderAccount() {
         <MenuItem component={Link} href="/orders">
           My Orders
         </MenuItem>
+        <MenuItem component={Link} href="/support-tickets">
+          Support
+        </MenuItem>
         {!embedded && isVendor && user.shop?.slug ? (
           <MenuItem
             component={Link}

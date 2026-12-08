@@ -6,5 +6,5 @@ export default async function CheckoutGroupLayout({
   children
 }) {
   const data = await api.getLayoutData();
-  return <ShopLayout3 data={data}>{children}</ShopLayout3>;
+  return <ShopLayout3 data={data} showNavigation={false}>{children}</ShopLayout3>;
 }

@@ -9,6 +9,9 @@ import "overlayscrollbars/overlayscrollbars.css";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
+// PEAKS SPORTS BRAND TYPOGRAPHY
+import "styles/peaks-brand.css";
+
 
 // THEME PROVIDER
 import ThemeProvider from "theme/theme-provider";
