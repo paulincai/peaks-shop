@@ -6,6 +6,10 @@ import Ticket from "models/Ticket.model";
 
 const PAGE_SIZE = 5;
 
+// The vendor dashboard table paginates on the client, so it needs the list in
+// one read; cap it so a very long history cannot load unbounded rows.
+const MAX_TICKETS = 500;
+
 // Ticket components key rows by `id`, so fall back to the Mongo `_id` when a
 // document has no legacy `id` field.
 function toTicket(doc) {
@@ -27,20 +31,57 @@ async function ownerFilter() {
 
 export const getTicketList = cache(async (page = 1) => {
   const filter = await ownerFilter();
-  if (!filter) return { tickets: [], totalTickets: 0, totalPages: 0 };
+  if (!filter) return { tickets: [], totalTickets: 0, totalPages: 0, page: 1 };
 
   await connectDB();
 
-  const tickets = (await Ticket.find(filter).sort({ _id: -1 }).lean()).map(
-    toTicket,
+  // Paginate in the database so a large ticket history never has to be loaded
+  // just to render one page. `totalPages` drives whether pagination is shown.
+  const totalTickets = await Ticket.countDocuments(filter);
+  const totalPages = Math.ceil(totalTickets / PAGE_SIZE);
+  const currentPage = Math.min(
+    Math.max(Math.trunc(Number(page)) || 1, 1),
+    Math.max(totalPages, 1),
   );
-  const totalPages = Math.ceil(tickets.length / PAGE_SIZE);
+
+  const tickets = (
+    await Ticket.find(filter)
+      .sort({ _id: -1 })
+      .skip((currentPage - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .lean()
+  ).map(toTicket);
 
   return {
     tickets,
-    totalTickets: tickets.length,
+    totalTickets,
     totalPages,
+    page: currentPage,
   };
+});
+
+// Unpaginated variant for the vendor dashboard, whose table paginates on the
+// client and therefore needs the complete list in one read. Only the columns the
+// table renders are projected so embedded conversations never reach the client.
+export const getAllTickets = cache(async () => {
+  const filter = await ownerFilter();
+  if (!filter) return { tickets: [] };
+
+  await connectDB();
+
+  const tickets = (
+    await Ticket.find(filter, {
+      title: 1,
+      type: 1,
+      date: 1,
+      category: 1,
+    })
+      .sort({ _id: -1 })
+      .limit(MAX_TICKETS)
+      .lean()
+  ).map(toTicket);
+
+  return { tickets };
 });
 
 export const getTicket = cache(async (slug) => {
@@ -71,6 +112,7 @@ export const getSlugs = cache(async () => {
 
 export default {
   getTicketList,
+  getAllTickets,
   getTicket,
   getSlugs,
 };

@@ -2,9 +2,11 @@ import { Fragment } from "react";
 import Card from "@mui/material/Card";
 import Person from "@mui/icons-material/Person";
 
+// GLOBAL CUSTOM COMPONENTS
+import ProfileCover from "components/profile-cover/profile-cover";
+
 // LOCAL CUSTOM COMPONENT
 import ProfileEditForm from "../edit-form";
-import ProfilePicUpload from "../profile-pic-upload";
 import DashboardHeader from "../../dashboard-header";
 
 // CUSTOM DATA MODEL
@@ -25,8 +27,8 @@ export default function ProfileEditPageView({
       <Card sx={{
       p: 3
     }}>
-        {/* USER PROFILE PIC */}
-        <ProfilePicUpload name={user.name} avatar={user.avatar} />
+        {/* USER AVATAR + COVER */}
+        <ProfileCover name={user.name} avatar={user.avatar} cover={user.cover} />
 
         {/* PROFILE EDITOR FORM */}
         <ProfileEditForm user={user} />

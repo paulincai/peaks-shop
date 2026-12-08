@@ -7,7 +7,8 @@ import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client
 //   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_S3_REGION, AWS_S3_BUCKET,
 //   AWS_S3_BUCKET_PATH (key prefix), S3_CDN_BASE_URL (CloudFront origin).
 // Uploaded objects are served through S3_CDN_BASE_URL, falling back to the
-// virtual-hosted S3 URL when no CDN is configured.
+// virtual-hosted S3 URL when no CDN is configured. An optional `scope` adds a
+// fixed sub-prefix (e.g. "users") from the UPLOAD_SCOPES allowlist.
 
 // Kept below the ~4.5 MB serverless request-body limit so the whole multipart
 // request (all files plus boundaries) can still be delivered to the handler.
@@ -21,6 +22,11 @@ export const ALLOWED_IMAGE_TYPES = new Set([
   "image/gif",
   "image/avif",
 ]);
+
+// Optional sub-prefixes a caller may request under AWS_S3_BUCKET_PATH. Values
+// are an allowlist so a client can never write outside the configured prefix
+// (for example the avatars/covers that live in `peakssports/store/users`).
+export const UPLOAD_SCOPES = new Set(["users"]);
 
 const EXTENSION_BY_TYPE = {
   "image/jpeg": ".jpg",
@@ -121,11 +127,12 @@ export function detectImageType(buffer) {
   return null;
 }
 
-export function buildObjectKey(contentType) {
+export function buildObjectKey(contentType, scope) {
   const prefix = keyPrefix();
+  const folder = scope && UPLOAD_SCOPES.has(scope) ? scope : "";
   const fileName = `${randomUUID()}${EXTENSION_BY_TYPE[contentType] || ""}`;
 
-  return prefix ? `${prefix}/${fileName}` : fileName;
+  return [prefix, folder, fileName].filter(Boolean).join("/");
 }
 
 export function publicUrl(key) {
@@ -140,9 +147,9 @@ export function publicUrl(key) {
   return key;
 }
 
-export async function uploadImage({ buffer, contentType }) {
+export async function uploadImage({ buffer, contentType, scope }) {
   const { bucket } = config();
-  const key = buildObjectKey(contentType);
+  const key = buildObjectKey(contentType, scope);
 
   await getClient().send(
     new PutObjectCommand({

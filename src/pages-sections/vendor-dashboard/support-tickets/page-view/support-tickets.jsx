@@ -9,7 +9,7 @@ import TableContainer from "@mui/material/TableContainer";
 // GLOBAL CUSTOM COMPONENTS
 import SearchInput from "components/SearchInput";
 import OverlayScrollbar from "components/overlay-scrollbar";
-import { TableHeader, TablePagination } from "components/data-table";
+import { TableHeader, TablePagination, TableNoData } from "components/data-table";
 
 // GLOBAL CUSTOM HOOK
 import useMuiTable from "hooks/useMuiTable";
@@ -40,6 +40,7 @@ export default function SupportTicketsPageView({
     listData: tickets,
     defaultSort: "date"
   });
+  const pageCount = Math.ceil(tickets.length / rowsPerPage);
   return <div className="pt-2 pb-2">
       <SearchInput placeholder="Search Ticket.." sx={{
       mb: 4
@@ -54,15 +55,15 @@ export default function SupportTicketsPageView({
               <TableHeader order={order} orderBy={orderBy} heading={tableHeading} onRequestSort={handleRequestSort} />
 
               <TableBody>
-                {filteredList.map((ticket, index) => <TicketRow ticket={ticket} key={index} />)}
+                {filteredList.length > 0 ? filteredList.map((ticket, index) => <TicketRow ticket={ticket} key={index} />) : <TableNoData colSpan={tableHeading.length} />}
               </TableBody>
             </Table>
           </TableContainer>
         </OverlayScrollbar>
 
-        <Stack alignItems="center" my={4}>
-          <TablePagination onChange={handleChangePage} count={Math.ceil(tickets.length / rowsPerPage)} />
-        </Stack>
+        {pageCount > 1 && <Stack alignItems="center" my={4}>
+            <TablePagination onChange={handleChangePage} count={pageCount} />
+          </Stack>}
       </Card>
     </div>;
 }

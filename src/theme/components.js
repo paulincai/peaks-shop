@@ -29,6 +29,14 @@ export const components = {
         color: "inherit",
         textDecoration: "none"
       },
+      // Browser autofill paints its own blue background over the field. Keep the
+      // suggested value styled exactly like a manually typed one by delaying the
+      // autofill background and inheriting the normal text color.
+      "input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active": {
+        WebkitTextFillColor: "inherit",
+        caretColor: "inherit",
+        transition: "background-color 5000s ease-in-out 0s"
+      },
       ul: {
         margin: 0,
         padding: 0,

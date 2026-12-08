@@ -37,6 +37,12 @@ const StyledPagination = styled(Pagination)(({
     }
   }
 }));
-export default function TablePagination(props) {
-  return <StyledPagination {...props} />;
+export default function TablePagination({
+  count,
+  ...props
+}) {
+  // A single page (or none) has nothing to paginate, so hide the icons
+  // entirely instead of rendering a lone active page button.
+  if (!count || count <= 1) return null;
+  return <StyledPagination count={count} {...props} />;
 }

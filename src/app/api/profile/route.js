@@ -61,7 +61,10 @@ export async function PUT(request) {
     const updated = await updateUserProfile(session.sub, {
       name,
       phone: typeof body.phone === "string" ? body.phone : undefined,
+      country: typeof body.country === "string" ? body.country : undefined,
+      city: typeof body.city === "string" ? body.city : undefined,
       avatar: typeof body.avatar === "string" ? body.avatar : undefined,
+      cover: typeof body.cover === "string" ? body.cover : undefined,
       dateOfBirth:
         body.dateOfBirth === undefined ? undefined : body.dateOfBirth,
     });

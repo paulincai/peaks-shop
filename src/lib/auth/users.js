@@ -31,16 +31,28 @@ export async function provisionUser({ sub, email, name }) {
 
   await connectDB();
 
+  const providerName = (name || "").trim();
+
   // `name` is user-editable on the profile page, so it is only seeded on insert;
   // re-provisioning from the identity provider must not overwrite an edit.
-  return User.findOneAndUpdate(
+  const user = await User.findOneAndUpdate(
     { sub },
     {
       $set: { email: email || "", lastLoginAt: new Date() },
-      $setOnInsert: { name: name || "", role: bootstrapRole({ sub, email }) },
+      $setOnInsert: { name: providerName, role: bootstrapRole({ sub, email }) },
     },
     { new: true, upsert: true, setDefaultsOnInsert: true },
   );
+
+  // Existing accounts provisioned before we requested the `profile` scope have an
+  // empty name; fill it the first time the provider supplies one so the dashboard
+  // greeting (and profile page) can use it. Never overwrite a name the user set.
+  if (providerName && !user.name) {
+    user.name = providerName;
+    await user.save();
+  }
+
+  return user;
 }
 
 export async function setUserRole(sub, role) {
@@ -68,7 +80,10 @@ export function toProfile(user) {
     name: user.name || "",
     role: user.role || USER_TYPES.CUSTOMER,
     phone: user.phone || "",
+    country: user.country || "",
+    city: user.city || "",
     avatar: user.avatar || "",
+    cover: user.cover || "",
     dateOfBirth: user.dateOfBirth ? new Date(user.dateOfBirth).toISOString() : null,
     verified: Boolean(user.verified),
     lastLoginAt: user.lastLoginAt || null,
@@ -76,24 +91,30 @@ export function toProfile(user) {
   };
 }
 
-export async function getUserBySub(sub) {
+export async function getUserBySub(sub, projection) {
   if (!sub) return null;
 
   await connectDB();
 
-  return User.findOne({ sub }).lean();
+  return User.findOne({ sub }, projection).lean();
 }
 
 // Only the editable profile fields are accepted; `sub`, `email` and `role` are
 // owned by the identity provider / admin flows and stay untouched here.
-export async function updateUserProfile(sub, { name, phone, avatar, dateOfBirth }) {
+export async function updateUserProfile(
+  sub,
+  { name, phone, country, city, avatar, cover, dateOfBirth },
+) {
   if (!sub) throw new Error("updateUserProfile requires a sub");
 
   const update = {};
 
   if (typeof name === "string") update.name = name.trim().slice(0, 120);
   if (typeof phone === "string") update.phone = phone.trim().slice(0, 40);
+  if (typeof country === "string") update.country = country.trim().slice(0, 80);
+  if (typeof city === "string") update.city = city.trim().slice(0, 120);
   if (typeof avatar === "string") update.avatar = avatar.trim().slice(0, 2048);
+  if (typeof cover === "string") update.cover = cover.trim().slice(0, 2048);
 
   if (dateOfBirth !== undefined) {
     if (dateOfBirth === null || dateOfBirth === "") {

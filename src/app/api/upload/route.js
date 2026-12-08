@@ -5,6 +5,7 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_REQUEST_BYTES,
   MAX_UPLOAD_BYTES,
+  UPLOAD_SCOPES,
   deleteImage,
   detectImageType,
   isS3Configured,
@@ -53,6 +54,15 @@ export async function POST(request) {
     .getAll("files")
     .filter((value) => value && typeof value !== "string");
 
+  // Optional allowlisted sub-prefix (for example "users" -> .../store/users).
+  const scopeValue = form.get("scope");
+  const scope =
+    typeof scopeValue === "string" && scopeValue ? scopeValue : undefined;
+
+  if (scope && !UPLOAD_SCOPES.has(scope)) {
+    return error("invalid_scope", 400);
+  }
+
   if (files.length === 0) {
     return error("no_files", 400);
   }
@@ -94,6 +104,7 @@ export async function POST(request) {
       const { key, url } = await uploadImage({
         buffer: item.buffer,
         contentType: item.contentType,
+        scope,
       });
 
       uploaded.push({

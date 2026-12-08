@@ -14,6 +14,6 @@ export const metadata = {
 export default async function SupportTickets() {
   const {
     tickets
-  } = await api.getTicketList();
+  } = await api.getAllTickets();
   return <SupportTicketsPageView tickets={tickets} />;
 }

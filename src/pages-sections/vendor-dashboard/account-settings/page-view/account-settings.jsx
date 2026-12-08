@@ -13,11 +13,16 @@ import Alert from "@mui/material/Alert";
 import LoadingButton from "@mui/lab/LoadingButton";
 
 // GLOBAL CUSTOM COMPONENTS
-import { FormProvider, TextField } from "components/form-hook";
+import { FormProvider, TextField, Autocomplete } from "components/form-hook";
+import ProfileCover from "components/profile-cover/profile-cover";
+
+// DATA
+import countryList from "data/countryList";
 
 // LOCAL CUSTOM COMPONENT
 import PageWrapper from "../../page-wrapper";
-import CoverPicSection from "../cover-pic-section";
+
+const COUNTRY_OPTIONS = countryList.map((country) => country.label);
 
 const ERROR_MESSAGES = {
   name_required: "Please enter your name.",
@@ -29,7 +34,9 @@ const validationSchema = yup.object().shape({
   contact: yup.string(),
   last_name: yup.string(),
   first_name: yup.string().trim().required("First name is required"),
-  email: yup.string()
+  email: yup.string(),
+  country: yup.string(),
+  city: yup.string()
 });
 
 // The user document stores a single `name`; the form edits it as first/last.
@@ -51,7 +58,9 @@ export default function AccountSettingsPageView({ user }) {
     first_name,
     last_name,
     email: user?.email || "",
-    contact: user?.phone || ""
+    contact: user?.phone || "",
+    country: user?.country || "",
+    city: user?.city || ""
   };
   const methods = useForm({
     defaultValues: initialValues,
@@ -74,7 +83,9 @@ export default function AccountSettingsPageView({ user }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: `${values.first_name} ${values.last_name}`.trim(),
-          phone: values.contact
+          phone: values.contact,
+          country: values.country,
+          city: values.city
         })
       });
       const payload = await response.json().catch(() => null);
@@ -95,8 +106,8 @@ export default function AccountSettingsPageView({ user }) {
   });
   return <PageWrapper title="Account Setting">
       <Card className="p-2">
-        {/* COVER SECTION */}
-        <CoverPicSection />
+        {/* COVER + AVATAR SECTION */}
+        <ProfileCover name={user?.name} avatar={user?.avatar} cover={user?.cover} />
 
         {/* FORM SECTION */}
         <FormProvider methods={methods} onSubmit={handleSubmitForm}>
@@ -133,6 +144,20 @@ export default function AccountSettingsPageView({ user }) {
             xs: 12
           }}>
               <TextField fullWidth type="tel" size="medium" label="Phone" name="contact" />
+            </Grid>
+
+            <Grid size={{
+            md: 6,
+            xs: 12
+          }}>
+              <Autocomplete fullWidth size="medium" name="country" label="Country" placeholder="Select Country" options={COUNTRY_OPTIONS} />
+            </Grid>
+
+            <Grid size={{
+            md: 6,
+            xs: 12
+          }}>
+              <TextField fullWidth size="medium" name="city" label="City" />
             </Grid>
 
             <Grid size={12}>

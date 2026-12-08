@@ -8,7 +8,7 @@ import TableContainer from "@mui/material/TableContainer";
 
 // GLOBAL CUSTOM COMPONENTS
 import OverlayScrollbar from "components/overlay-scrollbar";
-import { TableHeader, TablePagination } from "components/data-table";
+import { TableHeader, TablePagination, TableNoData } from "components/data-table";
 
 // GLOBAL CUSTOM HOOK
 import useMuiTable from "hooks/useMuiTable";
@@ -31,7 +31,6 @@ import { tableHeading } from "../table-heading";
 export default function RefundRequestPageView({
   requests
 }) {
-  console.log(requests)
   const {
     order,
     orderBy,
@@ -42,6 +41,7 @@ export default function RefundRequestPageView({
   } = useMuiTable({
     listData: requests
   });
+  const pageCount = Math.ceil(requests.length / rowsPerPage);
   return <PageWrapper title="Refund Request">
       <Card>
         <OverlayScrollbar>
@@ -52,15 +52,15 @@ export default function RefundRequestPageView({
               <TableHeader order={order} orderBy={orderBy} heading={tableHeading} onRequestSort={handleRequestSort} />
 
               <TableBody>
-                {filteredList.map((request, index) => <RefundRequestRow request={request} key={index} />)}
+                {filteredList.length > 0 ? filteredList.map((request, index) => <RefundRequestRow request={request} key={index} />) : <TableNoData colSpan={tableHeading.length} />}
               </TableBody>
             </Table>
           </TableContainer>
         </OverlayScrollbar>
 
-        <Stack alignItems="center" my={4}>
-          <TablePagination onChange={handleChangePage} count={Math.ceil(requests.length / rowsPerPage)} />
-        </Stack>
+        {pageCount > 1 && <Stack alignItems="center" my={4}>
+            <TablePagination onChange={handleChangePage} count={pageCount} />
+          </Stack>}
       </Card>
     </PageWrapper>;
 }

@@ -1,3 +1,6 @@
+// Default to the minimal scopes; deployments that want the OIDC `name` claim for
+// the dashboard greeting opt in with `TOURIEL_OIDC_SCOPES=openid email profile`
+// once their IdP client is authorized for `profile`.
 const DEFAULT_SCOPES = "openid email";
 const EXAMPLE_AUTH_SECRET = "replace-with-at-least-32-random-characters";
 
