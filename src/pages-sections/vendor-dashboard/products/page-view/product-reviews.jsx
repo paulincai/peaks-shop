@@ -18,6 +18,7 @@ import PageWrapper from "../../page-wrapper";
 import useMuiTable from "hooks/useMuiTable";
 
 // CUSTOM DATA MODEL
+import { reviewRowFields } from "lib/reviews";
 
 
 // TABLE HEADING DATA LIST
@@ -54,15 +55,19 @@ export default function ProductReviewsPageView({
 }) {
   
 // RESHAPE THE REVIEW LIST BASED TABLE HEAD CELL ID
-  const filteredReviews = reviews.map(item => ({
-    id: item.id,
-    published: true,
-    comment: item.comment,
-    productId: item.product.id,
-    product: item.product.title,
-    productImage: item.product.thumbnail,
-    customer: `${item.customer.name.firstName} ${item.customer.name.lastName}`
-  }));
+  const filteredReviews = reviews.map(item => {
+    const fields = reviewRowFields(item);
+
+    return {
+      id: item.id,
+      published: true,
+      comment: fields.comment,
+      productId: fields.productId,
+      product: fields.productTitle,
+      productImage: fields.productImage,
+      customer: fields.customerName
+    };
+  });
   const {
     order,
     orderBy,

@@ -1,0 +1,132 @@
+import mongoose from "mongoose";
+import { cache } from "react";
+
+import connectDB from "lib/mongodb";
+import { generateUniqueSlug, slugify } from "lib/slugs";
+import Category from "models/Category.model";
+import Product from "models/Product.model";
+
+const MAX_SLUG_ATTEMPTS = 20;
+
+// Only the columns `toClientProduct` reads; keeps the per-shop list from loading
+// full documents (descriptions, images, tags) it never renders.
+const PRODUCT_LIST_FIELDS =
+  "name slug price salePrice stock tags categories description images published";
+
+// Product slugs only need to be unique within one shop, matching how the
+// storefront resolves `/shops/<slug>` products. Two shops may share a product
+// name without colliding.
+
+export async function listShopProducts(shopSlug) {
+  if (!shopSlug) return [];
+
+  await connectDB();
+
+  return Product.find({ shopSlug })
+    .sort({ createdAt: -1 })
+    .select(PRODUCT_LIST_FIELDS)
+    .lean();
+}
+
+// Product categories are drawn from the shared category catalog. Only the
+// fields the form needs are projected, and duplicate names (the seeds repeat
+// categories across demos) are collapsed into one option. The catalog is
+// effectively static, so the read is request-cached rather than re-run for
+// every create/edit form render.
+const listCategoryOptions = cache(async () => {
+  await connectDB();
+
+  const categories = await Category.find(
+    {},
+    { name: 1, title: 1, slug: 1 },
+  ).lean();
+
+  const options = [];
+  const seen = new Set();
+
+  for (const category of categories) {
+    const label = String(category?.name || category?.title || "").trim();
+    if (!label) continue;
+
+    const value = String(category?.slug || label).trim();
+    if (seen.has(value)) continue;
+
+    seen.add(value);
+    options.push({ value, label });
+  }
+
+  return options.sort((a, b) => a.label.localeCompare(b.label));
+});
+
+export { listCategoryOptions };
+
+export async function createShopProduct({ shopSlug, ownerSub, fields }) {
+  await connectDB();
+
+  // generateUniqueSlug is a check-then-insert, so two concurrent creates
+  // of the same name can both pass the check. The unique index on
+  // { shopSlug, slug } rejects the loser; retry with the next suffix instead of
+  // failing the request.
+  for (let attempt = 0; attempt < MAX_SLUG_ATTEMPTS; attempt += 1) {
+    const slug = await generateUniqueSlug(slugify(fields.name), (candidate) =>
+      Product.exists({ shopSlug, slug: candidate }),
+    );
+    const now = new Date();
+
+    try {
+      return await Product.create({
+        shopSlug,
+        ownerSub: ownerSub || null,
+        slug,
+        ...fields,
+        createdAt: now,
+        updatedAt: now,
+      });
+    } catch (error) {
+      if (error?.code === 11000) continue;
+      throw error;
+    }
+  }
+
+  const conflict = new Error("Could not allocate a unique product slug");
+  conflict.code = 11000;
+  throw conflict;
+}
+
+// Used by the API to resolve a product's owning shop before authorizing the
+// caller, so membership is always checked against the product's real shop.
+export async function findProductById(id) {
+  if (!mongoose.isValidObjectId(id)) return null;
+
+  await connectDB();
+
+  return Product.findById(id).lean();
+}
+
+export async function getShopProduct(shopSlug, id) {
+  if (!shopSlug || !mongoose.isValidObjectId(id)) return null;
+
+  await connectDB();
+
+  return Product.findOne({ _id: id, shopSlug }).lean();
+}
+
+export async function updateShopProduct(shopSlug, id, fields) {
+  if (!shopSlug || !mongoose.isValidObjectId(id)) return null;
+
+  await connectDB();
+
+  return Product.findOneAndUpdate(
+    { _id: id, shopSlug },
+    { $set: { ...fields, updatedAt: new Date() } },
+    { new: true },
+  ).lean();
+}
+
+export async function deleteShopProduct(shopSlug, id) {
+  if (!shopSlug || !mongoose.isValidObjectId(id)) return null;
+
+  await connectDB();
+
+  return Product.findOneAndDelete({ _id: id, shopSlug }).lean();
+}

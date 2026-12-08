@@ -4,8 +4,11 @@
 // LOCAL CUSTOM COMPONENT
 import CategoryForm from "../category-form";
 import PageWrapper from "../../page-wrapper";
-export default function EditCategoryPageView() {
+export default function EditCategoryPageView({
+  category,
+  categories
+}) {
   return <PageWrapper title="Edit Category">
-      <CategoryForm />
+      <CategoryForm category={category} categories={categories} />
     </PageWrapper>;
 }

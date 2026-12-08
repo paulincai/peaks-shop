@@ -8,7 +8,7 @@ import TableContainer from "@mui/material/TableContainer";
 
 // GLOBAL CUSTOM COMPONENTS
 import OverlayScrollbar from "components/overlay-scrollbar";
-import { TableHeader, TablePagination } from "components/data-table";
+import { TableHeader, TablePagination, TableNoData } from "components/data-table";
 
 // GLOBAL CUSTOM HOOK
 import useMuiTable from "hooks/useMuiTable";
@@ -29,8 +29,6 @@ import { tableHeading } from "../table-heading";
 export default function ReviewsPageView({
   reviews
 }) {
-  console.log(reviews)
-
   const {
     order,
     orderBy,
@@ -41,6 +39,7 @@ export default function ReviewsPageView({
   } = useMuiTable({
     listData: reviews
   });
+  const pageCount = Math.ceil(reviews.length / rowsPerPage);
   return <PageWrapper title="Product Reviews">
       <Card>
         <OverlayScrollbar>
@@ -51,15 +50,15 @@ export default function ReviewsPageView({
               <TableHeader order={order} orderBy={orderBy} heading={tableHeading} onRequestSort={handleRequestSort} />
 
               <TableBody>
-                {filteredList.map((review, index) => <ReviewRow review={review} key={index} />)}
+                {filteredList.length > 0 ? filteredList.map((review, index) => <ReviewRow review={review} key={index} />) : <TableNoData colSpan={tableHeading.length} />}
               </TableBody>
             </Table>
           </TableContainer>
         </OverlayScrollbar>
 
-        <Stack alignItems="center" my={4}>
-          <TablePagination onChange={handleChangePage} count={Math.ceil(reviews.length / rowsPerPage)} />
-        </Stack>
+        {pageCount > 1 && <Stack alignItems="center" my={4}>
+            <TablePagination onChange={handleChangePage} count={pageCount} />
+          </Stack>}
       </Card>
     </PageWrapper>;
 }

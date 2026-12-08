@@ -5,7 +5,6 @@ import { payouts } from "./payouts";
 import { sellers } from "./sellers";
 import { products } from "./products";
 import { customers } from "./customers";
-import { categories } from "./categories";
 import { refundRequest } from "./refundRequests";
 import { earningHistory } from "./earning-history";
 import { payoutRequests } from "./payout-requests";
@@ -71,19 +70,6 @@ export const AdminDashboardEndpoints = (Mock) => {
   Mock.onGet("/api/admin/products").reply(() => {
     try {
       return [200, products];
-    } catch (err) {
-      console.error(err);
-      return [
-        500,
-        {
-          message: "Internal server error",
-        },
-      ];
-    }
-  });
-  Mock.onGet("/api/admin/category").reply(() => {
-    try {
-      return [200, categories];
     } catch (err) {
       console.error(err);
       return [

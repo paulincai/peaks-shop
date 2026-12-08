@@ -41,7 +41,7 @@ const CategoriesPageView = ({
     slug: item.slug,
     image: item.image,
     featured: item.featured,
-    level: Math.ceil(Math.random() * 1)
+    level: item.parent ? 2 : 1
   }));
   const {
     order,

@@ -11,7 +11,12 @@ export const metadata = {
   }],
   keywords: ["e-commerce", "e-commerce template", "next.js", "react"]
 };
-export default async function Reviews() {
-  const reviews = await api.getAllProductReviews();
+export default async function Reviews({
+  params
+}) {
+  const {
+    shopSlug
+  } = await params;
+  const reviews = await api.getShopProductReviews(shopSlug);
   return <ReviewsPageView reviews={reviews} />;
 }

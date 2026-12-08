@@ -1,35 +1,21 @@
 import { SHOP_MEMBER_ROLES } from "lib/auth/roles";
 import connectDB from "lib/mongodb";
+import {
+  generateUniqueSlug as allocateUniqueSlug,
+  slugify,
+} from "lib/slugs";
 import Shop from "models/Shop.model";
 
-const MAX_SLUG_LENGTH = 60;
 const MAX_SLUG_ATTEMPTS = 5;
 
-export function slugify(value) {
-  const slug = String(value || "")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, MAX_SLUG_LENGTH)
-    .replace(/-+$/g, "");
+export { slugify };
 
-  return slug || "shop";
-}
-
+// Shop slugs keep the shared suffix convention; the existence check is scoped to
+// the shop collection so a name reused across categories/products cannot collide.
 export async function generateUniqueSlug(name) {
   await connectDB();
 
-  const base = slugify(name);
-  let slug = base;
-  let suffix = 1;
-
-  while (await Shop.exists({ slug })) {
-    suffix += 1;
-    slug = `${base}-${suffix}`;
-  }
-
-  return slug;
+  return allocateUniqueSlug(slugify(name), (slug) => Shop.exists({ slug }));
 }
 
 export async function createShop({

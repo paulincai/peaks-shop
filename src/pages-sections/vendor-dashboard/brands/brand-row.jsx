@@ -54,7 +54,7 @@ export default function BrandRow({
       </StyledTableCell>
 
       <StyledTableCell align="center">
-        <Link href={`/admin/categories/${slug}`}>
+        <Link href={`/admin/brands/${slug}`}>
           <StyledIconButton>
             <RemoveRedEye />
           </StyledIconButton>

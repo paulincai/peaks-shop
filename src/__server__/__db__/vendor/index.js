@@ -7,18 +7,8 @@
 
 // CONTACT US AT support@ui-lib.com
 
-import { payoutRequests, productReviews, refundRequest } from "./data";
+import { payoutRequests, refundRequest } from "./data";
 export const VendorEndpoints = Mock => {
-  Mock.onGet("/api/vendor/product-reviews").reply(async () => {
-    try {
-      return [200, productReviews];
-    } catch (err) {
-      console.error(err);
-      return [500, {
-        message: "Internal server error"
-      }];
-    }
-  });
   Mock.onGet("/api/vendor/refund-requests").reply(async () => {
     try {
       return [200, refundRequest];

@@ -28,10 +28,6 @@ const products = cache(async () => {
   const response = await axios.get("/api/admin/products");
   return response.data;
 });
-const category = cache(async () => {
-  const response = await axios.get("/api/admin/category");
-  return response.data;
-});
 const brands = cache(async () => {
   const response = await axios.get("/api/admin/brands");
   return response.data;
@@ -102,7 +98,6 @@ export default {
   sellers,
   payouts,
   products,
-  category,
   getOrder,
   customers,
   getAllCard,

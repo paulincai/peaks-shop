@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-import { getUserType } from "./roles";
+import { getUserType, USER_TYPES } from "./roles";
 import { SESSION_COOKIE, unseal } from "./session";
 
 export async function getSession() {
@@ -30,4 +30,14 @@ export async function getCurrentUser() {
     userType: getUserType(session),
     shop: session.shop || null,
   };
+}
+
+// Single platform-admin gate shared by the admin API routes, so the definition
+// lives in one place instead of being re-derived per route.
+export async function getCurrentAdmin() {
+  const user = await getCurrentUser();
+
+  if (!user || user.userType !== USER_TYPES.PLATFORM_ADMIN) return null;
+
+  return user;
 }
