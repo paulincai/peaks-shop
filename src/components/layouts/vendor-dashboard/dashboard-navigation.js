@@ -88,6 +88,11 @@ export function getVendorNavigation(shopSlug) {
   return [
     { type: "label", label: "Shop Owner" },
     {
+      name: "Point of Sale",
+      icon: duotone.DataTable,
+      path: `${base}/pos`,
+    },
+    {
       name: "Dashboard",
       icon: duotone.Dashboard,
       path: `${base}/dashboard`,
@@ -99,6 +104,11 @@ export function getVendorNavigation(shopSlug) {
         { name: "Product List", path: `${base}/products` },
         { name: "Create Product", path: `${base}/products/create` },
       ],
+    },
+    {
+      name: "Sales",
+      icon: duotone.Order,
+      path: `${base}/sales`,
     },
     {
       name: "Categories",

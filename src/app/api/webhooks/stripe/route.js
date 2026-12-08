@@ -1,7 +1,7 @@
-import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
 import connectDB from "lib/mongodb";
+import { buildStockDecrements } from "lib/products/stock";
 import { getStripe } from "lib/stripe";
 import Order from "models/Order.model";
 import Product from "models/Product.model";
@@ -49,47 +49,14 @@ async function markPaidAndDecrement(paymentIntentId) {
     return;
   }
 
-  // Build every decrement up front and apply them in one round trip. Size lines
-  // use $elemMatch so the positional `$` binds to the exact size that satisfied
-  // the stock guard; size-less (legacy) lines decrement the scalar total instead
-  // of being skipped.
-  const ops = [];
+  // Build every decrement up front and apply them in one round trip. The shared
+  // builder constructs the same `$elemMatch`/scalar guards POS uses, so the
+  // online and in-person discharge paths cannot drift.
+  const decrements = buildStockDecrements(order.items || []);
 
-  for (const item of order.items || []) {
-    const qty = Number(item?.qty);
+  if (decrements.length === 0) return;
 
-    if (!Number.isFinite(qty) || qty < 1) continue;
-
-    if (!mongoose.isValidObjectId(item.productId)) {
-      console.warn(
-        `[stripe] Skipping stock decrement for invalid product id ${item.productId}`,
-      );
-      continue;
-    }
-
-    if (item.size) {
-      ops.push({
-        updateOne: {
-          filter: {
-            _id: item.productId,
-            sizes: {
-              $elemMatch: { size: item.size, stock: { $gte: qty } },
-            },
-          },
-          update: { $inc: { "sizes.$.stock": -qty, stock: -qty } },
-        },
-      });
-    } else {
-      ops.push({
-        updateOne: {
-          filter: { _id: item.productId, stock: { $gte: qty } },
-          update: { $inc: { stock: -qty } },
-        },
-      });
-    }
-  }
-
-  if (ops.length === 0) return;
+  const ops = decrements.map((decrement) => decrement.op);
 
   try {
     const result = await Product.bulkWrite(ops, { ordered: false });

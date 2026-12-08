@@ -124,6 +124,7 @@ export default function DeliveryAddresses({ deliveryAddresses, user }) {
               size="small"
               LinkComponent={Link}
               href={loginPath("/checkout-alternative")}
+              sx={{ whiteSpace: "nowrap" }}
             >
               Sign in
             </Button>

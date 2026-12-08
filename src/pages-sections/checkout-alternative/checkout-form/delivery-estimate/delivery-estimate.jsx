@@ -92,7 +92,7 @@ function formatEstimate(days) {
   const count = Number(days) || 0;
 
   if (count <= 0) return "Same-day delivery";
-  if (count === 1) return "Estimated delivery in 1 business day";
+  if (count === 1) return "Estimated delivery in 1 day";
 
-  return `Estimated delivery in ${count} business days`;
+  return `Estimated delivery in ${count} days`;
 }

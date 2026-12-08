@@ -57,7 +57,7 @@ export default function SiteSettingsPageView({ settings }) {
               <Tab label="Footer" value="footer" disableRipple />
               <Tab label="Social Links" value="social-links" disableRipple />
               <Tab label="Banner Slider" value="banner-slider" disableRipple />
-              <Tab label="Shipping & Vat" value="shipping-vat" disableRipple />
+              <Tab label="Shipping & VAT" value="shipping-vat" disableRipple />
             </StyledTabList>
           </Box>
 
