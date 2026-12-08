@@ -5,7 +5,8 @@ import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client
 // Server-side S3 helper. Configuration comes from the environment (populated
 // from secrets/secrets.json in dev, real platform env vars in production):
 //   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_S3_REGION, AWS_S3_BUCKET,
-//   AWS_S3_BUCKET_PATH (key prefix), S3_CDN_BASE_URL (CloudFront origin).
+//   AWS_S3_BUCKET_PATH (key prefix), S3_CDN_BASE_URL (CloudFront origin),
+//   S3_CDN_ORIGIN_PATH (optional path the distribution prepends before S3).
 // Uploaded objects are served through S3_CDN_BASE_URL, falling back to the
 // virtual-hosted S3 URL when no CDN is configured. An optional `scope` adds a
 // fixed sub-prefix (e.g. "users") from the UPLOAD_SCOPES allowlist.
@@ -44,6 +45,7 @@ function config() {
     bucket: process.env.AWS_S3_BUCKET,
     bucketPath: process.env.AWS_S3_BUCKET_PATH,
     cdnBaseUrl: process.env.S3_CDN_BASE_URL,
+    cdnOriginPath: process.env.S3_CDN_ORIGIN_PATH,
   };
 }
 
@@ -135,11 +137,32 @@ export function buildObjectKey(contentType, scope) {
   return [prefix, folder, fileName].filter(Boolean).join("/");
 }
 
+// A CloudFront distribution can prepend an origin path (for example
+// "/peakssports") before forwarding a request to S3. When it does, that leading
+// segment of the object key is already implied by S3_CDN_BASE_URL and must not
+// be repeated in the public URL, or the request would resolve to a doubled key
+// like "peakssports/peakssports/store/...".
+function cdnOriginPrefix() {
+  return String(config().cdnOriginPath || "")
+    .trim()
+    .replace(/^\/+/, "")
+    .replace(/\/+$/, "");
+}
+
 export function publicUrl(key) {
   const { cdnBaseUrl, bucket, region } = config();
   const base = String(cdnBaseUrl || "").replace(/\/+$/, "");
 
-  if (base) return `${base}/${key}`;
+  if (base) {
+    const originPrefix = cdnOriginPrefix();
+    const urlPath =
+      originPrefix && key.startsWith(`${originPrefix}/`)
+        ? key.slice(originPrefix.length + 1)
+        : key;
+
+    return `${base}/${urlPath}`;
+  }
+
   if (bucket && region) {
     return `https://${bucket}.s3.${region}.amazonaws.com/${key}`;
   }
