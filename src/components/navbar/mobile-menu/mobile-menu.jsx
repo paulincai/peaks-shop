@@ -34,7 +34,7 @@ export default function MobileMenu({
   return <Fragment>
       <IconButton onClick={() => setOpenDrawer(true)} sx={{
       flexShrink: 0,
-      color: "grey.600"
+      color: "common.bone"
     }}>
         <MenuIcon />
       </IconButton>

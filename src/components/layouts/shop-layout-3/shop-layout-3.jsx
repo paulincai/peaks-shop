@@ -30,7 +30,7 @@ export default function ShopLayout3({
   children,
   navigation,
   showFooter = true,
-  showMobileMenu = true,
+  showMobileMenu = false,
   showTopbar = true,
   showLogo = true,
   showNavigation = true,

@@ -10,7 +10,6 @@ import Tooltip from "@mui/material/Tooltip";
 import SearchInput from "components/SearchInput";
 import IconComponent from "components/IconComponent";
 import OverlayScrollbar from "components/overlay-scrollbar";
-import { MobileNavigationBar } from "components/mobile-navigation";
 import { HeaderCart, HeaderAccount } from "components/header";
 import { MobileMenu } from "components/navbar/mobile-menu";
 import { HeaderSearch, MobileHeader } from "components/header/mobile-header";
@@ -68,7 +67,5 @@ export default function MobileCategoriesPageView({
       </OverlayScrollbar>
 
       <div className="container">{renderChild(selected.children)}</div>
-
-      <MobileNavigationBar navigation={mobileNavigation.version1} />
     </StyledRoot>;
 }

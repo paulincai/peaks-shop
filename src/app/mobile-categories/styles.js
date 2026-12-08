@@ -10,7 +10,7 @@ export const StyledRoot = styled("div")(({
     right: 0,
     position: "fixed",
     padding: "0.5rem 1rem",
-    backgroundColor: theme.palette.background.paper
+    backgroundColor: "#07131C"
   },
   "& .category-list": {
     left: 0,

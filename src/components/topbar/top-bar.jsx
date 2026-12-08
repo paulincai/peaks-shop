@@ -38,13 +38,6 @@ export default function Topbar({
             {expand ? <Remove /> : <Add />}
           </IconButton>
 
-          <Box component="img" src="/peaks-logo-white.png" alt="Peaks Sports" sx={{
-          height: 18,
-          width: "auto",
-          display: "block",
-          flexShrink: 0
-        }} />
-
           <Typography className="pk-eyebrow" sx={{
           color: "rgba(243,240,230,0.72)",
           display: { xs: "none", md: "block" },

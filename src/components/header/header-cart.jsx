@@ -16,7 +16,7 @@ export default function HeaderCart() {
   return <Badge badgeContent={state.cart.length} color="primary">
       <IconButton LinkComponent={Link} href="/mini-cart">
         <ShoppingBagOutlined sx={{
-        color: "grey.600"
+        color: "common.bone"
       }} />
       </IconButton>
     </Badge>;

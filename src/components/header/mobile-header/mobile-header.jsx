@@ -14,7 +14,7 @@ export default function MobileHeader({
 MobileHeader.Left = ({
   children
 }) => {
-  return <Box flex={1}>{children}</Box>;
+  return <Box>{children}</Box>;
 };
 MobileHeader.Logo = ({
   logoUrl

@@ -10,7 +10,7 @@ export const HeaderWrapper = styled("div")(({
   position: "relative",
   height: layoutConstant.headerHeight,
   transition: "height 250ms ease-in-out",
-  background: theme.palette.background.paper,
+  background: "#07131C",
   [theme.breakpoints.down("sm")]: {
     height: layoutConstant.mobileHeaderHeight
   }

@@ -82,7 +82,7 @@ export default function HeaderAccount() {
         aria-label="Sign in"
         color="inherit"
       >
-        <AccountCircleOutlined sx={{ color: "grey.600" }} />
+        <AccountCircleOutlined sx={{ color: "common.bone" }} />
       </IconButton>
     );
   }

@@ -27,7 +27,7 @@ export const LayoutEndpoints = Mock => {
         mobileNavigation: {
           version1: db.mobileNavigation,
           version2: db.mobileNavigationTwo,
-          logo: "/peaks-logo-black.png"
+          logo: "/peaks-logo-white.png"
         },
         topbar: {
           socials: db.topbarSocialLinks,
@@ -37,7 +37,7 @@ export const LayoutEndpoints = Mock => {
           categories: db.categories,
           categoryMenus: categoryMenus,
           navigation: navbarNavigation,
-          logo: "/peaks-logo-black.png"
+          logo: "/peaks-logo-white.png"
         }
       }];
     } catch (err) {

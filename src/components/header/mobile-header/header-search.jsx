@@ -32,7 +32,7 @@ export default function HeaderSearch({
   return <Fragment>
       <IconButton onClick={() => setOpen(true)}>
         <Search sx={{
-        color: "grey.600"
+        color: "common.bone"
       }} />
       </IconButton>
 
