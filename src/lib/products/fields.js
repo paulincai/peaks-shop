@@ -16,6 +16,11 @@ export const PRODUCT_FIELD_LIMITS = {
   imageLength: 2048,
   price: 1_000_000_000,
   stock: 1_000_000,
+  // A product has one color and a small, bounded set of sizes. These caps keep
+  // a single malformed request from writing an unbounded nested array.
+  color: 40,
+  sizes: 20,
+  sizeLength: 16,
 };
 
 function cleanNumber(value) {
@@ -26,12 +31,84 @@ function cleanNumber(value) {
   return Number.isFinite(number) && number >= 0 ? number : null;
 }
 
+// Reads a persisted `sizes` value into the canonical `{ size, stock }` shape.
+// Older documents store a bare string array (`["S","M",...]`), so those entries
+// normalize to zero stock rather than crashing the storefront: a legacy product
+// reads as "Not available" until a vendor sets real quantities.
+export function readProductSizes(value) {
+  if (!Array.isArray(value)) return [];
+
+  const sizes = [];
+  const seen = new Set();
+
+  for (const entry of value) {
+    const label = cleanString(
+      typeof entry === "string" ? entry : entry?.size,
+      PRODUCT_FIELD_LIMITS.sizeLength,
+    );
+
+    if (!label || seen.has(label)) continue;
+
+    const rawStock = typeof entry === "string" ? 0 : Number(entry?.stock);
+    const stock =
+      Number.isFinite(rawStock) && rawStock > 0 ? Math.trunc(rawStock) : 0;
+
+    seen.add(label);
+    sizes.push({ size: label, stock });
+
+    if (sizes.length >= PRODUCT_FIELD_LIMITS.sizes) break;
+  }
+
+  return sizes;
+}
+
+// Validates a write payload's `sizes` value. Returns `{ sizes }` or
+// `{ error: "sizes_invalid" }`. Strings are accepted for backwards
+// compatibility and coerced to zero stock, matching readProductSizes.
+export function normalizeSizes(value) {
+  if (!Array.isArray(value)) return { error: "sizes_invalid" };
+
+  const sizes = [];
+  const seen = new Set();
+
+  for (const entry of value) {
+    const label = cleanString(
+      typeof entry === "string" ? entry : entry?.size,
+      PRODUCT_FIELD_LIMITS.sizeLength,
+    );
+
+    if (!label || seen.has(label)) continue;
+
+    const rawStock = typeof entry === "string" ? 0 : entry?.stock;
+    const stock =
+      rawStock === undefined || rawStock === null || rawStock === ""
+        ? 0
+        : Number(rawStock);
+
+    if (
+      !Number.isFinite(stock) ||
+      stock < 0 ||
+      stock > PRODUCT_FIELD_LIMITS.stock
+    ) {
+      return { error: "sizes_invalid" };
+    }
+
+    seen.add(label);
+    sizes.push({ size: label, stock: Math.trunc(stock) });
+
+    if (sizes.length >= PRODUCT_FIELD_LIMITS.sizes) break;
+  }
+
+  return { sizes };
+}
+
 // Required fields and the error code returned when a create request omits one.
+// `stock` is required only when `sizes` is absent (see normalizeProductInput):
+// when sizes are supplied, the scalar total is derived from them instead.
 const REQUIRED_CREATE_ERRORS = {
   name: "name_required",
   description: "description_required",
   price: "price_invalid",
-  stock: "stock_invalid",
   categories: "category_required",
 };
 
@@ -74,7 +151,7 @@ export function normalizeProductPatchInput(body) {
     fields.price = price;
   }
 
-  if (body.stock !== undefined) {
+  if (body.stock !== undefined && body.sizes === undefined) {
     const stock = cleanNumber(body.stock);
 
     if (stock === null || stock > PRODUCT_FIELD_LIMITS.stock) {
@@ -82,6 +159,26 @@ export function normalizeProductPatchInput(body) {
     }
 
     fields.stock = Math.trunc(stock);
+  }
+
+  // When sizes are present they are the source of truth for inventory: the
+  // scalar `stock` is recomputed as the sum so legacy list/read paths that use
+  // `stock` cannot diverge from the per-size array. Any client-supplied `stock`
+  // is deliberately ignored here.
+  if (body.sizes !== undefined) {
+    const result = normalizeSizes(body.sizes);
+
+    if (result.error) return result;
+
+    fields.sizes = result.sizes;
+    fields.stock = result.sizes.reduce(
+      (total, entry) => total + entry.stock,
+      0,
+    );
+  }
+
+  if (body.color !== undefined) {
+    fields.color = cleanString(body.color, PRODUCT_FIELD_LIMITS.color);
   }
 
   if (body.salePrice !== undefined) {
@@ -150,6 +247,13 @@ export function normalizeProductInput(body) {
     if (body[key] === undefined) return { error };
   }
 
+  // Inventory can be expressed either as per-size rows or, for products without
+  // sizes, as a single scalar. Requiring one of them keeps a create from
+  // silently producing an unstocked product with neither.
+  if (body.stock === undefined && body.sizes === undefined) {
+    return { error: "stock_invalid" };
+  }
+
   const result = normalizeProductPatchInput(body);
 
   if (result.error) return result;
@@ -160,6 +264,8 @@ export function normalizeProductInput(body) {
       tags: [],
       images: [],
       published: true,
+      sizes: [],
+      color: "",
       ...result.fields,
     },
   };
@@ -177,10 +283,44 @@ export function toClientProduct(product) {
         ? null
         : Number(product.salePrice),
     stock: Number(product?.stock) || 0,
+    color: String(product?.color || "").trim(),
+    sizes: readProductSizes(product?.sizes),
     tags: Array.isArray(product?.tags) ? product.tags : [],
     categories: Array.isArray(product?.categories) ? product.categories : [],
     description: product?.description || "",
     images: Array.isArray(product?.images) ? product.images : [],
     published: Boolean(product?.published),
+  };
+}
+
+// Maps a persisted product (and its shop, when known) onto the shape the
+// storefront cards and the product-details page render: the card fields
+// (title/thumbnail/price) plus the sale price, discount, rating, and shop link
+// the details view shows. Keeping this next to toClientProduct means the
+// storefront and vendor API read the same normalized record.
+export function toStorefrontProduct(product, shop) {
+  const client = toClientProduct(product);
+  const hasSale = client.salePrice !== null && client.salePrice < client.price;
+  const price = hasSale ? client.salePrice : client.price;
+  const discount =
+    hasSale && client.price > 0
+      ? Math.round(((client.price - client.salePrice) / client.price) * 100)
+      : 0;
+
+  return {
+    ...client,
+    title: client.name,
+    thumbnail: client.images[0] || "",
+    price,
+    originalPrice: hasSale ? client.price : null,
+    discount,
+    rating: Number(product?.rating) || 0,
+    shop: shop
+      ? {
+          id: String(shop._id || shop.id || ""),
+          slug: shop.slug || "",
+          name: shop.name || "",
+        }
+      : null,
   };
 }

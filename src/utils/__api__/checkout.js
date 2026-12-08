@@ -1,70 +1,28 @@
 import { cache } from "react";
-const DUMMY_ADDRESS_LIST = [{
-  id: 1,
-  name: "Home",
-  phone: "+17804084466",
-  street2: "435 Bristol, MA 2351",
-  street1: "375 Subidbazaar, MA 2351",
-  city: "Sylhet",
-  state: "Sylhet",
-  country: "Bangladesh",
-  zip: "4336"
-}, {
-  id: 2,
-  name: "Office",
-  phone: "+18334271710",
-  street2: "968 Brockton, MA 2351",
-  street1: "645 Bondorbazaar, MA 2351",
-  city: "Sylhet",
-  state: "Sylhet",
-  country: "Bangladesh",
-  zip: "4336"
-}, {
-  id: 3,
-  name: "Office 2",
-  phone: "+17754739407",
-  street2: "777 Kazi, MA 2351",
-  street1: "324 Ambarkhana, MA 2351",
-  city: "Sylhet",
-  state: "Sylhet",
-  country: "Bangladesh",
-  zip: "4336"
-}];
-const TIMES = [{
-  label: "9AM - 11AM",
-  value: "9AM - 11AM"
-}, {
-  label: "11AM - 1PM",
-  value: "11AM - 1PM"
-}, {
-  label: "3PM - 5PM",
-  value: "3PM - 5PM"
-}, {
-  label: "5PM - 7PM",
-  value: "5PM - 7PM"
-}];
-const CARD_LIST = [{
-  cardType: "Amex",
-  last4Digits: "4765",
-  name: "Jaslynn Land"
-}, {
-  cardType: "Mastercard",
-  last4Digits: "5432",
-  name: "Jaslynn Land"
-}, {
-  cardType: "Visa",
-  last4Digits: "4543",
-  name: "Jaslynn Land"
-}];
+
+import { listUserAddresses } from "lib/addresses";
+import { getSession } from "lib/auth/server";
+import { getUserBySub, toProfile } from "lib/auth/users";
+
+// The signed-in shopper's profile, loaded from the `users` collection. Returns
+// null for guests so the page can still render the cart and prompt for login
+// before saving an address.
+export const getCheckoutUser = cache(async () => {
+  const session = await getSession();
+
+  if (!session) return null;
+
+  return toProfile(await getUserBySub(session.sub));
+});
+
+// Saved delivery addresses for the signed-in shopper, read from MongoDB and
+// scoped to the session subject. Guests have none.
 export const getAddresses = cache(async () => {
-  return DUMMY_ADDRESS_LIST;
-});
-export const deleteAddress = cache(async id => {
-  return DUMMY_ADDRESS_LIST.filter(item => item.id !== id);
-});
-export const getDeliveryTimes = cache(async () => {
-  return TIMES;
-});
-export const getCards = cache(async () => {
-  return CARD_LIST;
+  const session = await getSession();
+
+  if (!session) return [];
+
+  const user = await getUserBySub(session.sub);
+
+  return listUserAddresses(session.sub, user);
 });

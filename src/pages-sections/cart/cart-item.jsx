@@ -23,30 +23,16 @@ import { Wrapper } from "./styles";
 
 // CUSTOM DATA MODEL
 
+// =========================================================
 
 // =========================================================
 
+export default function CartItem({ item }) {
+  const { id, title, price, thumbnail, slug, qty, color, size } = item;
+  const { dispatch } = useCart();
 
-// =========================================================
-
-export default function CartItem({
-  item
-}) {
-  const {
-    id,
-    title,
-    price,
-    thumbnail,
-    slug,
-    qty
-  } = item;
-  const {
-    dispatch
-  } = useCart();
-
-  
-// HANDLE CHANGE CART PRODUCT QUANTITY
-  const handleCartAmountChange = amount => () => {
+  // HANDLE CHANGE CART PRODUCT QUANTITY
+  const handleCartAmountChange = (amount) => () => {
     dispatch({
       type: "CHANGE_CART_AMOUNT",
       payload: {
@@ -55,36 +41,57 @@ export default function CartItem({
         price,
         thumbnail,
         slug,
-        qty: amount
-      }
+        color,
+        size,
+        qty: amount,
+      },
     });
   };
-  return <Wrapper>
+  return (
+    <Wrapper>
       <Image alt={title} width={150} height={150} src={thumbnail} />
 
       {/* DELETE BUTTON */}
-      <IconButton size="small" onClick={handleCartAmountChange(0)} sx={{
-      position: "absolute",
-      right: 15,
-      top: 15
-    }}>
+      <IconButton
+        size="small"
+        onClick={handleCartAmountChange(0)}
+        sx={{
+          position: "absolute",
+          right: 15,
+          top: 15,
+        }}
+      >
         <Close fontSize="small" />
       </IconButton>
 
       <FlexBox p={2} rowGap={2} width="100%" flexDirection="column">
         <Link href={`/products/${slug}`}>
-          <Typography noWrap component="h3" sx={{
-          fontSize: 18
-        }}>
+          <Typography
+            noWrap
+            component="h3"
+            sx={{
+              fontSize: 18,
+            }}
+          >
             {title}
           </Typography>
         </Link>
 
+        {/* COLOR & SIZE */}
+        {color || size ? (
+          <Typography variant="body1" sx={{ color: "grey.600", fontSize: 13 }}>
+            {[color, size ? `Size ${size}` : null].filter(Boolean).join(" · ")}
+          </Typography>
+        ) : null}
+
         {/* PRODUCT PRICE SECTION */}
         <FlexBox gap={1} flexWrap="wrap" alignItems="center">
-          <Typography variant="body1" sx={{
-          color: "grey.600"
-        }}>
+          <Typography
+            variant="body1"
+            sx={{
+              color: "grey.600",
+            }}
+          >
             {currency(price)} x {qty}
           </Typography>
 
@@ -95,20 +102,32 @@ export default function CartItem({
 
         {/* PRODUCT QUANTITY INC/DEC BUTTONS */}
         <FlexBox alignItems="center" gap={2}>
-          <Button color="primary" sx={{
-          p: "5px"
-        }} variant="outlined" disabled={qty === 1} onClick={handleCartAmountChange(qty - 1)}>
+          <Button
+            color="primary"
+            sx={{
+              p: "5px",
+            }}
+            variant="outlined"
+            disabled={qty === 1}
+            onClick={handleCartAmountChange(qty - 1)}
+          >
             <Remove fontSize="small" />
           </Button>
 
           <Typography variant="h6">{qty}</Typography>
 
-          <Button color="primary" sx={{
-          p: "5px"
-        }} variant="outlined" onClick={handleCartAmountChange(qty + 1)}>
+          <Button
+            color="primary"
+            sx={{
+              p: "5px",
+            }}
+            variant="outlined"
+            onClick={handleCartAmountChange(qty + 1)}
+          >
             <Add fontSize="small" />
           </Button>
         </FlexBox>
       </FlexBox>
-    </Wrapper>;
+    </Wrapper>
+  );
 }

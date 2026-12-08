@@ -12,29 +12,25 @@ export const StyledCard = styled(Card)(() => ({
   justifyContent: "space-between",
   transition: "all 250ms ease-in-out",
   ":hover .hover-box": {
-    opacity: 1
-  }
+    opacity: 1,
+  },
 }));
-export const ImageWrapper = styled("div")(({
-  theme
-}) => ({
+export const ImageWrapper = styled("div")(({ theme }) => ({
   textAlign: "center",
   position: "relative",
   display: "inline-block",
   [theme.breakpoints.down("sm")]: {
-    display: "block"
+    display: "block",
   },
   transition: "0.3s",
   ":hover .thumbnail": {
-    scale: 0.9
+    scale: 1.1,
   },
   "& .thumbnail": {
-    transition: "0.3s"
-  }
+    transition: "0.3s",
+  },
 }));
-export const HoverIconWrapper = styled("div")(({
-  theme
-}) => ({
+export const HoverIconWrapper = styled("div")(({ theme }) => ({
   zIndex: 2,
   top: "7px",
   opacity: 0,
@@ -44,26 +40,24 @@ export const HoverIconWrapper = styled("div")(({
   position: "absolute",
   flexDirection: "column",
   transition: "all 0.3s ease-in-out",
-  color: theme.palette.grey[500]
+  color: theme.palette.grey[500],
 }));
-export const ContentWrapper = styled("div")(({
-  theme
-}) => ({
+export const ContentWrapper = styled("div")(({ theme }) => ({
   gap: 8,
   display: "flex",
   padding: "1rem",
   borderTop: `1px solid ${theme.palette.grey[200]}`,
   "& .title": {
-    marginBottom: ".5rem"
+    marginBottom: ".5rem",
   },
   "& > .content": {
     flex: "1 1 0",
-    marginInlineEnd: ".5rem"
+    marginInlineEnd: ".5rem",
   },
   "& .size": {
     marginBottom: ".5rem",
-    color: theme.palette.grey[600]
-  }
+    color: theme.palette.grey[600],
+  },
 
-// "& .categories": { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }
+  // "& .categories": { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }
 }));

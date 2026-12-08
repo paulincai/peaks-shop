@@ -2,16 +2,29 @@ import mongoose from "mongoose";
 import { cache } from "react";
 
 import connectDB from "lib/mongodb";
+import { getShopBySlug } from "lib/shops";
 import { generateUniqueSlug, slugify } from "lib/slugs";
 import Category from "models/Category.model";
 import Product from "models/Product.model";
 
+import { toStorefrontProduct } from "./fields";
+
 const MAX_SLUG_ATTEMPTS = 20;
+
+// The public storefront is the single Peaks Sports shop. Its catalogue and
+// product pages resolve products from this shop rather than the template's
+// seeded demo data.
+export const STOREFRONT_SHOP_SLUG = "peaks-sports";
 
 // Only the columns `toClientProduct` reads; keeps the per-shop list from loading
 // full documents (descriptions, images, tags) it never renders.
 const PRODUCT_LIST_FIELDS =
-  "name slug price salePrice stock tags categories description images published";
+  "name slug price salePrice stock color sizes tags categories description images published";
+
+// Storefront cards never render a description, so the public listing projection
+// omits it to keep the landing-page payload small.
+const STOREFRONT_LIST_FIELDS =
+  "name slug price salePrice stock color sizes tags categories images published";
 
 // Product slugs only need to be unique within one shop, matching how the
 // storefront resolves `/shops/<slug>` products. Two shops may share a product
@@ -26,6 +39,71 @@ export async function listShopProducts(shopSlug) {
     .sort({ createdAt: -1 })
     .select(PRODUCT_LIST_FIELDS)
     .lean();
+}
+
+// Resolves one published product for the public storefront. Unpublished
+// products are treated as missing so a draft cannot be reached by guessing its
+// URL. Request-cached so `generateMetadata` and the page share one query.
+export const getStorefrontProduct = cache(async (slug) => {
+  if (!slug) return null;
+
+  await connectDB();
+
+  return Product.findOne({
+    shopSlug: STOREFRONT_SHOP_SLUG,
+    slug,
+    published: { $ne: false },
+  }).lean();
+});
+
+// Published catalogue for the public storefront, newest first. Filtering and
+// limiting happen in the query (not in the page after loading every product) so
+// the landing page never materializes drafts or an unbounded list.
+export async function listStorefrontProducts(shopSlug, limit = 60) {
+  if (!shopSlug) return [];
+
+  await connectDB();
+
+  return Product.find({ shopSlug, published: { $ne: false } })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .select(STOREFRONT_LIST_FIELDS)
+    .lean();
+}
+
+// Other published products from the same shop, newest first, used for the
+// "Related Products" rail on the product page.
+export async function listRelatedStorefrontProducts(slug, limit = 4) {
+  await connectDB();
+
+  return Product.find({
+    shopSlug: STOREFRONT_SHOP_SLUG,
+    published: { $ne: false },
+    slug: { $ne: slug },
+  })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .select(PRODUCT_LIST_FIELDS)
+    .lean();
+}
+
+// The product-details page data: the product mapped to the storefront view shape
+// plus its related products and owning shop. Returns null when the product does
+// not exist (or is unpublished) so the route can render notFound().
+export async function getStorefrontProductPage(slug) {
+  const [product, shop] = await Promise.all([
+    getStorefrontProduct(slug),
+    getShopBySlug(STOREFRONT_SHOP_SLUG),
+  ]);
+
+  if (!product) return null;
+
+  const related = await listRelatedStorefrontProducts(slug);
+
+  return {
+    product: toStorefrontProduct(product, shop),
+    relatedProducts: related.map((item) => toStorefrontProduct(item, shop)),
+  };
 }
 
 // Product categories are drawn from the shared category catalog: the shop's own

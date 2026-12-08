@@ -1,12 +1,15 @@
 import ProductGrid from "components/product-grid";
 
 // API FUNCTIONS
-import api from "utils/__api__/fashion-3";
+import { listStorefrontProducts, STOREFRONT_SHOP_SLUG } from "lib/products";
+import { toStorefrontProduct } from "lib/products/fields";
 
-// The storefront product area. It lists the shop's products without a section
-// headline so it reads as the full catalogue rather than a promo rail.
+// The storefront product area. It lists the shop's published products without a
+// section headline so it reads as the full catalogue rather than a promo rail.
 export default async function StoreProducts() {
-  const products = await api.getProducts();
+  const products = (await listStorefrontProducts(STOREFRONT_SHOP_SLUG)).map(
+    (product) => toStorefrontProduct(product),
+  );
 
   return (
     <div id="catalog" style={{ scrollMarginTop: 80 }}>

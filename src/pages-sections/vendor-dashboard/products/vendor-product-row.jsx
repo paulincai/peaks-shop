@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Box from "@mui/material/Box";
 import Avatar from "@mui/material/Avatar";
+import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
 
@@ -18,6 +19,11 @@ import BazaarSwitch from "components/BazaarSwitch";
 
 // CUSTOM UTILS LIBRARY FUNCTION
 import { currency } from "lib";
+import {
+  isProductAvailable,
+  normalizeSizes,
+  totalStock,
+} from "lib/products/availability";
 
 // STYLED COMPONENTS
 import {
@@ -33,6 +39,11 @@ export default function VendorProductRow({ product, shopSlug }) {
   const [busy, setBusy] = useState(false);
 
   const image = product.images?.[0];
+  const available = isProductAvailable(product);
+  const stock = totalStock(product);
+  const sizeSummary = normalizeSizes(product)
+    .map((item) => `${item.size}:${item.stock}`)
+    .join(" · ");
 
   const togglePublished = async () => {
     const next = !published;
@@ -105,7 +116,29 @@ export default function VendorProductRow({ product, shopSlug }) {
 
       <StyledTableCell align="left">{currency(product.price)}</StyledTableCell>
 
-      <StyledTableCell align="left">{product.stock}</StyledTableCell>
+      <StyledTableCell align="left">
+        {available ? (
+          <Box>
+            <Typography variant="body1">{stock}</Typography>
+
+            {sizeSummary ? (
+              <Typography
+                variant="body1"
+                sx={{ fontSize: 12, color: "grey.600" }}
+              >
+                {sizeSummary}
+              </Typography>
+            ) : null}
+          </Box>
+        ) : (
+          <Chip
+            size="small"
+            color="error"
+            variant="outlined"
+            label="Not available"
+          />
+        )}
+      </StyledTableCell>
 
       <StyledTableCell align="left">
         <BazaarSwitch

@@ -19,7 +19,7 @@ export default function ProductGrid({ products, title }) {
 
       <Grid container spacing={3}>
         {products.map((product) => (
-          <Grid size={{ md: 3, sm: 6, xs: 12 }} key={product.id}>
+          <Grid size={{ md: 3, sm: 6, xs: 6 }} key={product.id}>
             <ProductCard8 product={product} />
           </Grid>
         ))}

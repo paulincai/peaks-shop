@@ -2,42 +2,21 @@
 
 import { createContext, useMemo, useReducer } from "react";
 
+import { cartLineKey } from "lib/cart";
 
 // =================================================================================
 
-
 // =================================================================================
 
-const INITIAL_CART = [{
-  qty: 1,
-  price: 210,
-  slug: "silver-high-neck-sweater",
-  title: "Silver High Neck Sweater",
-  id: "6e8f151b-277b-4465-97b6-547f6a72e5c9",
-  thumbnail: "/assets/images/products/Fashion/Clothes/1.SilverHighNeckSweater.png"
-}, {
-  qty: 1,
-  price: 110,
-  slug: "yellow-casual-sweater",
-  title: "Yellow Casual Sweater",
-  id: "76d14d65-21d0-4b41-8ee1-eef4c2232793",
-  thumbnail: "/assets/images/products/Fashion/Clothes/21.YellowCasualSweater.png"
-}, {
-  qty: 1,
-  price: 140,
-  slug: "denim-blue-jeans",
-  title: "Denim Blue Jeans",
-  id: "0fffb188-98d8-47f7-8189-254f06cad488",
-  thumbnail: "/assets/images/products/Fashion/Clothes/4.DenimBlueJeans.png"
-}];
+// The storefront catalogue is inventory-backed, so the cart starts empty: seeded
+// demo lines carry no size and would be rejected at checkout.
+const INITIAL_CART = [];
 
 const INITIAL_STATE = {
-  cart: INITIAL_CART
+  cart: INITIAL_CART,
 };
 
-
 // ==============================================================
-
 
 // ==============================================================
 
@@ -47,45 +26,50 @@ const reducer = (state, action) => {
     case "CHANGE_CART_AMOUNT":
       let cartList = state.cart;
       let cartItem = action.payload;
-      let existIndex = cartList.findIndex(item => item.id === cartItem.id);
+      let lineKey = cartLineKey(cartItem);
+      let existIndex = cartList.findIndex(
+        (item) => cartLineKey(item) === lineKey,
+      );
 
-
-// REMOVE ITEM IF QUANTITY IS LESS THAN 1
+      // REMOVE ITEM IF QUANTITY IS LESS THAN 1
       if (cartItem.qty < 1) {
-        const updatedCart = cartList.filter(item => item.id !== cartItem.id);
+        const updatedCart = cartList.filter(
+          (item) => cartLineKey(item) !== lineKey,
+        );
         return {
           ...state,
-          cart: updatedCart
+          cart: updatedCart,
         };
       }
 
-
-// IF PRODUCT ALREADY EXITS IN CART
+      // IF THE SAME PRODUCT/SIZE/COLOR ALREADY EXISTS IN CART
       if (existIndex > -1) {
         const updatedCart = [...cartList];
         updatedCart[existIndex].qty = cartItem.qty;
         return {
           ...state,
-          cart: updatedCart
+          cart: updatedCart,
         };
       }
       return {
         ...state,
-        cart: [...cartList, cartItem]
+        cart: [...cartList, cartItem],
       };
-    default:
-      {
-        return state;
-      }
+    default: {
+      return state;
+    }
   }
 };
-export default function CartProvider({
-  children
-}) {
+export default function CartProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
-  const contextValue = useMemo(() => ({
-    state,
-    dispatch
-  }), [state, dispatch]);
-  return <CartContext.Provider value={contextValue}>{children}</CartContext.Provider>;
+  const contextValue = useMemo(
+    () => ({
+      state,
+      dispatch,
+    }),
+    [state, dispatch],
+  );
+  return (
+    <CartContext.Provider value={contextValue}>{children}</CartContext.Provider>
+  );
 }

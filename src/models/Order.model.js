@@ -8,6 +8,10 @@ const orderItemSchema = new mongoose.Schema(
     title: { type: String, required: true },
     price: { type: Number, required: true },
     qty: { type: Number, required: true, min: 1 },
+    // Which variant line was purchased. Required to decrement the right size at
+    // webhook time; empty for products sold without sizes.
+    color: { type: String, default: "" },
+    size: { type: String, default: "" },
   },
   { _id: false },
 );
@@ -29,6 +33,10 @@ const orderSchema = new mongoose.Schema(
     currency: { type: String, required: true },
     amount: { type: Number, required: true },
     items: { type: [orderItemSchema], default: [] },
+    // Guards the per-size stock decrement against Stripe retrying the same
+    // `payment_intent.succeeded` delivery (the Order schema is strict, so this
+    // must be declared or the flag is silently dropped on $set).
+    stockDecremented: { type: Boolean, default: false },
     customer: {
       sub: { type: String, default: null },
       email: { type: String, default: null },

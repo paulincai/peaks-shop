@@ -119,16 +119,25 @@ function PaymentMethods({ paymentMethod, setPaymentMethod }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: state.cart.map(({ id, title, price, qty }) => ({
+          items: state.cart.map(({ id, title, price, qty, color, size }) => ({
             id,
             title,
             price,
             qty,
+            color,
+            size,
           })),
         }),
       });
 
       const data = await response.json().catch(() => ({}));
+
+      if (response.status === 409 && data.error === "insufficient_stock") {
+        setError(
+          "Some items are no longer available in the selected size. Please update your cart and try again.",
+        );
+        return;
+      }
 
       if (!response.ok || !data.clientSecret) {
         setError(data.error || "Unable to initialize payment.");

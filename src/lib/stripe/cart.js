@@ -27,6 +27,12 @@ export function normalizeCartItems(items) {
     const title = String(item?.title ?? "")
       .trim()
       .slice(0, MAX_TEXT_LENGTH);
+    const color = String(item?.color ?? "")
+      .trim()
+      .slice(0, MAX_TEXT_LENGTH);
+    const size = String(item?.size ?? "")
+      .trim()
+      .slice(0, MAX_TEXT_LENGTH);
     const price = Number(item?.price);
     const qty = Math.trunc(Number(item?.qty));
 
@@ -34,7 +40,7 @@ export function normalizeCartItems(items) {
     if (!Number.isFinite(price) || price <= 0) return null;
     if (!Number.isFinite(qty) || qty < 1 || qty > 999) return null;
 
-    normalized.push({ id, title, price, qty });
+    normalized.push({ id, title, price, qty, color, size });
   }
 
   return normalized;

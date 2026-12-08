@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getSession } from "lib/auth/server";
+import { optimizeProductImage } from "lib/storage/images";
 import {
   ALLOWED_IMAGE_TYPES,
   MAX_REQUEST_BYTES,
@@ -101,9 +102,20 @@ export async function POST(request) {
 
   try {
     for (const item of prepared) {
+      // Product images are permanently normalized to optimized WebP here, so
+      // every future product upload is portable and size-bounded regardless of
+      // what the browser sent.
+      let { buffer, contentType, size } = item;
+
+      if (scope === "products") {
+        buffer = await optimizeProductImage(buffer);
+        contentType = "image/webp";
+        size = buffer.length;
+      }
+
       const { key, url } = await uploadImage({
-        buffer: item.buffer,
-        contentType: item.contentType,
+        buffer,
+        contentType,
         scope,
       });
 
@@ -112,8 +124,8 @@ export async function POST(request) {
         key,
         url,
         preview: url,
-        type: item.contentType,
-        size: item.size,
+        type: contentType,
+        size,
       });
     }
   } catch (uploadError) {

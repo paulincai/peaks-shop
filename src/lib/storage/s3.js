@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 
 // Server-side S3 helper. Configuration comes from the environment (populated
 // from secrets/secrets.json in dev, real platform env vars in production):
@@ -25,8 +29,9 @@ export const ALLOWED_IMAGE_TYPES = new Set([
 
 // Optional sub-prefixes a caller may request under AWS_S3_BUCKET_PATH. Values
 // are an allowlist so a client can never write outside the configured prefix
-// (for example the avatars/covers that live in `peakssports/store/users`).
-export const UPLOAD_SCOPES = new Set(["users"]);
+// (for example the avatars/covers that live in `peakssports/store/users` and
+// the product photography in `peakssports/store/products`).
+export const UPLOAD_SCOPES = new Set(["users", "products"]);
 
 const EXTENSION_BY_TYPE = {
   "image/jpeg": ".jpg",
@@ -44,6 +49,7 @@ function config() {
     bucket: process.env.AWS_S3_BUCKET,
     bucketPath: process.env.AWS_S3_BUCKET_PATH,
     cdnBaseUrl: process.env.S3_CDN_BASE_URL,
+    originPath: process.env.S3_CDN_ORIGIN_PATH,
   };
 }
 
@@ -136,10 +142,23 @@ export function buildObjectKey(contentType, scope) {
 }
 
 export function publicUrl(key) {
-  const { cdnBaseUrl, bucket, region } = config();
+  const { cdnBaseUrl, originPath, bucket, region } = config();
   const base = String(cdnBaseUrl || "").replace(/\/+$/, "");
 
-  if (base) return `${base}/${key}`;
+  if (base) {
+    // CloudFront is configured with an origin path (for example /peakssports),
+    // so the matching prefix of the S3 key must be removed from the public
+    // path: key "peakssports/store/products/x.webp" is served at
+    // "<cdn>/store/products/x.webp", not "<cdn>/peakssports/store/...".
+    const origin = String(originPath || "").replace(/^\/+|\/+$/g, "");
+    const path =
+      origin && key.startsWith(`${origin}/`)
+        ? key.slice(origin.length + 1)
+        : key;
+
+    return `${base}/${path}`;
+  }
+
   if (bucket && region) {
     return `https://${bucket}.s3.${region}.amazonaws.com/${key}`;
   }

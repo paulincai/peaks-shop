@@ -9,30 +9,28 @@ import { useEmbedNavigation } from "contexts/EmbedContext";
 // GLOBAL CUSTOM HOOK
 import useCart from "hooks/useCart";
 
-// CUSTOM DATA MODEL
-
-
-// ================================================================
-
+// CUSTOM UTILS
+import { isProductAvailable, normalizeSizes } from "lib/products/availability";
 
 // ================================================================
 
-export default function AddToCart({
-  product
-}) {
-  const {
-    id,
-    price,
-    title,
-    slug,
-    thumbnail
-  } = product;
+// ================================================================
+
+export default function AddToCart({ product, selectedSize = "" }) {
+  const { id, price, title, slug, thumbnail, color } = product;
   const { push } = useEmbedNavigation();
   const [isLoading, setLoading] = useState(false);
-  const {
-    dispatch
-  } = useCart();
+  const { dispatch } = useCart();
+
+  // A sized product needs an in-stock size chosen before it can be added; a
+  // legacy product without size rows falls back to its scalar stock.
+  const hasSizes = normalizeSizes(product).length > 0;
+  const available = isProductAvailable(product);
+  const canAdd = available && (!hasSizes || Boolean(selectedSize));
+
   const handleAddToCart = () => {
+    if (!canAdd) return;
+
     setLoading(true);
     setTimeout(() => {
       dispatch({
@@ -43,20 +41,40 @@ export default function AddToCart({
           price,
           title,
           thumbnail,
-          qty: 1
-        }
+          color: color || "",
+          size: selectedSize || "",
+          qty: 1,
+        },
       });
       push("/mini-cart", {
-        scroll: false
+        scroll: false,
       });
       setLoading(false);
     }, 500);
   };
-  return <LoadingButton color="primary" variant="contained" loading={isLoading} onClick={handleAddToCart} sx={{
-    mb: 4.5,
-    px: "1.75rem",
-    height: 40
-  }}>
-      Add to Cart
-    </LoadingButton>;
+
+  let label = "Add to Cart";
+
+  if (!available) {
+    label = "Not available";
+  } else if (hasSizes && !selectedSize) {
+    label = "Select a size";
+  }
+
+  return (
+    <LoadingButton
+      color="primary"
+      variant="contained"
+      loading={isLoading}
+      disabled={!canAdd}
+      onClick={handleAddToCart}
+      sx={{
+        mb: 4.5,
+        px: "1.75rem",
+        height: 40,
+      }}
+    >
+      {label}
+    </LoadingButton>
+  );
 }
