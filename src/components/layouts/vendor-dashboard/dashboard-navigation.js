@@ -101,6 +101,14 @@ export function getVendorNavigation(shopSlug) {
       ],
     },
     {
+      name: "Categories",
+      icon: duotone.Accounts,
+      children: [
+        { name: "Category List", path: `${base}/categories` },
+        { name: "Create Category", path: `${base}/categories/create` },
+      ],
+    },
+    {
       name: "Earnings",
       icon: duotone.ProjectChart,
       children: [

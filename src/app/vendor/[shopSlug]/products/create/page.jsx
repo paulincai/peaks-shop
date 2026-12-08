@@ -15,7 +15,7 @@ export default async function VendorProductCreatePage({ params }) {
 
   if (!shop) notFound();
 
-  const categories = await listCategoryOptions();
+  const categories = await listCategoryOptions(shopSlug);
 
   return (
     <VendorProductCreatePageView shopSlug={shopSlug} categories={categories} />

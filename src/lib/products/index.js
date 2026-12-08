@@ -28,18 +28,23 @@ export async function listShopProducts(shopSlug) {
     .lean();
 }
 
-// Product categories are drawn from the shared category catalog. Only the
-// fields the form needs are projected, and duplicate names (the seeds repeat
-// categories across demos) are collapsed into one option. The catalog is
-// effectively static, so the read is request-cached rather than re-run for
-// every create/edit form render.
-const listCategoryOptions = cache(async () => {
+// Product categories are drawn from the shared category catalog: the shop's own
+// categories plus the inherited global ones, so a vendor can assign either. Only
+// the fields the form needs are projected, and duplicate names (the seeds repeat
+// categories across demos) are collapsed into one option. The read is
+// request-cached per shop rather than re-run for every create/edit form render.
+const listCategoryOptions = cache(async (shopSlug) => {
   await connectDB();
 
-  const categories = await Category.find(
-    {},
-    { name: 1, title: 1, slug: 1 },
-  ).lean();
+  // `{ shopSlug: null }` matches both missing and null, which keeps the predicate
+  // index-bound (unlike `$exists: false`), so the { shopSlug, name } index is used.
+  const filter = shopSlug ? { shopSlug: { $in: [shopSlug, null] } } : {};
+
+  const categories = await Category.find(filter, {
+    name: 1,
+    title: 1,
+    slug: 1,
+  }).lean();
 
   const options = [];
   const seen = new Set();

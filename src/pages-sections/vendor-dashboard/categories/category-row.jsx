@@ -22,7 +22,9 @@ import { StyledTableRow, CategoryWrapper, StyledTableCell, StyledIconButton } fr
 // ========================================================================
 
 export default function CategoryRow({
-  category
+  category,
+  apiBase = "/api/admin/category",
+  editPathBase = "/admin/categories"
 }) {
   const router = useRouter();
   const {
@@ -42,7 +44,7 @@ export default function CategoryRow({
     setBusy(true);
 
     try {
-      const response = await fetch(`/api/admin/category/${id}`, {
+      const response = await fetch(`${apiBase}/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json"
@@ -68,7 +70,7 @@ export default function CategoryRow({
     setBusy(true);
 
     try {
-      const response = await fetch(`/api/admin/category/${id}`, {
+      const response = await fetch(`${apiBase}/${id}`, {
         method: "DELETE"
       });
 
@@ -99,7 +101,7 @@ export default function CategoryRow({
       </StyledTableCell>
 
       <StyledTableCell align="center">
-        <Link href={`/admin/categories/${id}`}>
+        <Link href={`${editPathBase}/${id}`}>
           <StyledIconButton>
             <Edit />
           </StyledIconButton>

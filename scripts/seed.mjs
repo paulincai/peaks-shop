@@ -460,7 +460,12 @@ async function restoreBackup(db, dir) {
 
 async function emptyDatabase(db, names) {
   for (const name of names) {
-    await db.collection(name).deleteMany({});
+    // The `categories` collection mixes the seed-managed global catalog (no
+    // `shopSlug`) with vendor-created rows (carry a `shopSlug`). Only reset the
+    // global rows so a reseed refreshes the catalog without deleting vendor data.
+    const filter =
+      name === "categories" ? { shopSlug: { $exists: false } } : {};
+    await db.collection(name).deleteMany(filter);
   }
   console.log(`[seed] Emptied ${names.length} collection(s)`);
 }

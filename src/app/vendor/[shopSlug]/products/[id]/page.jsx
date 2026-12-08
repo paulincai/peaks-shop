@@ -15,7 +15,7 @@ export default async function VendorProductEditPage({ params }) {
 
   if (!product) notFound();
 
-  const categories = await listCategoryOptions();
+  const categories = await listCategoryOptions(shopSlug);
 
   return (
     <VendorProductEditPageView

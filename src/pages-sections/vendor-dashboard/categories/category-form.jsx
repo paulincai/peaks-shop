@@ -67,7 +67,10 @@ function toImageFiles(images) {
 
 export default function CategoryForm({
   category,
-  categories = []
+  categories = [],
+  shopSlug = "",
+  apiBase = "/api/admin/category",
+  listPath = "/admin/categories"
 }) {
   const router = useRouter();
   const isEdit = Boolean(category?.id);
@@ -110,7 +113,13 @@ export default function CategoryForm({
       images: files.map(file => file.url || file.preview).filter(Boolean)
     };
 
-    const url = isEdit ? `/api/admin/category/${category.id}` : "/api/admin/category";
+    const url = isEdit ? `${apiBase}/${category.id}` : apiBase;
+    // A shop-scoped create must carry its shopSlug; edits resolve the shop from
+    // the category itself, and the admin create has no shop.
+    const body = !isEdit && shopSlug ? {
+      shopSlug,
+      ...payload
+    } : payload;
 
     try {
       const response = await fetch(url, {
@@ -118,7 +127,7 @@ export default function CategoryForm({
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(body)
       });
       const data = await response.json().catch(() => null);
 
@@ -130,7 +139,7 @@ export default function CategoryForm({
         return;
       }
 
-      router.push("/admin/categories");
+      router.push(listPath);
       router.refresh();
     } catch {
       setStatus({
