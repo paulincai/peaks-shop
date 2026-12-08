@@ -58,7 +58,7 @@ export default function FooterPeaks() {
   const date = new Date().getFullYear();
 
   return (
-    <Box component="footer" sx={{ mt: { xs: 8, md: 12 }, color: "common.bone" }}>
+    <Box component="footer" sx={{ color: "common.bone" }}>
       {/* CALL TO ACTION BAND */}
       <Box sx={{ backgroundColor: "secondary.main", color: "common.ink" }}>
         <Container maxWidth="xl">

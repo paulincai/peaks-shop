@@ -8,5 +8,9 @@ import api from "utils/__api__/fashion-3";
 export default async function StoreProducts() {
   const products = await api.getProducts();
 
-  return <ProductGrid products={products} />;
+  return (
+    <div id="catalog" style={{ scrollMarginTop: 80 }}>
+      <ProductGrid products={products} />
+    </div>
+  );
 }

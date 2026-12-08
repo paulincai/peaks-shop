@@ -20,7 +20,7 @@ MobileHeader.Logo = ({
   logoUrl
 }) => {
   return <Link href="/">
-      <Image width={60} height={44} src={logoUrl} alt="logo" />
+      <Image width={88} height={28} src={logoUrl} alt="logo" />
     </Link>;
 };
 MobileHeader.Right = ({

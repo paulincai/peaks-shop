@@ -13,7 +13,7 @@ export const StyledRoot = styled("div", {
   fontSize: 12,
   height: layoutConstant.topbarHeight,
   color: theme.palette.secondary.contrastText,
-  background: bgColor || theme.palette.grey[900],
+  background: bgColor || theme.palette.common.bone,
   transition: "height 300ms ease",
   "& .menuItem": {
     minWidth: 100
@@ -40,7 +40,7 @@ export const StyledRoot = styled("div", {
   [theme.breakpoints.down("sm")]: {
     height: expand ? 80 : layoutConstant.topbarHeight,
     "& .MuiSvgIcon-root": {
-      color: "white"
+      color: theme.palette.common.ink
     },
     "& .topbarRight": {
       paddingBottom: 5,

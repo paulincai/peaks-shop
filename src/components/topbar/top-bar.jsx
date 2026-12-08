@@ -39,7 +39,7 @@ export default function Topbar({
           </IconButton>
 
           <Typography className="pk-eyebrow" sx={{
-          color: "rgba(243,240,230,0.72)",
+          color: "common.ink",
           display: { xs: "none", md: "block" },
           whiteSpace: "nowrap"
         }}>

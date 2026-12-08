@@ -16,7 +16,7 @@ export default function TopbarSocialLinks({
     instagram,
     youtube
   } = links;
-  return <FlexBox alignItems="center" gap={1.5} color="white">
+  return <FlexBox alignItems="center" gap={1.5} color="common.ink">
       {instagram ? <LinkItem icon="Instagram" url={instagram} /> : null}
       {youtube ? <LinkItem icon="Youtube" url={youtube} /> : null}
     </FlexBox>;

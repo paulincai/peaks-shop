@@ -13,7 +13,14 @@ export default function HeaderCart() {
   const {
     state
   } = useCart();
-  return <Badge badgeContent={state.cart.length} color="primary">
+  return <Badge badgeContent={state.cart.length} sx={{
+    "& .MuiBadge-badge": {
+      backgroundColor: "common.bone",
+      color: "common.ink",
+      top: 6,
+      right: 6
+    }
+  }}>
       <IconButton LinkComponent={Link} href="/mini-cart">
         <ShoppingBagOutlined sx={{
         color: "common.bone"

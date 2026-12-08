@@ -4,7 +4,6 @@ import { Fragment } from "react";
 
 // MUI
 import Box from "@mui/material/Box";
-import Divider from "@mui/material/Divider";
 
 // GLOBAL CUSTOM COMPONENTS
 import { FooterPeaks } from "components/footer";
@@ -15,7 +14,7 @@ import { MobileMenu } from "components/navbar/mobile-menu";
 import { MobileNavigationBar } from "components/mobile-navigation";
 import { Header, HeaderCart, HeaderAccount } from "components/header";
 import { HeaderSearch, MobileHeader } from "components/header/mobile-header";
-import { Topbar, TopbarLanguageSelector, TopbarSocialLinks } from "components/topbar";
+import { Topbar, TopbarSocialLinks } from "components/topbar";
 
 // CUSTOM DATA MODEL
 
@@ -61,9 +60,8 @@ export default function ShopLayout3({
   return <Fragment>
       {/* TOP BAR SECTION */}
       {showTopbar ? (
-        <Topbar bgColor="#07131C">
+        <Topbar>
           <Topbar.Right>
-            <TopbarLanguageSelector languages={topbar.languageOptions} />
             <TopbarSocialLinks links={topbar.socials} />
           </Topbar.Right>
         </Topbar>
@@ -87,8 +85,6 @@ export default function ShopLayout3({
             <HeaderCart />
           </Header.Right>
         </Header>
-
-        <Divider />
       </Sticky>
 
       {/* BODY CONTENT */}

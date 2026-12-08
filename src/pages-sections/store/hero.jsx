@@ -10,7 +10,7 @@ import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import InstagramIcon from "@mui/icons-material/Instagram";
 
 // GLOBAL CUSTOM COMPONENTS
-import Link from "components/smart-link";
+
 
 // Peaks Sports style hero, reused on the storefront home page. It mirrors the
 // branding on peaks-sports.com: full-bleed dark canvas, display headline with a
@@ -56,7 +56,8 @@ export default function StoreHero() {
         sx={{
           position: "relative",
           zIndex: 1,
-          py: { xs: 9, sm: 12, md: 16 },
+          pt: { xs: 4.5, sm: 6, md: 8 },
+          pb: { xs: 9, sm: 12, md: 16 },
           minHeight: { xs: 460, md: 620 },
           display: "flex",
           alignItems: "flex-end"
@@ -116,10 +117,11 @@ export default function StoreHero() {
 
           <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1.5, mt: { xs: 4, md: 5 } }}>
             <Button
-              component={Link}
-              href="/products/search?category=clothes"
               size="large"
               endIcon={<ArrowOutwardIcon />}
+              onClick={() =>
+                document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
               sx={{
                 backgroundColor: "secondary.main",
                 color: "common.ink",
@@ -127,18 +129,6 @@ export default function StoreHero() {
               }}
             >
               Shop the collection
-            </Button>
-            <Button
-              component={Link}
-              href="/products/search"
-              size="large"
-              sx={{
-                color: "common.bone",
-                border: "1px solid rgba(243,240,230,0.34)",
-                "&:hover": { borderColor: "common.bone", backgroundColor: "rgba(243,240,230,0.08)" }
-              }}
-            >
-              Browse all products
             </Button>
             <Box
               component="a"
