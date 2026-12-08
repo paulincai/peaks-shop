@@ -32,10 +32,10 @@ export const SaleNavItem = styled("div", {
     fontSize: 12,
     textAlign: "center",
     fontWeight: selected ? "600" : "400",
-    color: selected ? theme.palette.primary.main : "inherit"
+    color: selected ? theme.palette.primary.contrastText : "inherit"
   },
   "& .icon": {
     fontSize: "1.75rem",
-    color: selected ? theme.palette.primary.main : "inherit"
+    color: selected ? theme.palette.primary.contrastText : "inherit"
   }
 }));

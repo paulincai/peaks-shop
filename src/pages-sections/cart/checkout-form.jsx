@@ -64,7 +64,7 @@ export default function CheckoutForm() {
         lineHeight: 1,
         padding: "2px 6px",
         borderRadius: "3px",
-        color: "primary.main",
+        color: "primary.contrastText",
         bgcolor: "primary.light"
       }}>
           Note

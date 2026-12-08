@@ -104,7 +104,7 @@ export default function OrderProgress({
         p: "0.5rem 1rem",
         textAlign: "center",
         borderRadius: "300px",
-        color: "primary.main",
+        color: "primary.contrastText",
         bgcolor: "primary.light"
       }}>
           Estimated Delivery Date{" "}

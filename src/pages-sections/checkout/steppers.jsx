@@ -35,7 +35,7 @@ const StyledChip = styled(Chip, {
   fontWeight: "500",
   marginBlock: "4px",
   padding: "0.5rem 1rem",
-  color: theme.palette.primary.main,
+  color: theme.palette.primary.contrastText,
   backgroundColor: theme.palette.primary.light,
   "&:hover:not(:disabled)": {
     color: theme.palette.primary.contrastText,

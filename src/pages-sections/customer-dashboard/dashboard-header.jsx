@@ -43,7 +43,11 @@ const StyledRoot = styled("div")(({
   "& .btn-link": {
     display: "none",
     paddingInline: "2rem",
+    color: theme.palette.primary.contrastText,
     backgroundColor: theme.palette.primary.light,
+    ":hover": {
+      color: theme.palette.primary.contrastText
+    },
     [theme.breakpoints.down(575)]: {
       display: "flex",
       marginTop: "1rem"
