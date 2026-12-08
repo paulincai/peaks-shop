@@ -37,7 +37,7 @@
     "axios-mock-adapter": "^2.1.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
-    "i18next": "^25.1.2",
+    "i18next": "^26.3.4",
     "jose": "^6.2.19",
     "lodash": "^4.17.21",
     "mongoose": "^9.13.1",
