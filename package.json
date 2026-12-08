@@ -56,7 +56,7 @@
     "react-insta-stories": "^2.8.0",
     "react-scroll": "^1.9.3",
     "react-slick": "^0.30.3",
-    "sharp": "^0.34.1",
+    "sharp": "^0.35.5",
     "slick-carousel": "^1.8.1",
     "stripe": "^23.2.0",
     "stylis": "^4.3.6",
