@@ -28,7 +28,11 @@ async function resolveCurrentUser() {
   const session = await getSession();
   if (!session) return null;
 
-  const dbUser = await getUserBySub(session.sub, { role: 1 });
+  const dbUser = await getUserBySub(session.sub, {
+    role: 1,
+    name: 1,
+    avatar: 1,
+  });
 
   if (!dbUser) return null;
 
@@ -48,7 +52,12 @@ async function resolveCurrentUser() {
   return {
     sub: session.sub,
     email: session.email || null,
-    name: session.name || "",
+    // The cookie name comes from the identity provider at login and can be
+    // empty or stale after a profile edit; the `users` document is the
+    // canonical, editable display name, so prefer it and fall back to the
+    // session value.
+    name: dbUser.name || session.name || "",
+    avatar: dbUser.avatar || "",
     role,
     userType,
     shop,

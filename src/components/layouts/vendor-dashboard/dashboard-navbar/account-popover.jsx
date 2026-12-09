@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Link from "next/link";
 
 // MUI
 import Box from "@mui/material/Box";
@@ -44,7 +45,10 @@ export default function AccountPopover() {
         aria-expanded={open ? "true" : undefined}
         aria-controls={open ? "account-menu" : undefined}
       >
-        <Avatar alt="Remy Sharp" src="/assets/images/avatars/001-man.svg" />
+        <Avatar
+          alt={displayName}
+          src={user?.avatar || "/assets/images/avatars/001-man.svg"}
+        />
       </IconButton>
 
       <Menu
@@ -68,8 +72,12 @@ export default function AccountPopover() {
               mt: 1,
               boxShadow: 2,
               minWidth: 200,
+              maxWidth: 240,
               borderRadius: "8px",
               overflow: "visible",
+              "& .MuiList-root": {
+                paddingTop: 0,
+              },
               border: "1px solid",
               borderColor: "grey.200",
               "& .MuiMenuItem-root:hover": {
@@ -87,15 +95,27 @@ export default function AccountPopover() {
                 borderTop: "1px solid",
                 borderLeft: "1px solid",
                 borderColor: "grey.200",
-                bgcolor: "background.paper",
+                bgcolor: "grey.100",
                 transform: "translateY(-50%) rotate(45deg)",
               },
             },
           },
         }}
       >
-        <Box px={2} pt={1}>
-          <Typography variant="h6">{displayName}</Typography>
+        <Box
+          px={2}
+          py={1.5}
+          sx={{
+            bgcolor: "grey.100",
+            borderBottom: "1px solid",
+            borderColor: "grey.200",
+            borderTopLeftRadius: "7px",
+            borderTopRightRadius: "7px",
+          }}
+        >
+          <Typography variant="h6" noWrap title={displayName}>
+            {displayName}
+          </Typography>
           <Typography
             variant="body1"
             sx={{
@@ -107,10 +127,15 @@ export default function AccountPopover() {
           </Typography>
         </Box>
 
-        <Divider />
-        <MenuItem>Profile</MenuItem>
-        <MenuItem>My Orders</MenuItem>
-        <MenuItem>Settings</MenuItem>
+        <MenuItem component={Link} href="/profile">
+          Profile
+        </MenuItem>
+        <MenuItem component={Link} href="/orders">
+          My Orders
+        </MenuItem>
+        <MenuItem component={Link} href="/profile">
+          Settings
+        </MenuItem>
         <Divider />
         <MenuItem component="a" href={LOGOUT_PATH}>
           Logout

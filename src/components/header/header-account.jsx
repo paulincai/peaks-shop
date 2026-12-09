@@ -103,7 +103,7 @@ export default function HeaderAccount() {
       >
         <Avatar
           alt={displayName}
-          src="/assets/images/avatars/001-man.svg"
+          src={user.avatar || "/assets/images/avatars/001-man.svg"}
           sx={{ width: 32, height: 32 }}
         >
           {displayName.charAt(0).toUpperCase()}
@@ -124,9 +124,13 @@ export default function HeaderAccount() {
             sx: {
               mt: 1,
               minWidth: 200,
+              maxWidth: 240,
               boxShadow: 2,
               borderRadius: "8px",
               overflow: "visible",
+              "& .MuiList-root": {
+                paddingTop: 0,
+              },
               border: "1px solid",
               borderColor: "grey.200",
               "& .MuiMenuItem-root:hover": { backgroundColor: "grey.200" },
@@ -134,20 +138,20 @@ export default function HeaderAccount() {
           },
         }}
       >
-        <Box px={2} pt={1} pb={1}>
-          <Typography variant="subtitle2" noWrap>
+        <Box
+          px={2}
+          py={1.5}
+          sx={{
+            bgcolor: "grey.100",
+            borderBottom: "1px solid",
+            borderColor: "grey.200",
+            borderTopLeftRadius: "7px",
+            borderTopRightRadius: "7px",
+          }}
+        >
+          <Typography variant="subtitle2" noWrap title={displayName}>
             {displayName}
           </Typography>
-
-          {user.email ? (
-            <Typography
-              variant="body2"
-              noWrap
-              sx={{ fontSize: 12, color: "grey.500" }}
-            >
-              {user.email}
-            </Typography>
-          ) : null}
         </Box>
 
         <MenuItem component={Link} href="/profile">
