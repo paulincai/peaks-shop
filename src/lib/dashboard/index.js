@@ -1,4 +1,5 @@
 import connectDB from "lib/mongodb";
+import { num, round2 } from "lib/numbers";
 import { totalStock } from "lib/products/availability";
 import { getStoreSettings } from "lib/store-settings";
 import Order from "models/Order.model";
@@ -64,16 +65,6 @@ const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
   timeZone: BUSINESS_TIME_ZONE,
 });
-
-function num(value, fallback = 0) {
-  const number = Number(value);
-
-  return Number.isFinite(number) ? number : fallback;
-}
-
-function round2(value) {
-  return Math.round(num(value) * 100) / 100;
-}
 
 function businessParts(date) {
   const parts = {};

@@ -11,7 +11,8 @@ export const metadata = {
   }],
   keywords: ["e-commerce", "e-commerce template", "next.js", "react"]
 };
-export default async function EarningHistory() {
-  const earnings = await api.earningHistory();
+export default async function EarningHistory({ params }) {
+  const { shopSlug } = await params;
+  const earnings = await api.earningHistory(shopSlug);
   return <VendorEarningHistoryPageView earnings={earnings} />;
 }

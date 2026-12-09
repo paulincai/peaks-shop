@@ -8,7 +8,6 @@ import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import Delete from "@mui/icons-material/Delete";
-import LoadingButton from "@mui/lab/LoadingButton";
 
 // GLOBAL CUSTOM COMPONENTS
 import FlexBox from "components/flex-box/flex-box";
@@ -108,9 +107,9 @@ export default function TopbarForm() {
         </Fragment>
 
         <Grid size={12}>
-          <LoadingButton loading={isSubmitting} type="submit" color="info" variant="contained">
+          <Button loading={isSubmitting} type="submit" color="info" variant="contained">
             Save Changes
-          </LoadingButton>
+          </Button>
         </Grid>
       </Grid>
     </FormProvider>;

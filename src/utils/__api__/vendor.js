@@ -1,15 +1,15 @@
 import { cache } from "react";
-import axios from "utils/axiosInstance";
 
-import { productReviews as demoProductReviews } from "__server__/__db__/vendor/data";
 import connectDB from "lib/mongodb";
-import { toRefundRequestDTO } from "lib/refunds";
+import { formatDate } from "lib/dates";
+import { num } from "lib/numbers";
+import { REFUND_FIELDS, toRefundRequestDTO } from "lib/refunds";
 import { toVendorReviewDTO } from "lib/reviews";
 import { getShopBySlug } from "lib/shops";
+import PayoutRequest from "models/PayoutRequest.model";
 import ProductReview from "models/ProductReview.model";
 import RefundRequest from "models/RefundRequest.model";
 
-const REFUND_FIELDS = "orderNo shopName name image amount status";
 // The review columns the vendor table renders; the product snapshot supplies
 // the product name/image, so only those nested paths are projected.
 const REVIEW_FIELDS =
@@ -17,10 +17,8 @@ const REVIEW_FIELDS =
 
 // The shop-scoped product reviews used by the vendor dashboard: a vendor only
 // sees reviews left on products belonging to the shop in the URL, matched by the
-// product's shop-slug snapshot. Reviews are read from the database, but because
-// the review collections are demo-only (excluded from seeding and cleared by the
-// purge) no review is ever written yet, so an empty result falls back to the
-// bundled demo list until a real write path exists.
+// product's shop-slug snapshot. Reviews are read from the database only; a shop
+// with no reviews yet sees an empty table.
 const getShopProductReviews = cache(async (shopSlug) => {
   if (!shopSlug) return [];
 
@@ -30,16 +28,7 @@ const getShopProductReviews = cache(async (shopSlug) => {
     .select(REVIEW_FIELDS)
     .lean();
 
-  if (docs.length > 0) return docs.map(toVendorReviewDTO);
-
-  return demoProductReviews.map((review, index) => ({
-    id: `demo-${index}`,
-    rating: review.rating ?? 0,
-    comment: review.comment || "",
-    name: review.name || "",
-    image: review.image || "",
-    customer: review.customer || "",
-  }));
+  return docs.map(toVendorReviewDTO);
 });
 // All refund requests, read from the database only; the static demo list under
 // src/__server__/__db__/vendor is no longer consulted.
@@ -64,13 +53,32 @@ const getShopRefundRequests = cache(async (shopSlug) => {
     .lean();
   return docs.map(toRefundRequestDTO);
 });
-const getAllPayoutRequests = cache(async () => {
-  const response = await axios.get("/api/vendor/payout-requests");
-  return response.data;
+// The shop-scoped payout requests used by the vendor dashboard: a vendor only
+// sees requests belonging to the shop in the URL, matched by the shop-name
+// snapshot on the request. Reads the same PayoutRequest collection the platform
+// dashboard uses (not the demo axios mock) so the admin and vendor views cannot
+// disagree on status or amount.
+const getShopPayoutRequests = cache(async (shopSlug) => {
+  await connectDB();
+  const shop = await getShopBySlug(shopSlug);
+  if (!shop) return [];
+
+  const docs = await PayoutRequest.find({ shopName: shop.name })
+    .sort({ _id: -1 })
+    .select("no shopName requestAmount date createdAt status message")
+    .lean();
+
+  return docs.map((request, index) => ({
+    no: request.no ?? index + 1,
+    date: formatDate(request.date || request.createdAt),
+    status: request.status || "Processing",
+    amount: num(request.requestAmount),
+    message: request.message || "",
+  }));
 });
 export default {
   getShopProductReviews,
   getAllRefundRequests,
   getShopRefundRequests,
-  getAllPayoutRequests
+  getShopPayoutRequests
 };

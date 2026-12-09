@@ -1,6 +1,6 @@
 "use client";
 
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 import { styled } from "@mui/material/styles";
 export const StyledCard = styled("div")(({
   theme
@@ -92,7 +92,7 @@ export const ColorsWrapper = styled("div")(({
     }
   }
 }));
-export const StyledButton = styled(LoadingButton)(({
+export const StyledButton = styled(Button)(({
   theme
 }) => ({
   padding: "3px",

@@ -14,8 +14,5 @@ export default async function WishList({
     page
   } = await searchParams;
   const data = await getWishListProducts(+page || 1);
-  if (!data || data.products.length === 0) {
-    return <div>Data not found</div>;
-  }
-  return <WishListPageView products={data.products} totalPages={data.totalPages} />;
+  return <WishListPageView products={data.products} totalPages={data.totalPages} page={data.page} />;
 }

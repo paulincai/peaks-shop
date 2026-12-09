@@ -8,7 +8,7 @@ import Grid from "@mui/material/Grid";
 import Alert from "@mui/material/Alert";
 import Dialog from "@mui/material/Dialog";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 import DialogContent from "@mui/material/DialogContent";
 
 // LOCAL CUSTOM COMPONENTS
@@ -110,14 +110,14 @@ export default function DeliveryAddressForm({
             </Grid>
 
             <Grid size={{ sm: 6, xs: 12 }}>
-              <LoadingButton
+              <Button
                 color="primary"
                 variant="contained"
                 type="submit"
                 loading={saving || isSubmitting}
               >
                 Save
-              </LoadingButton>
+              </Button>
             </Grid>
           </Grid>
         </FormProvider>

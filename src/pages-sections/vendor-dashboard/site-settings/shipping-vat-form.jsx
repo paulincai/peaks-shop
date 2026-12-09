@@ -8,7 +8,7 @@ import * as yup from "yup";
 // MUI
 import Grid from "@mui/material/Grid";
 import Alert from "@mui/material/Alert";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 
 // GLOBAL CUSTOM COMPONENTS
@@ -177,14 +177,14 @@ export default function ShippingVatForm({ settings }) {
         ) : null}
 
         <Grid size={12}>
-          <LoadingButton
+          <Button
             loading={isSubmitting}
             type="submit"
             color="info"
             variant="contained"
           >
             Save Changes
-          </LoadingButton>
+          </Button>
         </Grid>
       </Grid>
     </FormProvider>

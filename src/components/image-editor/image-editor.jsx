@@ -13,7 +13,6 @@ import IconButton from "@mui/material/IconButton";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
-import LoadingButton from "@mui/lab/LoadingButton";
 import RotateLeftIcon from "@mui/icons-material/RotateLeft";
 import RotateRightIcon from "@mui/icons-material/RotateRight";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
@@ -365,9 +364,9 @@ export default function ImageEditor({
         <Button onClick={onCancel} disabled={saving} color="inherit">
           Cancel
         </Button>
-        <LoadingButton onClick={handleConfirm} variant="contained" color="primary" loading={saving} disabled={!source || loading}>
+        <Button onClick={handleConfirm} variant="contained" color="primary" loading={saving} disabled={!source || loading}>
           Save
-        </LoadingButton>
+        </Button>
       </DialogActions>
     </Dialog>;
 }

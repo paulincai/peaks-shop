@@ -15,7 +15,7 @@ import { Menu } from "@mui/icons-material";
 // GLOBAL CUSTOM COMPONENTS
 import SideNav from "components/side-nav";
 import FlexBox from "components/flex-box/flex-box";
-import { Navigation } from "components/layouts/customer-dashboard";
+import Navigation from "components/layouts/customer-dashboard/navigation";
 
 
 // STYLED COMPONENT

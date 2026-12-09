@@ -13,7 +13,7 @@ import TextField from "@mui/material/TextField";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 import { currency } from "lib";
 import { MINIMUM_PAYMENT_AMOUNT } from "lib/stripe/cart";
@@ -146,7 +146,7 @@ export default function CartPanel({
         </Alert>
       ) : null}
 
-      <LoadingButton
+      <Button
         fullWidth
         size="large"
         variant="contained"
@@ -158,7 +158,7 @@ export default function CartPanel({
         onClick={onCharge}
       >
         Charge {currency(cartTotal)}
-      </LoadingButton>
+      </Button>
     </Card>
   );
 }

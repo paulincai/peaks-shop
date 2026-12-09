@@ -14,8 +14,5 @@ export default async function Address({
     page
   } = await searchParams;
   const data = await api.getAddressList(+page || 1);
-  if (!data || data.addressList.length === 0) {
-    return <div>Data not found</div>;
-  }
-  return <AddressPageView addressList={data.addressList} totalPages={data.totalPages} />;
+  return <AddressPageView addressList={data.addressList} totalPages={data.totalPages} page={data.page} />;
 }

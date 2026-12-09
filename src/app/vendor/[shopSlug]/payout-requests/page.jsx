@@ -11,7 +11,8 @@ export const metadata = {
   }],
   keywords: ["e-commerce", "e-commerce template", "next.js", "react"]
 };
-export default async function PayoutRequests() {
-  const requests = await api.getAllPayoutRequests();
+export default async function PayoutRequests({ params }) {
+  const { shopSlug } = await params;
+  const requests = await api.getShopPayoutRequests(shopSlug);
   return <VendorPayoutRequestsPageView payoutRequests={requests} />;
 }

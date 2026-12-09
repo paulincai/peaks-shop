@@ -12,7 +12,6 @@ import { useEmbedNavigation } from "contexts/EmbedContext";
 // MUI
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
 
 // GLOBAL CUSTOM COMPONENTS
 import { FormProvider, TextField, Autocomplete, Checkbox } from "components/form-hook";
@@ -131,9 +130,9 @@ export default function CheckoutForm() {
           Back to Cart
         </Button>
 
-        <LoadingButton fullWidth type="submit" color="primary" variant="contained" loading={isSubmitting}>
+        <Button fullWidth type="submit" color="primary" variant="contained" loading={isSubmitting}>
           Proceed to Payment
-        </LoadingButton>
+        </Button>
       </ButtonWrapper>
     </FormProvider>;
 }

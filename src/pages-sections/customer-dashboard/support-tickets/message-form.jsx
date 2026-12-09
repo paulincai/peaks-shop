@@ -5,7 +5,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
 // MUI
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM COMPONENTS
 import { FormProvider, TextField } from "components/form-hook";
@@ -37,8 +37,8 @@ export default function MessageForm() {
       mb: 2
     }} />
 
-      <LoadingButton loading={isSubmitting} type="submit" color="primary" variant="contained">
+      <Button loading={isSubmitting} type="submit" color="primary" variant="contained">
         Post message
-      </LoadingButton>
+      </Button>
     </FormProvider>;
 }

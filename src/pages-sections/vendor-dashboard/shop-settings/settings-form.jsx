@@ -7,7 +7,7 @@ import * as yup from "yup";
 import Alert from "@mui/material/Alert";
 import Stack from "@mui/material/Stack";
 import MenuItem from "@mui/material/MenuItem";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM COMPONENTS
 import { FormProvider, TextField } from "components/form-hook";
@@ -114,9 +114,9 @@ export default function SettingsForm({ shop }) {
         </Alert>
       ) : null}
 
-      <LoadingButton loading={isSubmitting} type="submit" color="info" variant="contained">
+      <Button loading={isSubmitting} type="submit" color="info" variant="contained">
         Save Changes
-      </LoadingButton>
+      </Button>
     </FormProvider>
   );
 }

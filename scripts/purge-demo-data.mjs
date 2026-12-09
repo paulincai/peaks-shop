@@ -8,6 +8,7 @@
 //   node scripts/purge-demo-data.mjs --yes            # back up, then purge (destructive)
 //   node scripts/purge-demo-data.mjs --yes --allow-remote   # same, for a non-localhost URI
 //   node scripts/purge-demo-data.mjs --yes --confirm-financial   # also clear financial collections
+//   node scripts/purge-demo-data.mjs --yes --confirm-users       # also delete demo user rows
 //   node scripts/purge-demo-data.mjs --yes --no-backup      # skip the JSON backup
 //   node scripts/purge-demo-data.mjs --keep-slug=peaks-sports
 //   node scripts/purge-demo-data.mjs --uri=mongodb+srv://... --yes
@@ -38,12 +39,22 @@ require("./load-secrets.cjs").loadSecrets();
 const mongoose = (await import("mongoose")).default;
 const { BSON } = mongoose.mongo;
 
+// Seeded demo accounts carry a `legacyId` (the template fixture id). Real users
+// are provisioned at login by provisionUser and never get one, so this is the
+// marker that separates fixtures from real accounts. Platform admins are always
+// preserved even if a fixture ever carried the field.
+const DEMO_USER_FILTER = {
+  legacyId: { $ne: null },
+  role: { $ne: "platform_admin" },
+};
+
 const args = parseArgs(process.argv.slice(2));
 const dryRun = args.flags.has("dry-run");
 const noBackup = args.flags.has("no-backup");
 const confirmed = args.flags.has("yes") || args.flags.has("apply");
 const allowRemote = args.flags.has("allow-remote");
 const confirmFinancial = args.flags.has("confirm-financial");
+const confirmUsers = args.flags.has("confirm-users");
 const keepSlug = args.options["keep-slug"] || DEFAULT_KEEP_SHOP_SLUG;
 
 const uri = args.options.uri || process.env.MONGODB_URI;
@@ -143,6 +154,18 @@ async function main() {
     console.log("[purge] No other shops found to remove.");
   }
 
+  // Demo user rows are only removed when the caller opts in with --confirm-users,
+  // and never for identities still referenced by the kept shop (its owner and
+  // members); deleting those would leave the kept shop with a dangling ownerSub.
+  const retainedSubs = new Set();
+  if (scope.keepShop?.ownerSub) retainedSubs.add(scope.keepShop.ownerSub);
+  for (const member of scope.keepShop?.members || []) {
+    if (member?.sub) retainedSubs.add(member.sub);
+  }
+  const demoUserFilter = retainedSubs.size
+    ? { ...DEMO_USER_FILTER, sub: { $nin: [...retainedSubs] } }
+    : DEMO_USER_FILTER;
+
   const financialNames = DEMO_COLLECTIONS.filter((name) =>
     FINANCIAL_COLLECTIONS.has(name),
   );
@@ -169,6 +192,11 @@ async function main() {
           : "";
       console.log(`  - ${name}: ${count}${note}`);
     }
+    const demoUsers = await db
+      .collection("users")
+      .countDocuments(demoUserFilter);
+    const userNote = confirmUsers ? "" : " (needs --confirm-users)";
+    console.log(`  - users (demo seeds): ${demoUsers}${userNote}`);
     console.log("[purge] Dry run complete.");
     return;
   }
@@ -200,9 +228,25 @@ async function main() {
     console.log(`  - ${name}: deleted ${result.deletedCount}`);
   }
 
+  let skippedUsers = false;
+  if (confirmUsers) {
+    const userResult = await db
+      .collection("users")
+      .deleteMany(demoUserFilter);
+    console.log(`  - users (demo seeds): deleted ${userResult.deletedCount}`);
+  } else {
+    skippedUsers = true;
+    console.log("  - users (demo seeds): skipped (pass --confirm-users)");
+  }
+
   if (skippedFinancial) {
     console.warn(
       `[purge] Skipped ${skippedFinancial} financial collection(s); re-run with --confirm-financial to clear them.`,
+    );
+  }
+  if (skippedUsers) {
+    console.warn(
+      "[purge] Skipped demo user rows; re-run with --confirm-users to delete them.",
     );
   }
   if (orphans) {

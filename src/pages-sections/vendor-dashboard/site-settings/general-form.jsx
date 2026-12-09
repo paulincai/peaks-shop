@@ -4,7 +4,7 @@ import * as yup from "yup";
 
 // MUI
 import Grid from "@mui/material/Grid";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM COMPONENT
 import DropZone from "components/DropZone";
@@ -68,9 +68,9 @@ const GeneralForm = () => {
         </Grid>
 
         <Grid size={12}>
-          <LoadingButton loading={isSubmitting} type="submit" color="info" variant="contained">
+          <Button loading={isSubmitting} type="submit" color="info" variant="contained">
             Save Changes
-          </LoadingButton>
+          </Button>
         </Grid>
       </Grid>
     </FormProvider>;

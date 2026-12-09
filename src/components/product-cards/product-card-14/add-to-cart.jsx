@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 // MUI
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // LOCAL CUSTOM HOOKS
 import useCart from "hooks/useCart";
@@ -52,7 +52,7 @@ export default function AddToCart({
       setIsLoading(false);
     }, 500);
   };
-  return <LoadingButton fullWidth color="dark" disableElevation variant="contained" loading={isLoading} onClick={handleCart}>
+  return <Button fullWidth color="dark" disableElevation variant="contained" loading={isLoading} onClick={handleCart}>
       Add To Cart
-    </LoadingButton>;
+    </Button>;
 }

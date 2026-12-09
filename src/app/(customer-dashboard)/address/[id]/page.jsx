@@ -15,7 +15,7 @@ export async function generateMetadata({
   const address = await api.getAddress(id);
   if (!address) notFound();
   return {
-    title: address.title + " - Bazaar Next.js E-commerce Template",
+    title: (address.name || address.title || "Address") + " - Bazaar Next.js E-commerce Template",
     description: "Bazaar is a React Next.js E-commerce template.",
     authors: [{
       name: "UI-LIB",

@@ -14,8 +14,5 @@ export default async function Orders({
     page
   } = await searchParams;
   const data = await api.getOrders(+page || 1);
-  if (!data || data.orders.length === 0) {
-    return <div>Failed to load</div>;
-  }
-  return <OrdersPageView orders={data.orders} totalPages={data.totalPages} />;
+  return <OrdersPageView orders={data.orders} totalPages={data.totalPages} page={data.page} />;
 }

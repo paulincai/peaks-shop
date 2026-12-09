@@ -15,7 +15,6 @@ import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
 
 // GLOBAL CUSTOM COMPONENTS
@@ -410,14 +409,14 @@ export default function VendorProductForm({
           ) : null}
 
           <Grid size={{ sm: 6, xs: 12 }}>
-            <LoadingButton
+            <Button
               loading={isSubmitting}
               variant="contained"
               color="info"
               type="submit"
             >
               {isEdit ? "Save changes" : "Save product"}
-            </LoadingButton>
+            </Button>
           </Grid>
         </Grid>
       </FormProvider>

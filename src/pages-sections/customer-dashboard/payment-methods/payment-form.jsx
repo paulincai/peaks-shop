@@ -6,7 +6,7 @@ import * as yup from "yup";
 
 // MUI
 import Grid from "@mui/material/Grid";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM COMPONENTS
 import { FormProvider, TextField } from "components/form-hook";
@@ -81,9 +81,9 @@ export default function PaymentForm({
         </Grid>
 
         <Grid size={12}>
-          <LoadingButton type="submit" variant="contained" color="primary" loading={isSubmitting}>
+          <Button type="submit" variant="contained" color="primary" loading={isSubmitting}>
             Save Changes
-          </LoadingButton>
+          </Button>
         </Grid>
       </Grid>
     </FormProvider>;

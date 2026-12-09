@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM CONTEXT
 import { useEmbedNavigation } from "contexts/EmbedContext";
@@ -62,7 +62,7 @@ export default function AddToCart({ product, selectedSize = "" }) {
   }
 
   return (
-    <LoadingButton
+    <Button
       color="primary"
       variant="contained"
       loading={isLoading}
@@ -75,6 +75,6 @@ export default function AddToCart({ product, selectedSize = "" }) {
       }}
     >
       {label}
-    </LoadingButton>
+    </Button>
   );
 }

@@ -6,7 +6,7 @@ import * as yup from "yup";
 // MUI
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM COMPONENTS
 import { FormProvider, TextField } from "components/form-hook";
@@ -54,9 +54,9 @@ export default function BankPayment() {
           <TextField color="info" size="medium" name="routingNo" label="Routing No" />
         </Stack>
 
-        <LoadingButton loading={isSubmitting} type="submit" color="info" variant="contained">
+        <Button loading={isSubmitting} type="submit" color="info" variant="contained">
           Save Changes
-        </LoadingButton>
+        </Button>
       </FormProvider>
     </Fragment>;
 }

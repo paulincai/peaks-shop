@@ -12,7 +12,6 @@ import Card from "@mui/material/Card";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
 
 import { POS_PIN_LENGTH } from "lib/store-settings/shared";
 
@@ -128,7 +127,7 @@ export default function PosLockScreen({
               </Alert>
             ) : null}
 
-            <LoadingButton
+            <Button
               fullWidth
               type="submit"
               color="info"
@@ -138,7 +137,7 @@ export default function PosLockScreen({
               sx={{ mt: 2 }}
             >
               Unlock POS
-            </LoadingButton>
+            </Button>
           </Box>
         ) : (
           <Stack spacing={2} sx={{ mt: 3 }}>

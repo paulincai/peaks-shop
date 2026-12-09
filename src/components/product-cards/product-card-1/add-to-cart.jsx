@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 import Add from "@mui/icons-material/Add";
 
 // GLOBAL CUSTOM CONTEXT
@@ -53,10 +53,10 @@ export default function AddToCart({
       setLoading(false);
     }, 500);
   };
-  return <LoadingButton color="primary" variant="outlined" loading={isLoading} onClick={handleAddToCart} sx={{
+  return <Button color="primary" variant="outlined" loading={isLoading} onClick={handleAddToCart} sx={{
     padding: "3px",
     alignSelf: "self-end"
   }}>
       <Add fontSize="small" />
-    </LoadingButton>;
+    </Button>;
 }

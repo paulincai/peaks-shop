@@ -9,7 +9,7 @@ import Alert from "@mui/material/Alert";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 import BazaarSwitch from "components/BazaarSwitch";
 import { FormProvider, TextField } from "components/form-hook";
@@ -196,14 +196,14 @@ export default function PosLockForm({ settings }) {
         ) : null}
 
         <Grid size={12}>
-          <LoadingButton
+          <Button
             loading={isSubmitting}
             type="submit"
             color="info"
             variant="contained"
           >
             Save Changes
-          </LoadingButton>
+          </Button>
         </Grid>
       </Grid>
     </FormProvider>

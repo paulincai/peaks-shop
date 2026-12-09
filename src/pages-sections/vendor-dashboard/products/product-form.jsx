@@ -10,7 +10,7 @@ import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid";
 import MenuItem from "@mui/material/MenuItem";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM COMPONENTS
 import DropZone from "components/DropZone";
@@ -228,14 +228,14 @@ export default function ProductForm(props) {
               xs: 12,
             }}
           >
-            <LoadingButton
+            <Button
               loading={isSubmitting}
               variant="contained"
               color="info"
               type="submit"
             >
               Save product
-            </LoadingButton>
+            </Button>
           </Grid>
         </Grid>
       </FormProvider>

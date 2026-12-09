@@ -13,7 +13,7 @@ export async function generateMetadata({
   const address = await api.getAddress(id);
   if (!address) notFound();
   return {
-    title: address.title
+    title: address.name || address.title || "Address"
   };
 }
 

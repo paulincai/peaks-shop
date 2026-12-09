@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { useState } from "react";
 import Avatar from "@mui/material/Avatar";
 import Typography from "@mui/material/Typography";
@@ -42,8 +41,8 @@ export default function SellerRow({
   return <StyledTableRow tabIndex={-1} role="checkbox">
       <StyledTableCell align="left">
         <FlexBox alignItems="center" gap={1.5}>
-          <Avatar variant="rounded">
-            <Image fill sizes="(100%, 100%)" src={image} alt={name} />
+          <Avatar variant="rounded" src={image} alt={name}>
+            {(name || "?").charAt(0).toUpperCase()}
           </Avatar>
 
           <div>

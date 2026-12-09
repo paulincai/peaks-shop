@@ -21,7 +21,6 @@ import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
 
 // GLOBAL CUSTOM COMPONENTS
 import FlexBox from "components/flex-box/flex-box";
@@ -246,7 +245,7 @@ function PaymentMethods({ paymentMethod, setPaymentMethod }) {
           Back to checkout
         </Button>
 
-        <LoadingButton
+        <Button
           type="submit"
           variant="contained"
           color="primary"
@@ -255,7 +254,7 @@ function PaymentMethods({ paymentMethod, setPaymentMethod }) {
           disabled={paymentMethod === "credit-card" && !stripe}
         >
           {paymentMethod === "credit-card" ? "Place Order" : "Review"}
-        </LoadingButton>
+        </Button>
       </Stack>
     </form>
   );

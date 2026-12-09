@@ -29,8 +29,6 @@ import PageWrapper from "../../page-wrapper";
 export default function EarningHistoryPageView({
   earnings
 }) {
-
-  console.log(earnings)
   const {
     order,
     orderBy,

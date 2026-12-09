@@ -20,7 +20,6 @@ import Step from "@mui/material/Step";
 import StepLabel from "@mui/material/StepLabel";
 import Stepper from "@mui/material/Stepper";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
 
 // GLOBAL CUSTOM COMPONENTS
 import { FormProvider, TextField } from "components/form-hook";
@@ -376,14 +375,14 @@ export default function CreateShopPageView({ user, existingShop = null }) {
                 Continue
               </Button>
             ) : (
-              <LoadingButton
+              <Button
                 loading={isSubmitting}
                 type="submit"
                 color="primary"
                 variant="contained"
               >
                 Create shop
-              </LoadingButton>
+              </Button>
             )}
           </Stack>
         </FormProvider>

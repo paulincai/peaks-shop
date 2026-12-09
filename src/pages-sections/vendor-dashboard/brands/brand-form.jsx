@@ -9,7 +9,7 @@ import * as yup from "yup";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM COMPONENTS
 import DropZone from "components/DropZone";
@@ -95,9 +95,9 @@ export default function BrandForm(props) {
           </Grid>
 
           <Grid size={12}>
-            <LoadingButton loading={isSubmitting} variant="contained" color="info" type="submit">
+            <Button loading={isSubmitting} variant="contained" color="info" type="submit">
               Save brand
-            </LoadingButton>
+            </Button>
           </Grid>
         </Grid>
       </FormProvider>

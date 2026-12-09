@@ -16,7 +16,6 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
 
 import { currency } from "lib";
 import { MINIMUM_PAYMENT_AMOUNT } from "lib/stripe/cart";
@@ -217,7 +216,7 @@ function CheckoutForm({
           Cancel
         </Button>
 
-        <LoadingButton
+        <Button
           fullWidth
           variant="contained"
           color="info"
@@ -226,7 +225,7 @@ function CheckoutForm({
           disabled={!stripe}
         >
           Charge
-        </LoadingButton>
+        </Button>
       </Stack>
     </Stack>
   );

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 
 // MUI
 import Button from "@mui/material/Button";
-import LoadingButton from "@mui/lab/LoadingButton";
 
 // MUI ICON COMPONENTS
 import Add from "@mui/icons-material/Add";
@@ -63,7 +62,7 @@ export default function ButtonActions({
     }, 500);
   };
   return <ButtonGroup>
-      <LoadingButton disableElevation loading={isLoading} variant="contained" onClick={handleAddToCart} sx={{
+      <Button disableElevation loading={isLoading} variant="contained" onClick={handleAddToCart} sx={{
       py: "5px",
       fontSize: 13,
       width: "100%",
@@ -72,7 +71,7 @@ export default function ButtonActions({
         <Add fontSize="small" sx={{
         marginInlineEnd: 0.5
       }} /> Add to Cart
-      </LoadingButton>
+      </Button>
 
       <Button disableElevation variant="contained" onClick={() => setFavorite(!isFavorite)} sx={{
       p: "5px 8px"

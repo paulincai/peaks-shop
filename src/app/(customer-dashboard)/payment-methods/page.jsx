@@ -25,8 +25,5 @@ export default async function PaymentMethods({
     page
   } = await searchParams;
   const data = await api.getPayments(+page || 1);
-  if (!data || data.payments.length === 0) {
-    return <div>Data not found</div>;
-  }
-  return <PaymentMethodsPageView payments={data.payments} totalPages={data.totalPages} />;
+  return <PaymentMethodsPageView payments={data.payments} totalPages={data.totalPages} page={data.page} />;
 }

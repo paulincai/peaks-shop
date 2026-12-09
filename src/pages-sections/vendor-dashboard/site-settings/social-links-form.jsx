@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import Grid from "@mui/material/Grid";
 import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // MUI ICON COMPONENTS
 import Twitter from "@mui/icons-material/Twitter";
@@ -136,9 +136,9 @@ export default function SocialLinksForm() {
         </Grid>
 
         <Grid size={12}>
-          <LoadingButton loading={isSubmitting} type="submit" color="info" variant="contained">
+          <Button loading={isSubmitting} type="submit" color="info" variant="contained">
             Save Changes
-          </LoadingButton>
+          </Button>
         </Grid>
       </Grid>
     </FormProvider>;

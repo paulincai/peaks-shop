@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 // MUI
 import Divider from "@mui/material/Divider";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // MUI ICON COMPONENTS
 import Add from "@mui/icons-material/Add";
@@ -89,9 +89,9 @@ export default function HoverActions({
           </span>
         </ItemController>
 
-        <LoadingButton color="primary" variant="outlined" loading={isLoading} onClick={handleAddToCart} className="addCartButton">
+        <Button color="primary" variant="outlined" loading={isLoading} onClick={handleAddToCart} className="addCartButton">
           <Add /> Add to Cart
-        </LoadingButton>
+        </Button>
       </div>
     </HoverButtonBox>;
 }

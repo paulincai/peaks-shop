@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
 import Link from "components/smart-link";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
@@ -11,38 +14,48 @@ import Delete from "@mui/icons-material/Delete";
 // LOCAL CUSTOM COMPONENT
 import TableRow from "../table-row";
 
-// CUSTOM DATA MODEL
-
-
 // ==============================================================
-
 
 // ==============================================================
 
 export default function AddressListItem({
   address
 }) {
+  const router = useRouter();
+  const [deleting, setDeleting] = useState(false);
   const {
+    name,
     title,
-    street,
+    street1,
     city,
     phone,
     id
   } = address;
 
-  
-// HANDLE ADDRESS DELETE
-  const handleAddressDelete = id => {
-    console.log(id);
+  // HANDLE ADDRESS DELETE
+  const handleAddressDelete = async () => {
+    if (typeof window !== "undefined" && !window.confirm("Delete this address?")) return;
+
+    setDeleting(true);
+
+    try {
+      const response = await fetch(`/api/addresses/${id}`, {
+        method: "DELETE"
+      });
+
+      if (response.ok) router.refresh();
+    } finally {
+      setDeleting(false);
+    }
   };
   return <Link href={`/address/${id}`}>
       <TableRow>
         <Typography noWrap variant="body1">
-          {title}
+          {name || title}
         </Typography>
 
         <Typography noWrap variant="body1">
-          {`${street}, ${city}`}
+          {[street1, city].filter(Boolean).join(", ")}
         </Typography>
 
         <Typography noWrap variant="body1">
@@ -56,9 +69,10 @@ export default function AddressListItem({
             <Edit fontSize="small" color="inherit" />
           </IconButton>
 
-          <IconButton onClick={e => {
+          <IconButton disabled={deleting} onClick={e => {
+          e.preventDefault();
           e.stopPropagation();
-          handleAddressDelete(id);
+          handleAddressDelete();
         }}>
             <Delete fontSize="small" color="inherit" />
           </IconButton>

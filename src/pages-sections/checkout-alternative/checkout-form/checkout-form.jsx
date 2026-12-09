@@ -2,7 +2,7 @@
 
 import Alert from "@mui/material/Alert";
 import Card from "@mui/material/Card";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 import { useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -88,7 +88,7 @@ export default function CheckoutForm({
 
         <Voucher />
 
-        <LoadingButton
+        <Button
           size="large"
           type="submit"
           color="primary"
@@ -97,7 +97,7 @@ export default function CheckoutForm({
           disabled={!selectedAddress}
         >
           Place Order
-        </LoadingButton>
+        </Button>
       </Card>
     </FormProvider>
   );

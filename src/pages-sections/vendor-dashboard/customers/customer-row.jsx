@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Avatar from "@mui/material/Avatar";
 import Typography from "@mui/material/Typography";
 
@@ -38,8 +37,8 @@ export default function CustomerRow({
   return <StyledTableRow tabIndex={-1} role="checkbox">
       <StyledTableCell align="left">
         <FlexBox alignItems="center" gap={1.5}>
-          <Avatar variant="rounded">
-            <Image fill src={avatar} alt={name} sizes="(60px, 60px)" />
+          <Avatar variant="rounded" src={avatar} alt={name}>
+            {(name || "?").charAt(0).toUpperCase()}
           </Avatar>
 
           <Typography variant="h6">{name}</Typography>

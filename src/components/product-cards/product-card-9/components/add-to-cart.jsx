@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 // MUI
 import Add from "@mui/icons-material/Add";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM HOOKS
 import useCart from "hooks/useCart";
@@ -53,10 +53,10 @@ export default function AddToCartButton({
       setLoading(false);
     }, 500);
   };
-  return <LoadingButton color="primary" loading={isLoading} variant="contained" sx={{
+  return <Button color="primary" loading={isLoading} variant="contained" sx={{
     padding: 0.5,
     minHeight: 0
   }} onClick={handleAddToCart}>
       <Add fontSize="small" />
-    </LoadingButton>;
+    </Button>;
 }

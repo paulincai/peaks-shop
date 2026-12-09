@@ -10,7 +10,7 @@ import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import DialogContent from "@mui/material/DialogContent";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 import Close from "@mui/icons-material/Close";
 
 // GLOBAL CUSTOM CONTEXT
@@ -139,14 +139,14 @@ export default function ProductQuickView({ product }) {
                 }}
               />
 
-              <LoadingButton
+              <Button
                 size="large"
                 color="dark"
                 variant="contained"
                 onClick={handleSelectSize}
               >
                 Select size
-              </LoadingButton>
+              </Button>
             </Grid>
           </Grid>
         </div>

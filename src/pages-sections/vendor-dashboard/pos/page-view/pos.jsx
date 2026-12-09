@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import LockOutlined from "@mui/icons-material/LockOutlined";
 import Alert from "@mui/material/Alert";
 import Grid from "@mui/material/Grid";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 import { getSizeStock } from "lib/products/availability";
 import { MAX_POS_ITEMS } from "lib/sales/fields";
@@ -324,7 +324,7 @@ export default function PosPageView({
       title="Point of Sale"
       action={
         lockEnabled ? (
-          <LoadingButton
+          <Button
             size="small"
             variant="outlined"
             color="info"
@@ -333,7 +333,7 @@ export default function PosPageView({
             onClick={handleLock}
           >
             Lock POS
-          </LoadingButton>
+          </Button>
         ) : null
       }
     >

@@ -12,7 +12,7 @@ import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid";
 import MenuItem from "@mui/material/MenuItem";
-import LoadingButton from "@mui/lab/LoadingButton";
+import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM COMPONENTS
 import DropZone from "components/DropZone";
@@ -199,9 +199,9 @@ export default function CategoryForm({
             </Grid> : null}
 
           <Grid size={12}>
-            <LoadingButton loading={isSubmitting} variant="contained" color="info" type="submit">
+            <Button loading={isSubmitting} variant="contained" color="info" type="submit">
               {isEdit ? "Save changes" : "Save category"}
-            </LoadingButton>
+            </Button>
           </Grid>
         </Grid>
       </FormProvider>
