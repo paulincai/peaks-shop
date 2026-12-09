@@ -16,6 +16,7 @@ import GeneralForm from "../general-form";
 import BannerSlider from "../banner-slider";
 import ShippingVatForm from "../shipping-vat-form";
 import SocialLinksForm from "../social-links-form";
+import PosLockForm from "../pos-lock-form";
 
 // STYLED COMPONENTS
 const StyledTabPanel = styled(TabPanel)({
@@ -58,6 +59,7 @@ export default function SiteSettingsPageView({ settings }) {
               <Tab label="Social Links" value="social-links" disableRipple />
               <Tab label="Banner Slider" value="banner-slider" disableRipple />
               <Tab label="Shipping & VAT" value="shipping-vat" disableRipple />
+              <Tab label="POS Lock" value="pos-lock" disableRipple />
             </StyledTabList>
           </Box>
 
@@ -83,6 +85,10 @@ export default function SiteSettingsPageView({ settings }) {
 
           <StyledTabPanel value="shipping-vat">
             <ShippingVatForm settings={settings} />
+          </StyledTabPanel>
+
+          <StyledTabPanel value="pos-lock">
+            <PosLockForm settings={settings} />
           </StyledTabPanel>
         </TabContext>
       </Card>

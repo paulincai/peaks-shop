@@ -51,6 +51,11 @@ const orderSchema = new mongoose.Schema(
 // customer.sub and groups by status.
 orderSchema.index({ "customer.sub": 1, status: 1 });
 
+// Vendor dashboard: paid orders that contain a shop's products within a date
+// window. `items.productId` is multikey, so keep the equality fields first and
+// the paid-at range last.
+orderSchema.index({ status: 1, "items.productId": 1, paidAt: -1 });
+
 const Order = mongoose.models.Order || mongoose.model("Order", orderSchema);
 
 export default Order;

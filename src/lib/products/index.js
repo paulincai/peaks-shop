@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 
 import connectDB from "lib/mongodb";
@@ -58,8 +59,9 @@ export const getStorefrontProduct = cache(async (slug) => {
 
 // Published catalogue for the public storefront, newest first. Filtering and
 // limiting happen in the query (not in the page after loading every product) so
-// the landing page never materializes drafts or an unbounded list.
-export async function listStorefrontProducts(shopSlug, limit = 60) {
+// the landing page never materializes drafts or an unbounded list. Request-cached
+// so the home page JSON-LD and the product grid share one read.
+export const listStorefrontProducts = cache(async (shopSlug, limit = 60) => {
   if (!shopSlug) return [];
 
   await connectDB();
@@ -69,7 +71,36 @@ export async function listStorefrontProducts(shopSlug, limit = 60) {
     .limit(limit)
     .select(STOREFRONT_LIST_FIELDS)
     .lean();
+});
+
+// Catalogue count for lightweight surfaces such as the home OG card. Avoids
+// materializing documents just to render a number.
+export async function countStorefrontProducts(shopSlug = STOREFRONT_SHOP_SLUG) {
+  if (!shopSlug) return 0;
+
+  await connectDB();
+
+  return Product.countDocuments({ shopSlug, published: { $ne: false } });
 }
+
+// Sitemap-only projection, cached across requests. The sitemap is dynamic so
+// builds never require the database, but crawler hits should not re-read the
+// whole catalogue or its heavy arrays.
+export const listStorefrontSitemapProducts = unstable_cache(
+  async () => {
+    await connectDB();
+
+    return Product.find({
+      shopSlug: STOREFRONT_SHOP_SLUG,
+      published: { $ne: false },
+    })
+      .sort({ createdAt: -1 })
+      .select("slug updatedAt images")
+      .lean();
+  },
+  ["storefront-sitemap-products"],
+  { revalidate: 3600, tags: ["storefront-products"] },
+);
 
 // Other published products from the same shop, newest first, used for the
 // "Related Products" rail on the product page.
@@ -89,8 +120,9 @@ export async function listRelatedStorefrontProducts(slug, limit = 4) {
 
 // The product-details page data: the product mapped to the storefront view shape
 // plus its related products and owning shop. Returns null when the product does
-// not exist (or is unpublished) so the route can render notFound().
-export async function getStorefrontProductPage(slug) {
+// not exist (or is unpublished) so the route can render notFound(). Request-cached
+// so generateMetadata and the page share one full read.
+export const getStorefrontProductPage = cache(async (slug) => {
   const [product, shop] = await Promise.all([
     getStorefrontProduct(slug),
     getShopBySlug(STOREFRONT_SHOP_SLUG),
@@ -104,7 +136,7 @@ export async function getStorefrontProductPage(slug) {
     product: toStorefrontProduct(product, shop),
     relatedProducts: related.map((item) => toStorefrontProduct(item, shop)),
   };
-}
+});
 
 // Product categories are drawn from the shared category catalog: the shop's own
 // categories plus the inherited global ones, so a vendor can assign either. Only

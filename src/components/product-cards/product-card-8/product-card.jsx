@@ -30,7 +30,7 @@ export default function ProductCard8({ product }) {
             width={300}
             height={300}
             src={thumbnail}
-            alt="category"
+            alt={title}
             className="product-img"
           />
         </Link>

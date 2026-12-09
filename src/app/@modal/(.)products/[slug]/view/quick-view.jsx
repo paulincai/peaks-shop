@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 // MUI
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
-import Rating from "@mui/material/Rating";
 import Dialog from "@mui/material/Dialog";
 import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
@@ -19,7 +18,6 @@ import { useEmbedNavigation } from "contexts/EmbedContext";
 
 // GLOBAL CUSTOM COMPONENTS
 import { Carousel } from "components/carousel";
-import FlexBox from "components/flex-box/flex-box";
 
 // CUSTOM UTILS LIBRARY FUNCTION
 import { currency } from "lib";
@@ -124,17 +122,11 @@ export default function ProductQuickView({ product }) {
                 {currency(product.price)}
               </Typography>
 
-              <FlexBox alignItems="center" gap={1} mt={2}>
-                <Rating size="small" color="warn" value={4} readOnly />
-                <Typography variant="h6" lineHeight="1">
-                  (50)
-                </Typography>
-              </FlexBox>
-
               <Typography
                 variant="body1"
                 sx={{
-                  my: 2,
+                  mt: 2,
+                  mb: 2,
                 }}
               >
                 {product?.description ||

@@ -34,6 +34,7 @@ export const ProductImageWrapper = styled("div")(({ theme }) => ({
   justifyContent: "center",
   borderRadius: theme.spacing(3),
   marginBottom: theme.spacing(6),
+  backgroundColor: "white",
   border: `1px solid ${theme.palette.grey[300]}`,
   "& img": {
     objectFit: "contain",

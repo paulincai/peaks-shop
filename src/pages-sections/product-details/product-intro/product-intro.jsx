@@ -57,7 +57,7 @@ export default function ProductIntro({ product, embedded = false }) {
             xs: 12,
           }}
         >
-          <ProductGallery images={product.images} />
+          <ProductGallery images={product.images} title={product.title} />
         </Grid>
 
         {/* PRODUCT INFO AREA */}

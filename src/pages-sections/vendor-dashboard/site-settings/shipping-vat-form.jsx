@@ -81,7 +81,12 @@ export default function ShippingVatForm({ settings }) {
       const response = await fetch("/api/store-settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          localDeliveryDays: values.localDeliveryDays,
+          nationalDeliveryDays: values.nationalDeliveryDays,
+          vatRate: values.vatRate,
+          shippingCharge: values.shippingCharge,
+        }),
       });
       const payload = await response.json().catch(() => null);
 

@@ -40,6 +40,9 @@ const ERROR_MESSAGES = {
   stripe_unavailable: "Card payments are not configured on this server.",
   intent_failed: "Unable to start the card payment. Please try again.",
   finalize_failed: "The sale could not be completed. Please try again.",
+  pos_locked: "The POS is locked. Close this dialog and enter your PIN.",
+  pos_lock_unconfigured:
+    "The POS lock is not configured. Set a PIN in Site Settings.",
 };
 
 // Card entry for a POS sale using the deferred-intent Payment Element: submit

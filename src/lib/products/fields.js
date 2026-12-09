@@ -315,6 +315,9 @@ export function toStorefrontProduct(product, shop) {
     originalPrice: hasSale ? client.price : null,
     discount,
     rating: Number(product?.rating) || 0,
+    updatedAt: product?.updatedAt
+      ? new Date(product.updatedAt).toISOString()
+      : null,
     shop: shop
       ? {
           id: String(shop._id || shop.id || ""),

@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import LockOutlined from "@mui/icons-material/LockOutlined";
 import Alert from "@mui/material/Alert";
 import Grid from "@mui/material/Grid";
+import LoadingButton from "@mui/lab/LoadingButton";
 
 import { getSizeStock } from "lib/products/availability";
 import { MAX_POS_ITEMS } from "lib/sales/fields";
@@ -25,6 +27,11 @@ const ERROR_MESSAGES = {
   insufficient_stock:
     "Some items are no longer in stock. Update the cart and try again.",
   sale_failed: "The sale could not be recorded. Please try again.",
+  pos_locked: "The POS is locked. Refresh the page and enter your PIN.",
+  pos_lock_unconfigured:
+    "The POS lock is not configured. Set a PIN in Site Settings.",
+  unauthenticated: "Sign in again to use the POS.",
+  forbidden: "You do not have permission to use the POS.",
 };
 
 function lineKey(line) {
@@ -45,7 +52,11 @@ function unitPriceFor(product) {
     : product.price;
 }
 
-export default function PosPageView({ shopSlug, products = [] }) {
+export default function PosPageView({
+  shopSlug,
+  products = [],
+  lockEnabled = false,
+}) {
   const router = useRouter();
 
   const [cart, setCart] = useState([]);
@@ -57,6 +68,7 @@ export default function PosPageView({ shopSlug, products = [] }) {
   const [sale, setSale] = useState(null);
   const [status, setStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [locking, setLocking] = useState(false);
 
   const cartTotal = useMemo(
     () => cart.reduce((sum, line) => sum + line.unitPrice * line.qty, 0),
@@ -261,6 +273,39 @@ export default function PosPageView({ shopSlug, products = [] }) {
     router.refresh();
   };
 
+  const handleLock = async () => {
+    setStatus(null);
+    setLocking(true);
+
+    try {
+      const response = await fetch("/api/pos/lock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shopSlug }),
+      });
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        setStatus({
+          severity: "error",
+          message:
+            ERROR_MESSAGES[data?.error] ||
+            "The POS could not be locked. Please try again.",
+        });
+        return;
+      }
+
+      router.refresh();
+    } catch {
+      setStatus({
+        severity: "error",
+        message: "Network error. Please try again.",
+      });
+    } finally {
+      setLocking(false);
+    }
+  };
+
   if (sale) {
     return (
       <SaleConfirmation
@@ -275,7 +320,23 @@ export default function PosPageView({ shopSlug, products = [] }) {
   }
 
   return (
-    <PageWrapper title="Point of Sale">
+    <PageWrapper
+      title="Point of Sale"
+      action={
+        lockEnabled ? (
+          <LoadingButton
+            size="small"
+            variant="outlined"
+            color="info"
+            startIcon={<LockOutlined />}
+            loading={locking}
+            onClick={handleLock}
+          >
+            Lock POS
+          </LoadingButton>
+        ) : null
+      }
+    >
       {status ? (
         <Alert
           severity={status.severity}

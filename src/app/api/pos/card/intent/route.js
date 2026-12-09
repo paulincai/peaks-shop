@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { authorizeShopManager } from "lib/products/authorize";
+import { authorizePosShop } from "lib/pos/authorize";
 import {
   calculateSaleAmount,
   loadSaleProducts,
@@ -34,7 +34,7 @@ export async function POST(request) {
 
   if (!shopSlug) return json({ error: "shop_required" }, 400);
 
-  const auth = await authorizeShopManager(shopSlug);
+  const auth = await authorizePosShop(shopSlug);
 
   if (auth.error) return json({ error: auth.error }, auth.status);
 

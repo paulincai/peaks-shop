@@ -8,6 +8,13 @@ export const STORE_SETTING_DEFAULTS = Object.freeze({
   shippingCharge: 0,
 });
 
+export const POS_PIN_LENGTH = 4;
+export const POS_PIN_PATTERN = /^\d{4}$/;
+
+export function isValidPosPin(value) {
+  return typeof value === "string" && POS_PIN_PATTERN.test(value);
+}
+
 const FIELD_LIMITS = {
   localDeliveryDays: { min: 0, max: 60 },
   nationalDeliveryDays: { min: 0, max: 120 },
@@ -44,7 +51,23 @@ export function normalizeStoreSettingInput(body) {
     fields[field] = value;
   }
 
-  return { fields };
+  if (body.posLockEnabled !== undefined) {
+    if (typeof body.posLockEnabled !== "boolean") {
+      return { error: "posLockEnabled_invalid" };
+    }
+
+    fields.posLockEnabled = body.posLockEnabled;
+  }
+
+  let posPin;
+
+  if (body.posPin !== undefined && body.posPin !== null && body.posPin !== "") {
+    if (!isValidPosPin(body.posPin)) return { error: "posPin_invalid" };
+
+    posPin = body.posPin;
+  }
+
+  return { fields, posPin };
 }
 
 // Projects a stored document (or a missing one) into the plain shape the
@@ -61,6 +84,8 @@ export function toClientStoreSettings(doc) {
     shippingCharge:
       numberOrNull(doc?.shippingCharge) ??
       STORE_SETTING_DEFAULTS.shippingCharge,
+    posLockEnabled: doc?.posLockEnabled === true,
+    hasPosPin: Boolean(doc?.posPinHash),
   };
 }
 

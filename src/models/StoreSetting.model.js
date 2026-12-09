@@ -10,6 +10,9 @@ const storeSettingSchema = new mongoose.Schema(
     nationalDeliveryDays: { type: Number, default: 5, min: 0, max: 120 },
     vatRate: { type: Number, default: 5, min: 0, max: 100 },
     shippingCharge: { type: Number, default: 0, min: 0 },
+    posLockEnabled: { type: Boolean, default: false },
+    posPinHash: { type: String, default: "" },
+    posPinVersion: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

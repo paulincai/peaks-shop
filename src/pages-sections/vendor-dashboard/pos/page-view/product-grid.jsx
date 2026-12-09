@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 
 import Alert from "@mui/material/Alert";
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Card from "@mui/material/Card";
@@ -112,20 +111,38 @@ export default function ProductGrid({
                     borderColor: available ? undefined : "error.light",
                   }}
                 >
-                  <Avatar
-                    variant="rounded"
-                    src={product.images?.[0] || undefined}
-                    alt={product.name}
+                  <Box
                     sx={{
+                      position: "relative",
                       width: "100%",
-                      height: 84,
+                      aspectRatio: "1 / 1",
                       mb: 1,
+                      borderRadius: 2,
+                      overflow: "hidden",
                       bgcolor: "grey.100",
-                      "& img": { objectFit: "cover" },
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}
                   >
-                    {product.name?.charAt(0)?.toUpperCase()}
-                  </Avatar>
+                    {product.images?.[0] ? (
+                      <Box
+                        component="img"
+                        src={product.images[0]}
+                        alt={product.name}
+                        sx={{
+                          display: "block",
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "contain",
+                        }}
+                      />
+                    ) : (
+                      <Typography variant="h5" color="text.disabled">
+                        {product.name?.charAt(0)?.toUpperCase()}
+                      </Typography>
+                    )}
+                  </Box>
 
                   <Typography variant="subtitle2" noWrap>
                     {product.name}
