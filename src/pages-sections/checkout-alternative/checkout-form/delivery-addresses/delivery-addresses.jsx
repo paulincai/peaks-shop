@@ -69,9 +69,11 @@ export default function DeliveryAddresses({ deliveryAddresses, user }) {
   const { control, watch, setValue } = useFormContext();
   const selectedAddress = watch("address");
 
-  // Select the customer's first saved address on load, and move the selection
-  // when the previously selected address is deleted. The selected id is what
-  // the order payload carries, so it must always point at a live document.
+  // Keep a valid address selected: default to the newest saved address (the
+  // list is returned newest-first, matching where a newly added address is
+  // placed above) on first load, and move the selection when the previously
+  // selected address is deleted. The selected id is what the order payload
+  // carries, so it must always point at a live document.
   useEffect(() => {
     if (
       selectedAddress &&

@@ -17,13 +17,14 @@ import DashboardHeader from "../../dashboard-header";
 export default function AddressDetailsPageView({
   address
 }) {
+  const isNew = !address?.id;
   return <Fragment>
       {/* TITLE HEADER AREA */}
-      <DashboardHeader Icon={Place} href="/address" title="Edit Address" buttonText="Back to Address" />
+      <DashboardHeader Icon={Place} href="/address" title={isNew ? "Add New Address" : "Edit Address"} buttonText="Back to Address" />
 
       {/* FORM AREA */}
       <Card className="p-2">
-        <AddressForm address={address} />
+        <AddressForm address={address} isNew={isNew} />
       </Card>
     </Fragment>;
 }

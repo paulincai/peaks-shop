@@ -84,7 +84,6 @@ export function toProfile(user) {
     city: user.city || "",
     avatar: user.avatar || "",
     cover: user.cover || "",
-    dateOfBirth: user.dateOfBirth ? new Date(user.dateOfBirth).toISOString() : null,
     verified: Boolean(user.verified),
     lastLoginAt: user.lastLoginAt || null,
     createdAt: user.createdAt || null,
@@ -103,7 +102,7 @@ export async function getUserBySub(sub, projection) {
 // owned by the identity provider / admin flows and stay untouched here.
 export async function updateUserProfile(
   sub,
-  { name, phone, country, city, avatar, cover, dateOfBirth },
+  { name, phone, country, city, avatar, cover },
 ) {
   if (!sub) throw new Error("updateUserProfile requires a sub");
 
@@ -115,18 +114,6 @@ export async function updateUserProfile(
   if (typeof city === "string") update.city = city.trim().slice(0, 120);
   if (typeof avatar === "string") update.avatar = avatar.trim().slice(0, 2048);
   if (typeof cover === "string") update.cover = cover.trim().slice(0, 2048);
-
-  if (dateOfBirth !== undefined) {
-    if (dateOfBirth === null || dateOfBirth === "") {
-      update.dateOfBirth = null;
-    } else {
-      const parsed = new Date(dateOfBirth);
-      if (Number.isNaN(parsed.getTime())) {
-        throw new Error("Invalid date of birth");
-      }
-      update.dateOfBirth = parsed;
-    }
-  }
 
   await connectDB();
 

@@ -83,7 +83,7 @@ export default function useDeliveryAddresses(initialAddresses = []) {
         setAddresses((prev) =>
           id
             ? prev.map((item) => (item.id === id ? saved : item))
-            : [...prev, saved],
+            : [saved, ...prev],
         );
         setOpenModal(false);
         setEditDeliveryAddress(undefined);

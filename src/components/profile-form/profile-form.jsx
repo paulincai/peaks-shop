@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
@@ -11,7 +11,6 @@ import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 
 // GLOBAL CUSTOM COMPONENTS
 import { FormProvider, TextField, Autocomplete } from "components/form-hook";
@@ -30,7 +29,6 @@ const COUNTRY_OPTIONS = countryList.map((country) => country.label);
 
 const ERROR_MESSAGES = {
   name_required: "Please enter your name.",
-  invalid_date_of_birth: "Please enter a valid birth date.",
   unauthenticated: "Your session has expired. Please sign in again.",
   not_found: "We could not find your account. Please sign in again.",
 };
@@ -42,7 +40,6 @@ const validationSchema = yup.object().shape({
   contact: yup.string(),
   country: yup.string(),
   city: yup.string(),
-  birthOfDate: yup.date().nullable().typeError("Enter a valid birth date"),
 });
 
 // The user document stores a single `name`; the form edits it as first/last.
@@ -67,14 +64,12 @@ export default function ProfileForm({ user }) {
     contact: user?.phone || "",
     country: user?.country || "",
     city: user?.city || "",
-    birthOfDate: user?.dateOfBirth ? new Date(user.dateOfBirth) : null,
   };
   const methods = useForm({
     defaultValues: initialValues,
     resolver: yupResolver(validationSchema),
   });
   const {
-    control,
     handleSubmit,
     formState: { isSubmitting },
   } = methods;
@@ -92,9 +87,6 @@ export default function ProfileForm({ user }) {
           phone: values.contact,
           country: values.country,
           city: values.city,
-          dateOfBirth: values.birthOfDate
-            ? new Date(values.birthOfDate).toISOString()
-            : null,
         }),
       });
       const payload = await response.json().catch(() => null);
@@ -157,28 +149,6 @@ export default function ProfileForm({ user }) {
 
           <Grid size={{ md: 6, xs: 12 }}>
             <TextField fullWidth name="city" label="City" />
-          </Grid>
-
-          <Grid size={{ md: 6, xs: 12 }}>
-            <Controller
-              name="birthOfDate"
-              control={control}
-              render={({ field, fieldState: { error } }) => (
-                <DatePicker
-                  {...field}
-                  label="Birth Date"
-                  slotProps={{
-                    textField: {
-                      sx: { mb: 1 },
-                      size: "small",
-                      fullWidth: true,
-                      error: Boolean(error),
-                      helperText: error?.message || "",
-                    },
-                  }}
-                />
-              )}
-            />
           </Grid>
 
           <Grid size={12}>

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
+
+// GLOBAL CUSTOM CONTEXT
+import { useEmbedNavigation } from "contexts/EmbedContext";
 
 // MUI
 import Grid from "@mui/material/Grid";
@@ -13,21 +14,14 @@ import Button from "@mui/material/Button";
 
 // GLOBAL CUSTOM COMPONENTS
 import { FormProvider, TextField } from "components/form-hook";
+import LocationFields from "components/location-fields/location-fields";
+import { addressValidationSchema } from "components/location-fields/address-schema";
 
 // =============================================================
 
-// Kept in sync with the required fields enforced by lib/addresses, so the form
-// cannot submit a payload the API would reject with a field-level error.
-const validationSchema = yup.object().shape({
-  name: yup.string().trim().required("Name is required"),
-  phone: yup.string().trim().required("Phone is required"),
-  street1: yup.string().trim().required("Street is required"),
-  street2: yup.string(),
-  city: yup.string().trim().required("City is required"),
-  state: yup.string(),
-  country: yup.string().trim().required("Country is required"),
-  zip: yup.string()
-});
+// The same field rules the address API enforces, so the form cannot submit a
+// payload the API would reject with a field-level error.
+const validationSchema = addressValidationSchema();
 
 const ERROR_MESSAGES = {
   name_required: "Please enter a name.",
@@ -41,9 +35,10 @@ const ERROR_MESSAGES = {
 };
 
 export default function AddressForm({
-  address = {}
+  address = {},
+  isNew = !address?.id
 }) {
-  const router = useRouter();
+  const { push, refresh } = useEmbedNavigation();
   const [status, setStatus] = useState(null);
 
   const initialValues = {
@@ -72,8 +67,8 @@ export default function AddressForm({
     setStatus(null);
 
     try {
-      const response = await fetch(`/api/addresses/${address.id}`, {
-        method: "PUT",
+      const response = await fetch(isNew ? "/api/addresses" : `/api/addresses/${address.id}`, {
+        method: isNew ? "POST" : "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values)
       });
@@ -82,13 +77,18 @@ export default function AddressForm({
       if (!response.ok) {
         setStatus({
           severity: "error",
-          message: ERROR_MESSAGES[payload?.error] || "We could not save the address. Please try again."
+          message: ERROR_MESSAGES[payload?.error] || (isNew ? "We could not add the address. Please try again." : "We could not save the address. Please try again.")
         });
         return;
       }
 
+      if (isNew) {
+        push("/address");
+        return;
+      }
+
       setStatus({ severity: "success", message: "Your address has been updated." });
-      router.refresh();
+      refresh();
     } catch {
       setStatus({ severity: "error", message: "Network error. Please try again." });
     }
@@ -130,37 +130,11 @@ export default function AddressForm({
           <TextField fullWidth name="street2" label="Street line 2" />
         </Grid>
 
-        <Grid size={{
-        md: 6,
-        xs: 12
-      }}>
-          <TextField fullWidth name="city" label="City" />
-        </Grid>
-
-        <Grid size={{
-        md: 6,
-        xs: 12
-      }}>
-          <TextField fullWidth name="state" label="State" />
-        </Grid>
-
-        <Grid size={{
-        md: 6,
-        xs: 12
-      }}>
-          <TextField fullWidth name="country" label="Country" />
-        </Grid>
-
-        <Grid size={{
-        md: 6,
-        xs: 12
-      }}>
-          <TextField fullWidth name="zip" label="Zip" />
-        </Grid>
+        <LocationFields />
 
         <Grid size={12}>
           <Button type="submit" variant="contained" color="primary" loading={isSubmitting}>
-            Save Changes
+            {isNew ? "Add Address" : "Save Changes"}
           </Button>
         </Grid>
       </Grid>

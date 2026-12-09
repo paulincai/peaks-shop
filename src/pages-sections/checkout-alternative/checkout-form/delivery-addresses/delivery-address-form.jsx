@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 
 // MUI
 import Grid from "@mui/material/Grid";
@@ -13,16 +12,14 @@ import DialogContent from "@mui/material/DialogContent";
 
 // LOCAL CUSTOM COMPONENTS
 import { FormProvider, TextField } from "components/form-hook";
+import LocationFields from "components/location-fields/location-fields";
+import { addressValidationSchema } from "components/location-fields/address-schema";
 
-const validationSchema = yup.object({
-  street2: yup.string(),
-  name: yup.string().required("Name is required"),
-  street1: yup.string().required("Street is required"),
-  phone: yup.string().required("Phone is required"),
-  city: yup.string().required("City is required"),
-  state: yup.string().required("State is required"),
-  country: yup.string().required("Country is required"),
-  zip: yup.string().required("Zip is required"),
+// Checkout needs a complete shipping address, so it asks the shared schema for a
+// required state and (outside countries with a region list) a required zip.
+const validationSchema = addressValidationSchema({
+  requireState: true,
+  requireZip: true,
 });
 
 export default function DeliveryAddressForm({
@@ -93,21 +90,7 @@ export default function DeliveryAddressForm({
               <TextField fullWidth name="phone" label="Enter Your Phone" />
             </Grid>
 
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <TextField fullWidth name="city" label="City" />
-            </Grid>
-
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <TextField fullWidth name="state" label="State" />
-            </Grid>
-
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <TextField fullWidth name="zip" label="Zip" />
-            </Grid>
-
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <TextField fullWidth name="country" label="Country" />
-            </Grid>
+            <LocationFields gridSize={{ sm: 6, xs: 12 }} />
 
             <Grid size={{ sm: 6, xs: 12 }}>
               <Button

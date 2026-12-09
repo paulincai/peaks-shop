@@ -65,8 +65,6 @@ export async function PUT(request) {
       city: typeof body.city === "string" ? body.city : undefined,
       avatar: typeof body.avatar === "string" ? body.avatar : undefined,
       cover: typeof body.cover === "string" ? body.cover : undefined,
-      dateOfBirth:
-        body.dateOfBirth === undefined ? undefined : body.dateOfBirth,
     });
 
     if (!updated) {
@@ -78,13 +76,6 @@ export async function PUT(request) {
 
     return NextResponse.json(toProfile(updated), { headers: NO_STORE });
   } catch (error) {
-    if (error?.message === "Invalid date of birth") {
-      return NextResponse.json(
-        { error: "invalid_date_of_birth" },
-        { status: 400, headers: NO_STORE },
-      );
-    }
-
     console.error("[profile] Failed to update profile:", error);
 
     return NextResponse.json(

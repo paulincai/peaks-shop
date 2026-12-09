@@ -21,7 +21,7 @@ export default function AddressPageView({
 }) {
   return <Fragment>
       {/* TITLE HEADER AREA */}
-      <DashboardHeader Icon={Place} title="My Addresses" />
+      <DashboardHeader Icon={Place} title="My Addresses" buttonText="Add New Address" href="/address/new" />
 
       {/* ALL ADDRESS LIST AREA */}
       {addressList.length > 0 ? addressList.map(address => <AddressListItem key={address.id} address={address} />) : <Card sx={{
@@ -31,7 +31,7 @@ export default function AddressPageView({
           <Typography variant="body1" sx={{
         color: "grey.600"
       }}>
-            No saved addresses yet. Add one during checkout.
+            No saved addresses yet. Add one to get started.
           </Typography>
         </Card>}
 

@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 
@@ -14,8 +13,6 @@ import FlexBox from "components/flex-box/flex-box";
 export default function UserInfo({
   user
 }) {
-  const birthDate = user.dateOfBirth ? format(new Date(user.dateOfBirth), "dd MMM, yyyy") : "—";
-
   return <Card sx={{
     marginTop: 3,
     display: "flex",
@@ -37,7 +34,6 @@ export default function UserInfo({
       <TableRowItem title="Name" value={user.name || "—"} />
       <TableRowItem title="Email" value={user.email || "—"} />
       <TableRowItem title="Phone" value={user.phone || "—"} />
-      <TableRowItem title="Birth date" value={birthDate} />
     </Card>;
 }
 function TableRowItem({

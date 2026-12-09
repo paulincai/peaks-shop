@@ -61,32 +61,49 @@ export default function ProductQuickView({ product }) {
                 xs: 12,
               }}
             >
-              <Carousel
-                slidesToShow={1}
-                arrowStyles={{
-                  boxShadow: 0,
-                  color: "primary.main",
-                  backgroundColor: "transparent",
-                }}
-              >
-                {product.images.map((item, index) => (
-                  <Box
-                    key={index}
-                    src={item}
-                    component="img"
-                    alt="product"
-                    sx={{
-                      mx: "auto",
-                      width: "100%",
-                      objectFit: "contain",
-                      height: {
-                        sm: 400,
-                        xs: 250,
-                      },
-                    }}
-                  />
-                ))}
-              </Carousel>
+              {product.images.length > 1 ? (
+                <Carousel
+                  slidesToShow={1}
+                  arrowStyles={{
+                    boxShadow: 0,
+                    color: "primary.main",
+                    backgroundColor: "transparent",
+                  }}
+                >
+                  {product.images.map((item, index) => (
+                    <Box
+                      key={index}
+                      src={item}
+                      component="img"
+                      alt="product"
+                      sx={{
+                        mx: "auto",
+                        width: "100%",
+                        objectFit: "contain",
+                        height: {
+                          sm: 400,
+                          xs: 250,
+                        },
+                      }}
+                    />
+                  ))}
+                </Carousel>
+              ) : (
+                <Box
+                  src={product.images[0]}
+                  component="img"
+                  alt="product"
+                  sx={{
+                    mx: "auto",
+                    width: "100%",
+                    objectFit: "contain",
+                    height: {
+                      sm: 400,
+                      xs: 250,
+                    },
+                  }}
+                />
+              )}
             </Grid>
 
             <Grid
