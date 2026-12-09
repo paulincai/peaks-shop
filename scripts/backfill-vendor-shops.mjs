@@ -8,7 +8,7 @@ require("./load-secrets.cjs").loadSecrets();
 // `vendor_admin` role but have no Shop document are locked out of /vendor (which
 // is now scoped per shop). This gives each such user an owner shop so they can
 // reach the vendor dashboard again. Dry-run by default; pass --apply to write.
-const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/bazaar";
+const uri = process.env.MONGODB_URI;
 const apply = process.argv.includes("--apply");
 
 const MAX_SLUG_LENGTH = 60;
@@ -49,6 +49,12 @@ async function uniqueSlug(shops, name) {
 }
 
 async function main() {
+  if (!uri) {
+    throw new Error(
+      "MONGODB_URI is required; configure it in secrets/secrets.json or the environment.",
+    );
+  }
+
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
 
   const db = mongoose.connection.db;

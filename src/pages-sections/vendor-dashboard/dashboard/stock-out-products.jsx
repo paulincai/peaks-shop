@@ -13,24 +13,28 @@ import api from "utils/__api__/dashboard";
 
 // DATA TYPES
 
-
 // table column list
-const tableHeading = [{
-  id: "product",
-  label: "Product",
-  alignRight: false
-}, {
-  id: "stock",
-  label: "Stock",
-  alignRight: false
-}, {
-  id: "amount",
-  label: "Amount",
-  alignCenter: true
-}];
-export default async function StockOutProducts() {
-  const stockOutProducts = await api.stockOutProducts();
-  return <Card>
+const tableHeading = [
+  {
+    id: "product",
+    label: "Product",
+    alignRight: false,
+  },
+  {
+    id: "stock",
+    label: "Stock",
+    alignRight: false,
+  },
+  {
+    id: "amount",
+    label: "Amount",
+    alignCenter: true,
+  },
+];
+export default async function StockOutProducts({ dataList } = {}) {
+  const stockOutProducts = dataList ?? (await api.stockOutProducts());
+  return (
+    <Card>
       <FlexBetween px={3} py={2.5}>
         <Typography variant="h5">Stock Out Products</Typography>
         <Button size="small" color="info" variant="outlined">
@@ -38,6 +42,11 @@ export default async function StockOutProducts() {
         </Button>
       </FlexBetween>
 
-      <DataListTable dataList={stockOutProducts} tableHeading={tableHeading} type="STOCK_OUT" />
-    </Card>;
+      <DataListTable
+        dataList={stockOutProducts}
+        tableHeading={tableHeading}
+        type="STOCK_OUT"
+      />
+    </Card>
+  );
 }

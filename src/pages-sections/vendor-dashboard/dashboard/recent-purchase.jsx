@@ -13,29 +13,34 @@ import api from "utils/__api__/dashboard";
 
 // DATA TYPES
 
-
 // table column list
-const tableHeading = [{
-  id: "orderId",
-  label: "Order ID",
-  alignRight: false
-}, {
-  id: "product",
-  label: "Product",
-  alignRight: false
-}, {
-  id: "payment",
-  label: "Payment",
-  alignRight: false
-}, {
-  id: "amount",
-  label: "Amount",
-  alignCenter: true
-}];
-export default async function RecentPurchase() {
-  const recentPurchase = await api.recentPurchase();
+const tableHeading = [
+  {
+    id: "orderId",
+    label: "Order ID",
+    alignRight: false,
+  },
+  {
+    id: "product",
+    label: "Product",
+    alignRight: false,
+  },
+  {
+    id: "payment",
+    label: "Payment",
+    alignRight: false,
+  },
+  {
+    id: "amount",
+    label: "Amount",
+    alignCenter: true,
+  },
+];
+export default async function RecentPurchase({ dataList } = {}) {
+  const recentPurchase = dataList ?? (await api.recentPurchase());
 
-  return <Card>
+  return (
+    <Card>
       <FlexBetween px={3} py={2.5}>
         <Typography variant="h5">Recent Purchases</Typography>
         <Button size="small" color="info" variant="outlined">
@@ -43,6 +48,11 @@ export default async function RecentPurchase() {
         </Button>
       </FlexBetween>
 
-      <DataListTable dataList={recentPurchase} tableHeading={tableHeading} type="RECENT_PURCHASE" />
-    </Card>;
+      <DataListTable
+        dataList={recentPurchase}
+        tableHeading={tableHeading}
+        type="RECENT_PURCHASE"
+      />
+    </Card>
+  );
 }

@@ -1,9 +1,17 @@
-const { loadSecrets } = require("./scripts/load-secrets.cjs");
+const { loadSecrets, readSecrets } = require("./scripts/load-secrets.cjs");
 
 // Load committed-out secrets into process.env for build and runtime.
 // Existing environment variables take precedence, so real platform
 // configuration is never overwritten by the local secrets file.
 loadSecrets();
+
+// Local development must use the MONGODB_URI from secrets/secrets.json. Next.js
+// loads .env* files before this config, so a stale .env.local override would
+// otherwise point dev at a local database. Production keeps the platform env.
+const secrets = readSecrets();
+if (process.env.NODE_ENV === "development" && secrets?.MONGODB_URI) {
+  process.env.MONGODB_URI = String(secrets.MONGODB_URI);
+}
 
 // Uploaded media is served from the configured CDN origin (S3_CDN_BASE_URL),
 // so next/image must be allowed to optimize it. The list is baked into the
@@ -26,7 +34,10 @@ function remotePatterns() {
   try {
     const { hostname, protocol } = new URL(cdnUrl);
 
-    if (hostname && !patterns.some((pattern) => pattern.hostname === hostname)) {
+    if (
+      hostname &&
+      !patterns.some((pattern) => pattern.hostname === hostname)
+    ) {
       patterns.push({ protocol: protocol.replace(":", ""), hostname });
     }
   } catch {
@@ -41,7 +52,7 @@ function remotePatterns() {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    remotePatterns: remotePatterns()
+    remotePatterns: remotePatterns(),
   },
   // The vendor dashboard moved from flat /vendor/<page> routes to
   // /vendor/[shopSlug]/<page>. Redirect the old paths to /vendor, which resolves
@@ -52,10 +63,10 @@ const nextConfig = {
         source:
           "/vendor/:page(dashboard|earning-history|payout-requests|payout-settings|payouts|refund-request|reviews|shop-settings|site-settings|support-tickets|account-settings)",
         destination: "/vendor",
-        permanent: false
-      }
+        permanent: false,
+      },
     ];
-  }
+  },
 };
 
 module.exports = nextConfig;

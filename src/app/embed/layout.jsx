@@ -15,6 +15,9 @@ import api from "utils/__api__/layout";
 // menu to Account and Support only. The intercepted mini-cart drawer is
 // rendered from the local @modal slot so the embedded page stays visible
 // behind it.
+// These routes are private or duplicate the storefront chrome; never index them.
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function EmbedLayout({
   children,
   modal

@@ -17,6 +17,9 @@ import {
 // GLOBAL CUSTOM HOOK
 import useMuiTable from "hooks/useMuiTable";
 
+// CUSTOM UTILS
+import { totalStock } from "lib/products/availability";
+
 // LOCAL CUSTOM COMPONENT
 import VendorProductRow from "../vendor-product-row";
 import SearchArea from "../../search-box";
@@ -33,11 +36,12 @@ const tableHeading = [
 ];
 
 export default function VendorProductsPageView({ shopSlug, products = [] }) {
-  // useMuiTable sorts on the raw row key, so give each row a scalar `category`
-  // to sort by while keeping the original `categories` for display.
+  // useMuiTable sorts on the raw row key, so give each row scalar `category`
+  // and `stock` values to sort by while keeping the original fields for display.
   const rows = products.map((product) => ({
     ...product,
     category: (product.categories || []).join(", "),
+    stock: totalStock(product),
   }));
 
   const {

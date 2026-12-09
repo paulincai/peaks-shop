@@ -1,8 +1,9 @@
 "use client";
 
+import Alert from "@mui/material/Alert";
 import Card from "@mui/material/Card";
 import LoadingButton from "@mui/lab/LoadingButton";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
@@ -11,101 +12,93 @@ import { FormProvider } from "components/form-hook";
 
 // LOCAL CUSTOM COMPONENTS
 import Heading from "./heading";
-import DeliveryDate from "./delivery-date";
+import DeliveryEstimate from "./delivery-estimate";
 import DeliveryAddresses from "./delivery-addresses";
 import Voucher from "./payments/voucher";
-import CardList from "./payments/card-list";
 import PaymentForm from "./payments/payment-form";
 
-// TYPES
-
 const validationSchema = yup.object().shape({
-  card: yup.string(),
   voucher: yup.string(),
-  saveCard: yup.boolean(),
-  date: yup.string().required("Delivery date is required"),
-  time: yup.string().required("Delivery time is required"),
   address: yup.string().required("Delivery address is required"),
-  cardHolderName: yup.string().when("card", {
-    is: val => !val,
-    then: Schema => Schema.required("Name is required")
-  }),
-  cardNo: yup.string().when("card", {
-    is: val => !val,
-    then: Schema => Schema.required("Card No is required")
-  }),
-  cardExpiry: yup.string().when("card", {
-    is: val => !val,
-    then: Schema => Schema.required("Expiry is required")
-  }),
-  cardCVC: yup.string().when("card", {
-    is: val => !val,
-    then: Schema => Schema.required("CVC is required")
-  })
+  cardHolderName: yup.string().required("Name is required"),
+  cardNo: yup.string().required("Card No is required"),
+  cardExpiry: yup.string().required("Expiry is required"),
+  cardCVC: yup.string().required("CVC is required"),
 });
 
-
-// ==============================================================
-
-
-// ==============================================================
-
 export default function CheckoutForm({
-  cards,
   deliveryAddresses,
-  deliveryTimes
+  storeSettings,
+  user,
 }) {
   const initialValues = {
-    card: "",
-    date: "",
-    time: "",
     address: "",
     voucher: "",
     cardNo: "",
     cardCVC: "",
     cardExpiry: "",
-    cardHolderName: "",
-    saveCard: false
+    // The profile is the only real source for the shopper's name, so seed the
+    // cardholder field from it instead of leaving an empty demo value.
+    cardHolderName: user?.name || "",
   };
   const methods = useForm({
     defaultValues: initialValues,
-    resolver: yupResolver(validationSchema)
+    resolver: yupResolver(validationSchema),
+    mode: "onTouched",
   });
   const {
-    watch,
+    control,
     handleSubmit,
-    formState: {
-      isSubmitting
-    }
+    formState: { isSubmitting },
   } = methods;
-  const handleSubmitForm = handleSubmit(values => {
+
+  // The address is the only step that gates payment. A shopper can fill the
+  // card fields first, but the order cannot be submitted until an address has
+  // been selected or saved.
+  const selectedAddress = useWatch({ control, name: "address" });
+  const handleSubmitForm = handleSubmit((values) => {
     alert(JSON.stringify(values, null, 2));
-    
-// router.push("/payment");
   });
-  return <FormProvider methods={methods} onSubmit={handleSubmitForm}>
-      <DeliveryDate deliveryTimes={deliveryTimes} />
 
-      <DeliveryAddresses deliveryAddresses={deliveryAddresses} />
+  return (
+    <FormProvider methods={methods} onSubmit={handleSubmitForm}>
+      <DeliveryAddresses deliveryAddresses={deliveryAddresses} user={user} />
 
-      <Card sx={{
-      p: 3,
-      mb: 3
-    }}>
+      <DeliveryEstimate
+        deliveryAddresses={deliveryAddresses}
+        storeSettings={storeSettings}
+      />
+
+      <Card
+        sx={{
+          p: 3,
+          mb: 3,
+        }}
+      >
         <Heading number={3} title="Payment Details" />
 
-        {/* CREDIT CARD FORM */}
-        {!watch("card") && <PaymentForm />}
+        {!selectedAddress ? (
+          <Alert severity="info" sx={{ mb: 3 }}>
+            Select or add a complete delivery address before continuing to
+            payment.
+          </Alert>
+        ) : null}
 
-        {/* SAVED CREDIT CARD LIST */}
-        <CardList cards={cards} />
+        <PaymentForm />
 
-        {/* COUPON/VOUCHER APPLY FORM */}
         <Voucher />
 
-        <LoadingButton size="large" type="submit" color="primary" variant="contained" loading={isSubmitting}>
+        <LoadingButton
+          size="large"
+          type="submit"
+          color="primary"
+          variant="contained"
+          loading={isSubmitting}
+          disabled={!selectedAddress}
+        >
           Place Order
         </LoadingButton>
       </Card>
-    </FormProvider>;
+    </FormProvider>
+  );
 }

@@ -1,18 +1,14 @@
 import { NextResponse } from "next/server";
 
-import { isPlatformAdmin } from "./lib/auth/roles";
 import { SESSION_COOKIE, unseal } from "./lib/auth/session";
-
-function matchesPath(pathname, prefix) {
-  return pathname === prefix || pathname.startsWith(`${prefix}/`);
-}
 
 function redirectToLogin(request) {
   const pathname = request.nextUrl.pathname;
   // Keep unauthenticated embed users inside the embedded login view.
-  const loginPath = pathname === "/embed" || pathname.startsWith("/embed/")
-    ? "/embed/login"
-    : "/login";
+  const loginPath =
+    pathname === "/embed" || pathname.startsWith("/embed/")
+      ? "/embed/login"
+      : "/login";
   const loginUrl = new URL(loginPath, request.url);
 
   loginUrl.searchParams.set(
@@ -32,17 +28,9 @@ export default async function proxy(request) {
     return redirectToLogin(request);
   }
 
-  const pathname = request.nextUrl.pathname;
-
-  if (matchesPath(pathname, "/admin") && !isPlatformAdmin(session)) {
-    return new NextResponse("Forbidden", { status: 403 });
-  }
-
-  // The /vendor area is scoped per shop, so its authorization lives in the
-  // per-shop layout (/vendor/[shopSlug]/layout), which re-resolves the shop from
-  // the URL and re-checks live membership. Here we only require a session, which
-  // the check above already enforced.
-
+  // The proxy only establishes that a session exists. Area authorization lives
+  // in the server layouts and API routes, which re-resolve roles and shop
+  // membership from MongoDB instead of trusting the cookie.
   return NextResponse.next();
 }
 

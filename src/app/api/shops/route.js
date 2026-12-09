@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { getCookieOptions } from "lib/auth/config";
-import { getUserType, SHOP_MEMBER_ROLES, USER_TYPES } from "lib/auth/roles";
-import { getSession } from "lib/auth/server";
+import { SHOP_MEMBER_ROLES, USER_TYPES } from "lib/auth/roles";
+import { getCurrentUser, getSession } from "lib/auth/server";
 import {
   SESSION_COOKIE,
   createSession,
@@ -43,11 +43,22 @@ export async function POST(request) {
     );
   }
 
+  // Resolve the live role: a session minted before a role change would
+  // otherwise keep the old platform-admin/vendor classification.
+  const currentUser = await getCurrentUser();
+
+  if (!currentUser) {
+    return NextResponse.json(
+      { error: "unauthenticated" },
+      { status: 401, headers: NO_STORE },
+    );
+  }
+
   const actor = {
-    sub: session.sub,
-    email: session.email || null,
-    name: session.name || "",
-    userType: getUserType(session),
+    sub: currentUser.sub,
+    email: currentUser.email,
+    name: currentUser.name,
+    userType: currentUser.userType,
   };
 
   const body = await request.json().catch(() => null);

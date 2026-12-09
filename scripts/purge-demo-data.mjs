@@ -10,12 +10,13 @@
 //   node scripts/purge-demo-data.mjs --yes --confirm-financial   # also clear financial collections
 //   node scripts/purge-demo-data.mjs --yes --no-backup      # skip the JSON backup
 //   node scripts/purge-demo-data.mjs --keep-slug=peaks-sports
-//   node scripts/purge-demo-data.mjs --uri=mongodb://127.0.0.1:27017/bazaar --yes
+//   node scripts/purge-demo-data.mjs --uri=mongodb+srv://... --yes
 //
 // Deleting documents is destructive and requires --yes. Purging a non-local host
 // additionally requires --allow-remote, and clearing the financial collections
 // additionally requires --confirm-financial. The connection string comes from
-// --uri, then MONGODB_URI (env or secrets/secrets.json), then the local default.
+// --uri, then MONGODB_URI (environment or secrets/secrets.json). A missing URI
+// is an error: there is no local fallback.
 
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -25,7 +26,6 @@ import {
   DEFAULT_KEEP_SHOP_SLUG,
   DEMO_COLLECTIONS,
   FINANCIAL_COLLECTIONS,
-  FALLBACK_URI,
   connectWithSrvRetry,
   describeUri,
   parseArgs,
@@ -46,7 +46,7 @@ const allowRemote = args.flags.has("allow-remote");
 const confirmFinancial = args.flags.has("confirm-financial");
 const keepSlug = args.options["keep-slug"] || DEFAULT_KEEP_SHOP_SLUG;
 
-const uri = args.options.uri || process.env.MONGODB_URI || FALLBACK_URI;
+const uri = args.options.uri || process.env.MONGODB_URI;
 
 async function backupDatabase(db, stamp) {
   const dir = path.join(process.cwd(), ".seed-backups", `${stamp}-purge`);
@@ -107,6 +107,12 @@ async function countOrphans(db) {
 }
 
 async function main() {
+  if (!uri) {
+    throw new Error(
+      "MONGODB_URI is required; configure it in secrets/secrets.json or pass --uri.",
+    );
+  }
+
   const { isLocal, display } = describeUri(uri);
 
   console.log(`[purge] Target: ${display}`);

@@ -1,5 +1,4 @@
 import Link from "components/smart-link";
-import Rating from "@mui/material/Rating";
 
 // GLOBAL CUSTOM COMPONENTS
 import LazyImage from "components/LazyImage";
@@ -9,34 +8,31 @@ import HoverActions from "./hover-actions";
 
 // CUSTOM UTILS LIBRARY FUNCTION
 import { currency } from "lib";
+import { isProductAvailable } from "lib/products/availability";
 
 // STYLED COMPONENTS
 import { Card, CardMedia, CardContent } from "./styles";
 
 // CUSTOM DATA MODEL
 
+// ==============================================================
 
 // ==============================================================
 
-
-// ==============================================================
-
-export default function ProductCard8({
-  product
-}) {
-  const {
-    slug,
-    title,
-    price,
-    thumbnail,
-    categories,
-    reviews,
-    rating
-  } = product;
-  return <Card>
+export default function ProductCard8({ product }) {
+  const { slug, title, price, thumbnail, categories } = product;
+  const available = isProductAvailable(product);
+  return (
+    <Card>
       <CardMedia>
         <Link href={`/products/${slug}`}>
-          <LazyImage width={300} height={300} src={thumbnail} alt="category" className="product-img" />
+          <LazyImage
+            width={300}
+            height={300}
+            src={thumbnail}
+            alt={title}
+            className="product-img"
+          />
         </Link>
 
         <HoverActions product={product} />
@@ -44,7 +40,9 @@ export default function ProductCard8({
 
       <CardContent>
         {/* PRODUCT CATEGORY */}
-        {categories.length > 0 ? <p className="category">{categories[0]}</p> : null}
+        {categories.length > 0 ? (
+          <p className="category">{categories[0]}</p>
+        ) : null}
 
         {/* PRODUCT TITLE / NAME */}
         <p className="title">{title}</p>
@@ -52,13 +50,11 @@ export default function ProductCard8({
         {/* PRODUCT PRICE */}
         <h4 className="price">{currency(price)}</h4>
 
-        {/* PRODUCT RATING / REVIEW */}
-        <div className="ratings">
-          <Rating readOnly value={rating} sx={{
-          fontSize: 16
-        }} />
-          <p className="total">({reviews?.length || 0} Reviews)</p>
-        </div>
+        {/* SOLD OUT STATE */}
+        {!available ? (
+          <p style={{ margin: 0, fontSize: 12, color: "#9e9e9e" }}>Sold out</p>
+        ) : null}
       </CardContent>
-    </Card>;
+    </Card>
+  );
 }

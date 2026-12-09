@@ -16,43 +16,50 @@ import GeneralForm from "../general-form";
 import BannerSlider from "../banner-slider";
 import ShippingVatForm from "../shipping-vat-form";
 import SocialLinksForm from "../social-links-form";
-
+import PosLockForm from "../pos-lock-form";
 
 // STYLED COMPONENTS
 const StyledTabPanel = styled(TabPanel)({
   paddingLeft: 0,
   paddingRight: 0,
-  paddingBottom: 0
+  paddingBottom: 0,
 });
-const StyledTabList = styled(TabList)(({
-  theme
-}) => ({
+const StyledTabList = styled(TabList)(({ theme }) => ({
   "& .MuiTab-root.Mui-selected": {
-    color: theme.palette.info.main
+    color: theme.palette.info.main,
   },
   "& .MuiTabs-indicator": {
-    background: theme.palette.info.main
-  }
+    background: theme.palette.info.main,
+  },
 }));
-export default function SiteSettingsPageView() {
+export default function SiteSettingsPageView({ settings }) {
   const [selectTab, setSelectTab] = useState("general");
-  return <Box py={4}>
-      <Card sx={{
-      px: 3,
-      py: 2
-    }}>
+  return (
+    <Box py={4}>
+      <Card
+        sx={{
+          px: 3,
+          py: 2,
+        }}
+      >
         <TabContext value={selectTab}>
-          <Box sx={{
-          borderBottom: 1,
-          borderColor: "grey.300"
-        }}>
-            <StyledTabList onChange={(_, value) => setSelectTab(value)} variant="scrollable">
+          <Box
+            sx={{
+              borderBottom: 1,
+              borderColor: "grey.300",
+            }}
+          >
+            <StyledTabList
+              onChange={(_, value) => setSelectTab(value)}
+              variant="scrollable"
+            >
               <Tab label="General" value="general" disableRipple />
               <Tab label="Topbar" value="topbar" disableRipple />
               <Tab label="Footer" value="footer" disableRipple />
               <Tab label="Social Links" value="social-links" disableRipple />
               <Tab label="Banner Slider" value="banner-slider" disableRipple />
-              <Tab label="Shipping & Vat" value="shipping-vat" disableRipple />
+              <Tab label="Shipping & VAT" value="shipping-vat" disableRipple />
+              <Tab label="POS Lock" value="pos-lock" disableRipple />
             </StyledTabList>
           </Box>
 
@@ -77,9 +84,14 @@ export default function SiteSettingsPageView() {
           </StyledTabPanel>
 
           <StyledTabPanel value="shipping-vat">
-            <ShippingVatForm />
+            <ShippingVatForm settings={settings} />
+          </StyledTabPanel>
+
+          <StyledTabPanel value="pos-lock">
+            <PosLockForm settings={settings} />
           </StyledTabPanel>
         </TabContext>
       </Card>
-    </Box>;
+    </Box>
+  );
 }

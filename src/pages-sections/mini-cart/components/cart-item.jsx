@@ -21,60 +21,110 @@ import { currency } from "lib";
 
 // CUSTOM DATA MODEL
 
+// ==============================================================
 
 // ==============================================================
 
-
-// ==============================================================
-
-export default function MiniCartItem({
-  item,
-  handleCartAmountChange
-}) {
-  return <FlexBox py={2} px={2.5} key={item.id} alignItems="center" borderBottom="1px dashed" borderColor="divider" gap={2}>
+export default function MiniCartItem({ item, handleCartAmountChange }) {
+  return (
+    <FlexBox
+      py={2}
+      px={2.5}
+      key={item.id}
+      alignItems="center"
+      borderBottom="1px dashed"
+      borderColor="divider"
+      gap={2}
+    >
       <Link href={`/products/${item.slug}`}>
-        <Avatar variant="rounded" sx={{
-        width: 75,
-        height: 75,
-        borderRadius: 3
-      }}>
-          <Image alt={item.title} src={item.thumbnail} fill sizes="(75px, 75px)" />
+        <Avatar
+          variant="rounded"
+          sx={{
+            width: 75,
+            height: 75,
+            borderRadius: 3,
+          }}
+        >
+          <Image
+            alt={item.title}
+            src={item.thumbnail}
+            fill
+            sizes="(75px, 75px)"
+          />
         </Avatar>
       </Link>
 
-      <Box flex="1" textOverflow="ellipsis" whiteSpace="nowrap" overflow="hidden">
+      <Box
+        flex="1"
+        textOverflow="ellipsis"
+        whiteSpace="nowrap"
+        overflow="hidden"
+      >
         <Typography noWrap variant="h6" className="title">
           {item.title}
         </Typography>
 
-        <Typography variant="body1" sx={{
-        fontSize: 12,
-        color: "grey.600",
-        mb: 1
-      }}>
+        {item.color || item.size ? (
+          <Typography
+            variant="body1"
+            sx={{
+              fontSize: 12,
+              color: "grey.600",
+            }}
+          >
+            {[item.color, item.size ? `Size ${item.size}` : null]
+              .filter(Boolean)
+              .join(" · ")}
+          </Typography>
+        ) : null}
+
+        <Typography
+          variant="body1"
+          sx={{
+            fontSize: 12,
+            color: "grey.600",
+            mb: 1,
+          }}
+        >
           {currency(item.price)} x {item.qty}
         </Typography>
 
         <FlexBox alignItems="center" gap={1}>
-          <Button size="small" color="primary" variant="outlined" onClick={handleCartAmountChange(item.qty + 1, item)} sx={{
-          height: 24,
-          width: 24,
-          borderRadius: 1.5
-        }}>
+          <Button
+            size="small"
+            color="primary"
+            variant="outlined"
+            onClick={handleCartAmountChange(item.qty + 1, item)}
+            sx={{
+              height: 24,
+              width: 24,
+              borderRadius: 1.5,
+            }}
+          >
             <Add fontSize="small" />
           </Button>
 
-          <Typography variant="h6" sx={{
-          mx: "3px"
-        }}>
+          <Typography
+            variant="h6"
+            sx={{
+              mx: "3px",
+            }}
+          >
             {item.qty}
           </Typography>
 
-          <Button size="small" color="primary" variant="outlined" disabled={item.qty === 1} onClick={handleCartAmountChange(item.qty - 1, item)} sx={{
-          height: 24,
-          width: 24,
-          borderRadius: 1.5
-        }}>
+          <Button
+            size="small"
+            color="primary"
+            variant="outlined"
+            disabled={item.qty === 1}
+            onClick={handleCartAmountChange(item.qty - 1, item)}
+            sx={{
+              height: 24,
+              width: 24,
+              borderRadius: 1.5,
+            }}
+          >
             <Remove fontSize="small" />
           </Button>
         </FlexBox>
@@ -83,5 +133,6 @@ export default function MiniCartItem({
       <IconButton size="small" onClick={handleCartAmountChange(0, item)}>
         <Close fontSize="small" />
       </IconButton>
-    </FlexBox>;
+    </FlexBox>
+  );
 }

@@ -6,8 +6,12 @@ import { getShopMembership } from "lib/shops";
 import { CreateShopPageView } from "pages-sections/shops/create-shop/page-view";
 
 export const metadata = {
-  title: "Open a Shop - Peaks",
-  description: "Create your shop and start selling on Peaks.",
+  title: "Open a Shop",
+  description: "Create your shop and start selling on Peaks Sports.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function CreateShop() {

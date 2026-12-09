@@ -12,13 +12,13 @@
 //   node scripts/seed.mjs --yes --no-backup      # skip the JSON backup
 //   node scripts/seed.mjs --yes --keep           # do not empty existing collections
 //   node scripts/seed.mjs --yes --only=products,shops
-//   node scripts/seed.mjs --uri=mongodb://127.0.0.1:27017/bazaar --yes
+//   node scripts/seed.mjs --uri=mongodb+srv://... --yes
 //
 // Emptying the database is destructive and requires --yes. Seeding a non-local
 // host additionally requires --allow-remote, so a routine dev invocation cannot
 // silently wipe a remote/production cluster. The connection string comes from
-// --uri, then MONGODB_URI (env or secrets/secrets.json), then the local default.
-// In production MONGODB_URI is required, matching src/lib/mongodb.js.
+// --uri, then MONGODB_URI (environment or secrets/secrets.json). A missing URI
+// is an error: there is no local fallback.
 
 import { register, registerHooks, createRequire } from "node:module";
 import fs from "node:fs";
@@ -28,7 +28,6 @@ import { resolve as aliasResolve } from "./seed/alias-loader.mjs";
 import {
   DEFAULT_KEEP_SHOP_SLUG,
   DEMO_COLLECTIONS,
-  FALLBACK_URI,
   connectWithSrvRetry,
   describeUri,
   parseArgs,
@@ -78,7 +77,7 @@ const only = args.options.only
     )
   : null;
 
-const uri = args.options.uri || process.env.MONGODB_URI || FALLBACK_URI;
+const uri = args.options.uri || process.env.MONGODB_URI;
 const now = new Date();
 
 function fullName(name) {
@@ -473,12 +472,10 @@ async function emptyDatabase(db, names) {
 // --- main -------------------------------------------------------------------
 
 async function main() {
-  if (
-    process.env.NODE_ENV === "production" &&
-    !args.options.uri &&
-    !process.env.MONGODB_URI
-  ) {
-    throw new Error("MONGODB_URI is required in production");
+  if (!uri) {
+    throw new Error(
+      "MONGODB_URI is required; configure it in secrets/secrets.json or pass --uri.",
+    );
   }
 
   const { isLocal, display } = describeUri(uri);

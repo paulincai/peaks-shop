@@ -1,7 +1,10 @@
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 import { getUserType, USER_TYPES } from "./roles";
 import { SESSION_COOKIE, unseal } from "./session";
+import { getUserBySub } from "./users";
+import { getVendorMembership, toSessionShop } from "lib/shops";
 
 export async function getSession() {
   const secret = process.env.AUTH_SECRET;
@@ -18,19 +21,41 @@ export async function getSession() {
   return payload;
 }
 
-export async function getCurrentUser() {
+// The cookie proves identity, but it is not the source of truth for
+// authorization: roles and shop membership can change while a session is live.
+// Resolve both from MongoDB on each request and cache the result per request.
+async function resolveCurrentUser() {
   const session = await getSession();
   if (!session) return null;
+
+  const dbUser = await getUserBySub(session.sub, { role: 1 });
+
+  if (!dbUser) return null;
+
+  const role = dbUser.role || USER_TYPES.CUSTOMER;
+  let userType = getUserType({ role });
+  let shop = null;
+
+  if (userType !== USER_TYPES.PLATFORM_ADMIN) {
+    const membership = await getVendorMembership(session.sub);
+
+    if (membership) {
+      userType = USER_TYPES.VENDOR_ADMIN;
+      shop = toSessionShop(membership.shop, membership.role);
+    }
+  }
 
   return {
     sub: session.sub,
     email: session.email || null,
     name: session.name || "",
-    role: session.role || null,
-    userType: getUserType(session),
-    shop: session.shop || null,
+    role,
+    userType,
+    shop,
   };
 }
+
+export const getCurrentUser = cache(resolveCurrentUser);
 
 // Single platform-admin gate shared by the admin API routes, so the definition
 // lives in one place instead of being re-derived per route.

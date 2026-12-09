@@ -6,19 +6,17 @@ import { styled } from "@mui/material/styles";
 export const Card = styled("div")({
   ":hover": {
     img: {
-      transform: "scale(1.1)"
+      transform: "scale(1.1)",
     },
     ".product-actions": {
-      right: 15
+      right: 15,
     },
     ".product-view-action": {
-      opacity: 1
-    }
-  }
+      opacity: 1,
+    },
+  },
 });
-export const CardMedia = styled("div")(({
-  theme
-}) => ({
+export const CardMedia = styled("div")(({ theme }) => ({
   aspectRatio: "1/1",
   borderRadius: 12,
   cursor: "pointer",
@@ -26,45 +24,31 @@ export const CardMedia = styled("div")(({
   position: "relative",
   backgroundColor: theme.palette.grey[100],
   img: {
-    transition: "0.3s"
+    transition: "0.3s",
   },
   ".quick-view-btn": {
     position: "relative",
-    marginInline: theme.spacing(1)
-  }
+    marginInline: theme.spacing(1),
+  },
 }));
-export const CardContent = styled("div")(({
-  theme
-}) => ({
+export const CardContent = styled("div")(({ theme }) => ({
   padding: "1rem",
   textAlign: "center",
   "& .title": {
     fontSize: 16,
-    fontWeight: 600
+    fontWeight: 600,
   },
   "& .category": {
     fontSize: 12,
-    color: theme.palette.grey[500]
+    color: theme.palette.grey[500],
   },
   "& .price": {
     fontSize: 16,
     fontWeight: 600,
-    paddingBlock: "0.25rem"
+    paddingBlock: "0.25rem",
   },
-  "& .ratings": {
-    gap: ".5rem",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    "& .total": {
-      fontSize: 12,
-      color: theme.palette.grey[500]
-    }
-  }
 }));
-export const AddToCartButton = styled(IconButton)(({
-  theme
-}) => ({
+export const AddToCartButton = styled(IconButton)(({ theme }) => ({
   top: 15,
   right: -40,
   position: "absolute",
@@ -72,12 +56,10 @@ export const AddToCartButton = styled(IconButton)(({
   transition: "right 0.3s .1s",
   color: theme.palette.text.primary,
   ".icon": {
-    fontSize: 16
-  }
+    fontSize: 16,
+  },
 }));
-export const FavoriteButton = styled(IconButton)(({
-  theme
-}) => ({
+export const FavoriteButton = styled(IconButton)(({ theme }) => ({
   top: 55,
   right: -40,
   position: "absolute",
@@ -85,8 +67,8 @@ export const FavoriteButton = styled(IconButton)(({
   transition: "right 0.3s .2s",
   color: theme.palette.text.primary,
   ".icon": {
-    fontSize: 16
-  }
+    fontSize: 16,
+  },
 }));
 export const QuickViewButton = styled(Button)({
   left: 0,
@@ -94,5 +76,5 @@ export const QuickViewButton = styled(Button)({
   opacity: 0,
   borderRadius: 12,
   position: "absolute",
-  transition: "opacity 0.5s"
+  transition: "opacity 0.5s",
 });

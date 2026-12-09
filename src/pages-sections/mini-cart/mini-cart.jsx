@@ -14,6 +14,9 @@ import Clear from "@mui/icons-material/Clear";
 // GLOBAL CUSTOM HOOK
 import useCart from "hooks/useCart";
 
+// CUSTOM UTILS
+import { cartLineKey } from "lib/cart";
+
 // LOCAL CUSTOM COMPONENTS
 import MiniCartItem from "./components/cart-item";
 import EmptyCartView from "./components/empty-view";
@@ -32,24 +35,22 @@ import { currency } from "lib";
 
 export default function MiniCart() {
   const router = useRouter();
-  const {
-    state,
-    dispatch
-  } = useCart();
+  const { state, dispatch } = useCart();
   const CART_LENGTH = state.cart.length;
   const handleCartAmountChange = (amount, product) => () => {
     dispatch({
       type: "CHANGE_CART_AMOUNT",
       payload: {
         ...product,
-        qty: amount
-      }
+        qty: amount,
+      },
     });
   };
   const getTotalPrice = () => {
     return state.cart.reduce((acc, item) => acc + item.price * item.qty, 0);
   };
-  return <Box height="100vh" width={380}>
+  return (
+    <Box height="100vh" width={380}>
       {/* HEADING SECTION */}
       <FlexBetween ml={3} mr={2} height={74}>
         <FlexBox gap={1} alignItems="center" color="secondary.main">
@@ -66,25 +67,52 @@ export default function MiniCart() {
 
       {/* CART ITEM LIST */}
       <Box height={`calc(100% - ${CART_LENGTH ? "207px" : "75px"})`}>
-        {CART_LENGTH > 0 ? <OverlayScrollbar>
-            {state.cart.map(item => <MiniCartItem item={item} key={item.id} handleCartAmountChange={handleCartAmountChange} />)}
-          </OverlayScrollbar> : <EmptyCartView />}
+        {CART_LENGTH > 0 ? (
+          <OverlayScrollbar>
+            {state.cart.map((item) => (
+              <MiniCartItem
+                item={item}
+                key={cartLineKey(item)}
+                handleCartAmountChange={handleCartAmountChange}
+              />
+            ))}
+          </OverlayScrollbar>
+        ) : (
+          <EmptyCartView />
+        )}
       </Box>
 
       {/* CART BOTTOM ACTION BUTTONS */}
-      {CART_LENGTH > 0 ? <Box p={2.5}>
-          <Button fullWidth color="primary" variant="contained" sx={{
-        mb: "0.75rem",
-        height: 40
-      }} LinkComponent={Link} href="/checkout-alternative">
+      {CART_LENGTH > 0 ? (
+        <Box p={2.5}>
+          <Button
+            fullWidth
+            color="primary"
+            variant="contained"
+            sx={{
+              mb: "0.75rem",
+              height: 40,
+            }}
+            LinkComponent={Link}
+            href="/checkout-alternative"
+          >
             Checkout Now ({currency(getTotalPrice())})
           </Button>
 
-          <Button fullWidth color="primary" variant="outlined" sx={{
-        height: 40
-      }} LinkComponent={Link} href="/cart">
+          <Button
+            fullWidth
+            color="primary"
+            variant="outlined"
+            sx={{
+              height: 40,
+            }}
+            LinkComponent={Link}
+            href="/cart"
+          >
             View Cart
           </Button>
-        </Box> : null}
-    </Box>;
+        </Box>
+      ) : null}
+    </Box>
+  );
 }

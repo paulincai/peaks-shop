@@ -2,8 +2,6 @@ import dns from "node:dns";
 
 import mongoose from "mongoose";
 
-const FALLBACK_URI = "mongodb://127.0.0.1:27017/bazaar";
-
 // A `mongodb+srv://` URI needs an SRV (type 33) lookup before the driver can
 // find the cluster. Some local networks (mobile hotspots, restrictive routers)
 // refuse to forward SRV queries, so the lookup fails with EBADRESP/ETIMEOUT and
@@ -52,18 +50,20 @@ async function connectWithDnsFallback(uri) {
   }
 }
 
-// Production must configure MONGODB_URI explicitly; falling back to a local
-// default there would silently connect to (and write into) the wrong database.
+// The connection string is owned by secrets/secrets.json (loaded by
+// next.config.js) or the process environment. There is deliberately no local
+// fallback: silently connecting to a local database would hide configuration
+// mistakes and write to the wrong data.
 function getMongoUri() {
   const uri = process.env.MONGODB_URI;
 
-  if (uri) return uri;
-
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("MONGODB_URI is required in production");
+  if (!uri) {
+    throw new Error(
+      "MONGODB_URI is required; configure it in secrets/secrets.json or the environment.",
+    );
   }
 
-  return FALLBACK_URI;
+  return uri;
 }
 
 const globalWithMongoose = globalThis;

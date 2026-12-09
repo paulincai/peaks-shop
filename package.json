@@ -13,6 +13,7 @@
     "db:check": "node scripts/check-mongodb.mjs",
     "db:seed": "node --no-warnings scripts/seed.mjs --dry-run",
     "db:seed:apply": "node --no-warnings scripts/seed.mjs --yes --allow-remote",
+    "db:seed:goat": "node --no-warnings scripts/seed-goat-collection.mjs",
     "db:purge": "node --no-warnings scripts/purge-demo-data.mjs",
     "shops:backfill": "node scripts/backfill-vendor-shops.mjs",
     "auth:secret": "node scripts/generate-auth-secret.mjs",

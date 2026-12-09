@@ -10,6 +10,9 @@ import { getUser as getProfile } from "utils/__api__/users";
 // authorization boundary for the whole vendor area: it re-resolves the shop from
 // the URL and re-checks live membership on each request instead of trusting the
 // role cached in the session cookie.
+// Private dashboard: keep the whole area out of search indexes.
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function VendorShopLayout({ children, params }) {
   const { shopSlug } = await params;
   const user = await getCurrentUser();
