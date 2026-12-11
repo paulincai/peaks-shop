@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 // PAGE VIEW COMPONENT
 import JsonLd from "components/seo/json-ld";
+import ProductViewTracker from "components/analytics/product-view-tracker";
 import { ProductDetailsPageView } from "pages-sections/product-details/page-view";
 
 // API FUNCTIONS
@@ -156,6 +157,7 @@ export default async function ProductDetails({ params }) {
   return (
     <>
       <JsonLd id="product-jsonld" data={jsonLd} />
+      <ProductViewTracker product={product} />
       <ProductDetailsPageView
         product={product}
         relatedProducts={data.relatedProducts}

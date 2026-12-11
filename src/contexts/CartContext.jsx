@@ -1,8 +1,13 @@
 "use client";
 
-import { createContext, useMemo, useReducer } from "react";
+import { createContext, useEffect, useMemo, useReducer, useRef } from "react";
 
 import { cartLineKey } from "lib/cart";
+import {
+  toGaItem,
+  trackAddToCart,
+  trackRemoveFromCart,
+} from "lib/analytics/events";
 
 // =================================================================================
 
@@ -45,7 +50,10 @@ const reducer = (state, action) => {
       // IF THE SAME PRODUCT/SIZE/COLOR ALREADY EXISTS IN CART
       if (existIndex > -1) {
         const updatedCart = [...cartList];
-        updatedCart[existIndex].qty = cartItem.qty;
+        updatedCart[existIndex] = {
+          ...updatedCart[existIndex],
+          qty: cartItem.qty,
+        };
         return {
           ...state,
           cart: updatedCart,
@@ -62,6 +70,35 @@ const reducer = (state, action) => {
 };
 export default function CartProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
+  const previousCart = useRef(new Map());
+
+  useEffect(() => {
+    const previous = previousCart.current;
+    const next = new Map();
+    const added = [];
+    const removed = [];
+
+    for (const item of state.cart) {
+      const key = cartLineKey(item);
+      next.set(key, item);
+
+      const delta = item.qty - (previous.get(key)?.qty || 0);
+      const gaItem = toGaItem(item, Math.abs(delta));
+
+      if (delta > 0) added.push(gaItem);
+      if (delta < 0) removed.push(gaItem);
+    }
+
+    for (const [key, item] of previous) {
+      if (!next.has(key)) removed.push(toGaItem(item, item.qty));
+    }
+
+    trackAddToCart(added);
+    trackRemoveFromCart(removed);
+
+    previousCart.current = next;
+  }, [state.cart]);
+
   const contextValue = useMemo(
     () => ({
       state,

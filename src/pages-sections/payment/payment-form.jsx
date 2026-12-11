@@ -30,6 +30,11 @@ import useCart from "hooks/useCart";
 
 // SHARED CHECKOUT CONSTANTS
 import { MINIMUM_PAYMENT_AMOUNT } from "lib/stripe/cart";
+import {
+  consumePendingPurchase,
+  stashPendingPurchase,
+  trackPurchase,
+} from "lib/analytics/events";
 
 // LOCAL CUSTOM COMPONENTS
 import FormLabel from "./form-label";
@@ -143,6 +148,8 @@ function PaymentMethods({ paymentMethod, setPaymentMethod }) {
         return;
       }
 
+      stashPendingPurchase(state.cart);
+
       const { error: confirmError, paymentIntent } =
         await stripe.confirmPayment({
           elements,
@@ -156,6 +163,13 @@ function PaymentMethods({ paymentMethod, setPaymentMethod }) {
       if (confirmError) {
         setError(confirmError.message || "Payment failed. Please try again.");
         return;
+      }
+
+      if (paymentIntent?.status === "succeeded") {
+        const pending = consumePendingPurchase();
+        if (pending) {
+          trackPurchase({ ...pending, transactionId: paymentIntent.id });
+        }
       }
 
       const query = paymentIntent?.id

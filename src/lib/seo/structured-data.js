@@ -97,7 +97,7 @@ function shippingDetails(settings) {
 
 export function buildOrganizationNode() {
   return {
-    "@type": "Organization",
+    "@type": ["Organization", "SportsOrganization"],
     "@id": ORGANIZATION_ID,
     name: SITE_NAME,
     url: `${SITE_URL}/`,
@@ -105,6 +105,19 @@ export function buildOrganizationNode() {
     description: SITE_DESCRIPTION,
     email: CONTACT_EMAIL,
     sameAs: SOCIAL_PROFILES,
+    sport: "Trail running",
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "AE",
+      addressRegion: "Ras Al Khaimah",
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: CONTACT_EMAIL,
+      areaServed: "AE",
+      availableLanguage: ["English", "Arabic"],
+    },
   };
 }
 

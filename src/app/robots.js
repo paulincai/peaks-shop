@@ -32,6 +32,21 @@ const DISALLOW = [
   "/fashion-3",
 ];
 
+const AI_AGENTS = [
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "Claude-Web",
+  "anthropic-ai",
+  "PerplexityBot",
+  "Google-Extended",
+  "Applebot",
+  "Applebot-Extended",
+  "Bingbot",
+  "CCBot",
+];
+
 export default function robots() {
   return {
     rules: [
@@ -40,6 +55,11 @@ export default function robots() {
         allow: ["/", "/api/og"],
         disallow: DISALLOW,
       },
+      ...AI_AGENTS.map((userAgent) => ({
+        userAgent,
+        allow: ["/", "/api/og"],
+        disallow: DISALLOW,
+      })),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

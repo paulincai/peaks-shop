@@ -12,6 +12,7 @@ import { styled } from "@mui/material/styles";
 
 // LOCAL CUSTOM COMPONENT
 import PaymentStatus from "./payment-status";
+import PurchaseTracker from "components/analytics/purchase-tracker";
 
 // STYLED COMPONENT
 const Wrapper = styled(Card)(({ theme }) => ({
@@ -50,6 +51,8 @@ export default function OrderConfirmationPageView() {
         <Suspense fallback={null}>
           <PaymentStatus />
         </Suspense>
+
+        <PurchaseTracker />
 
         <StyledButton
           color="primary"
