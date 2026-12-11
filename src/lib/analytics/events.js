@@ -1,3 +1,5 @@
+import { hasAnalyticsConsent } from "lib/consent";
+
 export const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
 
@@ -22,19 +24,24 @@ export const GA_INIT_SCRIPT = [
   `gtag('config','${GA_MEASUREMENT_ID}',{send_page_view:false});`,
 ].join("");
 
+export function isPrivatePath(path) {
+  const pathname = String(path || "/").split("?")[0];
+
+  return PRIVATE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 export function isTrackablePath(path) {
   if (!ANALYTICS_ENABLED) return false;
 
-  const pathname = String(path || "/").split("?")[0];
-
-  return !PRIVATE_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
+  return !isPrivatePath(path);
 }
 
 function gtag(...args) {
   if (typeof window === "undefined") return;
   if (!isTrackablePath(window.location.pathname)) return;
+  if (!hasAnalyticsConsent()) return;
 
   if (typeof window.gtag === "function") {
     window.gtag(...args);

@@ -1,11 +1,13 @@
 import "overlayscrollbars/overlayscrollbars.css";
 
 import { Suspense } from "react";
-import Script from "next/script";
 
 // ANALYTICS
 import GoogleAnalytics from "components/analytics/google-analytics";
-import { ANALYTICS_ENABLED, GA_INIT_SCRIPT } from "lib/analytics/events";
+
+// COOKIE CONSENT
+import CookieConsent from "components/consent";
+import ConsentProvider from "contexts/ConsentContext";
 
 // SEO / STRUCTURED DATA
 import JsonLd from "components/seo/json-ld";
@@ -125,26 +127,24 @@ export default function RootLayout({ children, modal }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body id="body">
-        {ANALYTICS_ENABLED ? (
-          <Script id="ga-init" strategy="beforeInteractive">
-            {GA_INIT_SCRIPT}
-          </Script>
-        ) : null}
-        <Suspense fallback={null}>
-          <GoogleAnalytics />
-        </Suspense>
         <JsonLd id="site-jsonld" data={siteJsonLd} />
-        <CartProvider>
-          <SettingsProvider>
-            <ThemeProvider>
-              <ProgressBar />
-              <RTL>
-                {modal}
-                {children}
-              </RTL>
-            </ThemeProvider>
-          </SettingsProvider>
-        </CartProvider>
+        <ConsentProvider>
+          <CartProvider>
+            <SettingsProvider>
+              <ThemeProvider>
+                <Suspense fallback={null}>
+                  <GoogleAnalytics />
+                </Suspense>
+                <ProgressBar />
+                <RTL>
+                  {modal}
+                  {children}
+                </RTL>
+                <CookieConsent />
+              </ThemeProvider>
+            </SettingsProvider>
+          </CartProvider>
+        </ConsentProvider>
       </body>
     </html>
   );
