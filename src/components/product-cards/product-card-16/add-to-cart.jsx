@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEmbedNavigation } from "contexts/EmbedContext";
 
 // MUI
 import Add from "@mui/icons-material/Add";
@@ -12,28 +12,22 @@ import useCart from "hooks/useCart";
 
 // CUSTOM DATA MODEL
 
+// ==============================================================
 
 // ==============================================================
 
-
-// ==============================================================
-
-export default function AddToCart({
-  product
-}) {
-  const {
-    slug,
-    title,
-    thumbnail,
-    price,
-    id
-  } = product;
-  const {
-    dispatch
-  } = useCart();
-  const router = useRouter();
+export default function AddToCart({ product }) {
+  const { slug, title, thumbnail, price, id, sizes } = product;
+  const { dispatch } = useCart();
+  const { push } = useEmbedNavigation();
   const [isLoading, setIsLoading] = useState(false);
+  const requiresSize = Array.isArray(sizes) && sizes.length > 0;
   const handleAddToCart = () => {
+    if (requiresSize) {
+      push(`/products/${slug}`);
+      return;
+    }
+
     setIsLoading(true);
     setTimeout(() => {
       dispatch({
@@ -44,18 +38,26 @@ export default function AddToCart({
           price,
           title,
           thumbnail,
-          qty: 1
-        }
+          qty: 1,
+        },
       });
-      router.push("/mini-cart", {
-        scroll: false
+      push("/mini-cart", {
+        scroll: false,
       });
       setIsLoading(false);
     }, 1000);
   };
-  return <Button color="primary" variant="outlined" loading={isLoading} onClick={handleAddToCart} sx={{
-    padding: "3px"
-  }}>
+  return (
+    <Button
+      color="primary"
+      variant="outlined"
+      loading={isLoading}
+      onClick={handleAddToCart}
+      sx={{
+        padding: "3px",
+      }}
+    >
       <Add fontSize="small" />
-    </Button>;
+    </Button>
+  );
 }

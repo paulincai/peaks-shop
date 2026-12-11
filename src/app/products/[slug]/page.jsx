@@ -6,6 +6,12 @@ import ProductViewTracker from "components/analytics/product-view-tracker";
 import { ProductDetailsPageView } from "pages-sections/product-details/page-view";
 
 // API FUNCTIONS
+import { getCurrentUser } from "lib/auth/server";
+import {
+  getProductReviewSummary,
+  getReviewViewerState,
+  listProductReviews,
+} from "lib/product-reviews";
 import { getStorefrontProductPage } from "lib/products";
 import { getStoreSettings } from "lib/store-settings";
 import {
@@ -124,7 +130,13 @@ export default async function ProductDetails({ params }) {
   if (!data) notFound();
 
   const product = data.product;
-  const settings = await getStoreSettings();
+  const user = await getCurrentUser().catch(() => null);
+  const [settings, reviewSummary, reviews, reviewViewer] = await Promise.all([
+    getStoreSettings(),
+    getProductReviewSummary(product.id),
+    listProductReviews(product.id),
+    getReviewViewerState({ productId: product.id, user }),
+  ]);
   const pageUrl = productUrl(slug);
   const productId = `${pageUrl}#product`;
   const breadcrumbId = `${pageUrl}#breadcrumb`;
@@ -144,6 +156,8 @@ export default async function ProductDetails({ params }) {
       url: pageUrl,
       shop: product.shop,
       settings,
+      reviewSummary,
+      reviews,
     }),
     buildBreadcrumbNode(
       [
@@ -162,6 +176,9 @@ export default async function ProductDetails({ params }) {
         product={product}
         relatedProducts={data.relatedProducts}
         frequentlyBought={[]}
+        reviewSummary={reviewSummary}
+        reviews={reviews}
+        reviewViewer={reviewViewer}
       />
     </>
   );

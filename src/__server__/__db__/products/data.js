@@ -1,17 +1,15 @@
 import { uniq } from "lodash";
 import products from "data/product-database";
 import bazaarReactDatabase from "data/bazaar-react-database";
-import { products as fashion3 } from "../fashion-3/data";
 import {
   relatedProducts,
   frequentlyBoughtData,
 } from "../related-products/data";
 const dbProducts = [...bazaarReactDatabase, ...products];
 
-// all products used in the fashion store
+// all products used by the mock product endpoints
 const productList = [
   ...dbProducts,
-  ...fashion3,
   ...relatedProducts,
   ...frequentlyBoughtData,
 ];

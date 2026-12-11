@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Link from "components/smart-link";
 
 // MUI
 import Grid from "@mui/material/Grid";
+import MuiLink from "@mui/material/Link";
+import Rating from "@mui/material/Rating";
+import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 // LOCAL CUSTOM COMPONENTS
@@ -29,10 +31,12 @@ import { StyledRoot } from "./styles";
 
 // ================================================================
 
-export default function ProductIntro({ product, embedded = false }) {
+export default function ProductIntro({ product, reviewSummary = {} }) {
   const hasSizes = normalizeSizes(product).length > 0;
   const available = isProductAvailable(product);
   const [selectedSize, setSelectedSize] = useState("");
+  const reviewCount = Number(reviewSummary.count) || 0;
+  const reviewAverage = Number(reviewSummary.average) || 0;
 
   const selectedStock = selectedSize ? getSizeStock(product, selectedSize) : 0;
 
@@ -85,6 +89,39 @@ export default function ProductIntro({ product, embedded = false }) {
             </p>
           )}
 
+          {/* RATING SUMMARY */}
+          <Stack
+            direction="row"
+            spacing={1}
+            alignItems="center"
+            flexWrap="wrap"
+            sx={{ mb: 1.5, rowGap: 0.5 }}
+          >
+            <Rating
+              value={reviewAverage}
+              precision={0.1}
+              readOnly
+              size="small"
+              sx={{ color: "warning.main" }}
+            />
+
+            <Typography variant="body2" color="text.secondary">
+              {reviewCount
+                ? `${reviewAverage.toFixed(1)} · ${reviewCount} review${
+                    reviewCount === 1 ? "" : "s"
+                  }`
+                : "No reviews yet"}
+            </Typography>
+
+            <MuiLink
+              href="#reviews"
+              variant="body2"
+              sx={{ fontWeight: 600, ml: { xs: 0, sm: 0.5 } }}
+            >
+              Read reviews
+            </MuiLink>
+          </Stack>
+
           {/* PRODUCT COLOR & SIZE */}
           <ProductVariantSelector
             product={product}
@@ -110,16 +147,6 @@ export default function ProductIntro({ product, embedded = false }) {
 
           {/* ADD TO CART BUTTON */}
           <AddToCart product={product} selectedSize={selectedSize} />
-
-          {/* SHOP NAME */}
-          {!embedded && product.shop && (
-            <p className="shop">
-              Sold By:
-              <Link href={`/shops/${product.shop.slug}`}>
-                <strong>{product.shop.name}</strong>
-              </Link>
-            </p>
-          )}
         </Grid>
       </Grid>
     </StyledRoot>

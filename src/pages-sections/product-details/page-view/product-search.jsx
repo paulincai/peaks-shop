@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 // MUI
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
@@ -26,23 +27,22 @@ import ProductsListView from "components/products-view/products-list-view";
 
 // TYPES
 
-const SORT_OPTIONS = [{
-  label: "Relevance",
-  value: "relevance"
-}, {
-  label: "Date",
-  value: "date"
-}, {
-  label: "Price Low to High",
-  value: "asc"
-}, {
-  label: "Price High to Low",
-  value: "desc"
-}];
-
+const SORT_OPTIONS = [
+  {
+    label: "Newest",
+    value: "relevance",
+  },
+  {
+    label: "Price Low to High",
+    value: "asc",
+  },
+  {
+    label: "Price High to Low",
+    value: "desc",
+  },
+];
 
 // ==============================================================
-
 
 // ==============================================================
 
@@ -52,81 +52,142 @@ export default function ProductSearchPageView({
   pageCount,
   lastIndex,
   firstIndex,
-  totalProducts
+  totalProducts,
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const query = searchParams.get("q");
   const page = searchParams.get("page") || "1";
+  const currentPage = Math.min(
+    pageCount,
+    Math.max(1, Math.trunc(Number(page)) || 1),
+  );
   const view = searchParams.get("view") || "grid";
   const sort = searchParams.get("sort") || "relevance";
   const handleChangeSearchParams = (key, value) => {
     if (!key || !value) return;
     const params = new URLSearchParams(searchParams);
     params.set(key, value);
-    router.push(`${pathname}?${params.toString()}`);
+
+    if (key !== "page" && key !== "view") params.delete("page");
+
+    const nextQuery = params.toString();
+    router.push(nextQuery ? `${pathname}?${nextQuery}` : pathname);
   };
-  return <div className="bg-white pt-2 pb-4">
+
+  const handleClearFilters = () => {
+    // A full navigation also resets the client-side price slider draft, which a
+    // soft router push would leave at the previous range.
+    if (typeof window !== "undefined") {
+      window.location.assign(pathname);
+      return;
+    }
+
+    router.push(pathname);
+  };
+  return (
+    <div className="bg-white pt-2 pb-4">
       <Container>
         {/* FILTER ACTION AREA */}
         <FlexBetween flexWrap="wrap" gap={2} mb={2}>
-          {query ? <div>
-              <Typography variant="h5" sx={{
-            mb: 0.5
-          }}>
-                Searching for “{query}”
-              </Typography>
-              <Typography variant="body1" sx={{
-            color: "grey.600"
-          }}>
-                {products.length} results found
-              </Typography>
-            </div> : <div />}
+          <div>
+            <Typography
+              variant="h5"
+              sx={{
+                mb: 0.5,
+              }}
+            >
+              {query ? `Searching for “${query}”` : "All products"}
+            </Typography>
+            <Typography
+              variant="body1"
+              sx={{
+                color: "grey.600",
+              }}
+            >
+              {`${totalProducts} result${totalProducts === 1 ? "" : "s"} found`}
+            </Typography>
+          </div>
 
           <FlexBox alignItems="center" columnGap={4} flexWrap="wrap">
             <FlexBox alignItems="center" gap={1} flex="1 1 0">
-              <Typography variant="body1" sx={{
-              color: "grey.600",
-              whiteSpace: "pre"
-            }}>
+              <Typography
+                variant="body1"
+                sx={{
+                  color: "grey.600",
+                  whiteSpace: "pre",
+                }}
+              >
                 Sort by:
               </Typography>
 
-              <TextField select fullWidth size="small" value={sort} variant="outlined" placeholder="Sort by" onChange={e => handleChangeSearchParams("sort", e.target.value)} sx={{
-              flex: "1 1 0",
-              minWidth: "150px"
-            }}>
-                {SORT_OPTIONS.map(item => <MenuItem value={item.value} key={item.value}>
+              <TextField
+                select
+                fullWidth
+                size="small"
+                value={sort}
+                variant="outlined"
+                placeholder="Sort by"
+                onChange={(e) =>
+                  handleChangeSearchParams("sort", e.target.value)
+                }
+                sx={{
+                  flex: "1 1 0",
+                  minWidth: "150px",
+                }}
+              >
+                {SORT_OPTIONS.map((item) => (
+                  <MenuItem value={item.value} key={item.value}>
                     {item.label}
-                  </MenuItem>)}
+                  </MenuItem>
+                ))}
               </TextField>
             </FlexBox>
 
             <FlexBox alignItems="center" my="0.25rem">
-              <Typography variant="body1" sx={{
-              color: "grey.600",
-              mr: 1
-            }}>
+              <Typography
+                variant="body1"
+                sx={{
+                  color: "grey.600",
+                  mr: 1,
+                }}
+              >
                 View:
               </Typography>
 
-              <IconButton onClick={() => handleChangeSearchParams("view", "grid")}>
-                <Apps fontSize="small" color={view === "grid" ? "primary" : "inherit"} />
+              <IconButton
+                onClick={() => handleChangeSearchParams("view", "grid")}
+              >
+                <Apps
+                  fontSize="small"
+                  color={view === "grid" ? "primary" : "inherit"}
+                />
               </IconButton>
 
-              <IconButton onClick={() => handleChangeSearchParams("view", "list")}>
-                <ViewList fontSize="small" color={view === "list" ? "primary" : "inherit"} />
+              <IconButton
+                onClick={() => handleChangeSearchParams("view", "list")}
+              >
+                <ViewList
+                  fontSize="small"
+                  color={view === "list" ? "primary" : "inherit"}
+                />
               </IconButton>
 
               {/* SHOW IN THE SMALL DEVICE */}
-              <Box display={{
-              md: "none",
-              xs: "block"
-            }}>
-                <Sidenav handler={close => <IconButton onClick={close}>
+              <Box
+                display={{
+                  md: "none",
+                  xs: "block",
+                }}
+              >
+                <Sidenav
+                  handler={(close) => (
+                    <IconButton onClick={close}>
                       <FilterList fontSize="small" />
-                    </IconButton>}>
+                    </IconButton>
+                  )}
+                >
                   <Box px={3} py={2}>
                     <ProductFilters filters={filters} />
                   </Box>
@@ -138,37 +199,76 @@ export default function ProductSearchPageView({
 
         <Grid container spacing={4}>
           {/* PRODUCT FILTER SIDEBAR AREA */}
-          <Grid size={{
-          xl: 2,
-          md: 3
-        }} sx={{
-          display: {
-            md: "block",
-            xs: "none"
-          }
-        }}>
+          <Grid
+            size={{
+              xl: 2,
+              md: 3,
+            }}
+            sx={{
+              display: {
+                md: "block",
+                xs: "none",
+              },
+            }}
+          >
             <ProductFilters filters={filters} />
           </Grid>
 
           {/* PRODUCT VIEW AREA */}
-          <Grid size={{
-          xl: 10,
-          md: 9,
-          xs: 12
-        }}>
-            {view === "grid" ? <ProductsGridView products={products} /> : <ProductsListView products={products} />}
+          <Grid
+            size={{
+              xl: 10,
+              md: 9,
+              xs: 12,
+            }}
+          >
+            {products.length > 0 ? (
+              view === "grid" ? (
+                <ProductsGridView products={products} />
+              ) : (
+                <ProductsListView products={products} />
+              )
+            ) : (
+              <Box sx={{ py: 8, textAlign: "center" }}>
+                <Typography variant="h5" sx={{ mb: 1 }}>
+                  No products found
+                </Typography>
+                <Typography
+                  variant="body1"
+                  color="text.secondary"
+                  sx={{ mb: 3 }}
+                >
+                  Try a different search, or clear the active filters.
+                </Typography>
+                <Button variant="contained" onClick={handleClearFilters}>
+                  Clear filters
+                </Button>
+              </Box>
+            )}
 
             <FlexBetween flexWrap="wrap" mt={6}>
-              <Typography variant="body1" sx={{
-              color: "grey.600"
-            }}>
+              <Typography
+                variant="body1"
+                sx={{
+                  color: "grey.600",
+                }}
+              >
                 Showing {firstIndex}-{lastIndex} of {totalProducts} Products
               </Typography>
 
-              <Pagination color="primary" variant="outlined" page={+page} count={pageCount} onChange={(_, page) => handleChangeSearchParams("page", page.toString())} />
+              <Pagination
+                color="primary"
+                variant="outlined"
+                page={currentPage}
+                count={pageCount}
+                onChange={(_, page) =>
+                  handleChangeSearchParams("page", page.toString())
+                }
+              />
             </FlexBetween>
           </Grid>
         </Grid>
       </Container>
-    </div>;
+    </div>
+  );
 }

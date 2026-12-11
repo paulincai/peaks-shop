@@ -162,7 +162,7 @@ export function getVendorNavigation(shopSlug) {
     {
       name: "Visit Store",
       icon: duotone.SiteSetting,
-      path: shopSlug ? `/shops/${shopSlug}` : "/shops",
+      path: "/",
     },
     {
       name: "Create Shop",

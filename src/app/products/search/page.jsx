@@ -18,7 +18,7 @@ export const metadata = {
 // ==============================================================
 
 export default async function ProductSearch({ searchParams }) {
-  const { q, page, sort, sale, prices, colors, brands, rating, category } =
+  const { q, page, sort, prices, colors, sales, rating, category } =
     await searchParams;
   const [filters, data] = await Promise.all([
     getFilters(),
@@ -26,10 +26,9 @@ export default async function ProductSearch({ searchParams }) {
       q,
       page,
       sort,
-      sale,
       prices,
       colors,
-      brands,
+      sales,
       rating,
       category,
     }),

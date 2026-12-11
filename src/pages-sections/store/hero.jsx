@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
@@ -26,19 +27,14 @@ export default function StoreHero() {
         mb: { xs: 5, md: 8 },
       }}
     >
-      <Box
-        component="img"
+      <Image
         src="/hero-merc-marketing.png"
         alt=""
         aria-hidden="true"
-        sx={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          objectPosition: { xs: "50% center", md: "center" },
-        }}
+        fill
+        priority
+        sizes="100vw"
+        style={{ objectFit: "cover", objectPosition: "center" }}
       />
       <Box
         aria-hidden="true"

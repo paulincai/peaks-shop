@@ -13,7 +13,6 @@ const DISALLOW = [
   "/cart",
   "/checkout",
   "/payment",
-  "/checkout-alternative",
   "/profile",
   "/address",
   "/orders",
@@ -21,15 +20,11 @@ const DISALLOW = [
   "/support-tickets",
   "/wish-list",
   "/login",
-  "/register",
-  "/reset-password",
   "/mini-cart",
   "/mobile-categories",
   "/order-confirmation",
   "/products/search",
-  "/sales-1",
-  "/sales-2",
-  "/fashion-3",
+  "/shops/create",
 ];
 
 const AI_AGENTS = [

@@ -161,7 +161,6 @@ async function buildDatasets() {
     dashboardPlatformSummary,
     dashboardProducts,
     dashboardRefundRequests,
-    dashboardReviews,
     dashboardSellers,
     layoutData,
   ] = await Promise.all([
@@ -193,7 +192,6 @@ async function buildDatasets() {
     load("../src/__server__/__db__/dashboard/platform-summary.js"),
     load("../src/__server__/__db__/dashboard/products.js"),
     load("../src/__server__/__db__/dashboard/refundRequests.js"),
-    load("../src/__server__/__db__/dashboard/reviews.js"),
     load("../src/__server__/__db__/dashboard/sellers.js"),
     load("../src/__server__/__db__/layout/data.js"),
   ]);
@@ -383,9 +381,6 @@ async function buildDatasets() {
     { name: "carts", docs: cartRaw.default },
     { name: "tickets", docs: ticketRaw.ticketList },
     { name: "messages", docs: ticketRaw.messageList },
-    { name: "reviews", docs: productsData.reviews },
-    { name: "adminreviews", docs: dashboardReviews.reviews },
-    { name: "productreviews", docs: vendor.productReviews },
     { name: "categories", docs: categories },
     { name: "brands", docs: brands },
     { name: "blogs", docs: fashion3.blogs },

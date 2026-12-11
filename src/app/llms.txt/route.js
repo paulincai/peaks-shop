@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import {
   CONTACT_EMAIL,
   CURRENCY,
+  MAIN_SITE_URL,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_TAGLINE,
@@ -15,8 +16,6 @@ import { STOREFRONT_SHOP_SLUG } from "lib/products";
 import Product from "models/Product.model";
 
 export const dynamic = "force-dynamic";
-
-const MAIN_SITE_URL = "https://www.peakssports.com";
 
 const loadProducts = unstable_cache(
   async () => {
@@ -86,6 +85,7 @@ export async function GET() {
     "",
     `- Sitemap: ${SITE_URL}/sitemap.xml`,
     `- Robots: ${SITE_URL}/robots.txt`,
+    `- Product feed (Google Merchant Center): ${SITE_URL}/feed/google-merchant`,
     "",
   ];
 

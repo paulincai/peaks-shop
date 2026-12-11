@@ -11,11 +11,11 @@ const navbarNavigation = [
       },
       {
         title: "Sale",
-        url: "/sales-1",
+        url: "/products/search",
       },
       {
-        title: "Shops",
-        url: "/shops",
+        title: "Shop all",
+        url: "/products/search",
       },
     ],
   },
@@ -26,7 +26,7 @@ const navbarNavigation = [
     child: [
       {
         title: "All Products",
-        url: "/products/search?category=clothes",
+        url: "/products/search",
       },
       {
         title: "Search",
@@ -49,19 +49,19 @@ const navbarNavigation = [
     child: [
       {
         title: "Men",
-        url: "/products/search?category=clothes",
+        url: "/products/search",
       },
       {
         title: "Women",
-        url: "/products/search?category=t-clothes",
+        url: "/products/search",
       },
       {
         title: "Accessories",
-        url: "/products/search?category=clothes",
+        url: "/products/search",
       },
       {
         title: "Shoes",
-        url: "/products/search?category=clothes",
+        url: "/products/search",
       },
     ],
   },

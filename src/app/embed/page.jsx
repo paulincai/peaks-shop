@@ -1,8 +1,8 @@
 import { EmbedShopPageView } from "pages-sections/embed/page-view";
 
 export const metadata = {
-  title: "Flash Sale",
-  description: "Shop the current Flash Sale."
+  title: "Shop",
+  description: "Shop official Peaks Sports apparel and gear.",
 };
 
 export default function EmbedShopPage() {

@@ -5,9 +5,9 @@ import Typography from "@mui/material/Typography";
 // GLOBAL CUSTOM COMPONENTS
 import ProductCard8 from "components/product-cards/product-card-8";
 
-// Shared catalogue grid used by the storefront home and the fashion-3 promo
-// sections. Pass a `title` to render a section headline; omit it for a plain
-// product listing.
+// Shared catalogue grid used by the storefront home and the embeddable shop.
+// Pass a `title` to render a section headline; omit it for a plain product
+// listing.
 export default function ProductGrid({ products, title }) {
   return (
     <Container className="mt-4">

@@ -11,6 +11,7 @@ import {
   CONTACT_EMAIL,
   CURRENCY,
   LANGUAGE,
+  MAIN_SITE_URL,
   SITE_DESCRIPTION,
   SITE_LOGO_URL,
   SITE_NAME,
@@ -104,7 +105,7 @@ export function buildOrganizationNode() {
     logo: SITE_LOGO_URL,
     description: SITE_DESCRIPTION,
     email: CONTACT_EMAIL,
-    sameAs: SOCIAL_PROFILES,
+    sameAs: [...SOCIAL_PROFILES, MAIN_SITE_URL],
     sport: "Trail running",
     address: {
       "@type": "PostalAddress",
@@ -162,7 +163,7 @@ export function buildStoreNode(shop) {
         }
       : {}),
     parentOrganization: { "@id": ORGANIZATION_ID },
-    sameAs: SOCIAL_PROFILES,
+    sameAs: [...SOCIAL_PROFILES, MAIN_SITE_URL],
     currenciesAccepted: CURRENCY,
     paymentAccepted: "Credit Card, Stripe",
     areaServed: {
@@ -172,7 +173,10 @@ export function buildStoreNode(shop) {
   };
 }
 
-export function buildProductNode(product, { url, shop, settings } = {}) {
+export function buildProductNode(
+  product,
+  { url, shop, settings, reviewSummary, reviews } = {},
+) {
   if (!product?.name) return null;
 
   const pageUrl = url || productUrl(product.slug);
@@ -205,6 +209,10 @@ export function buildProductNode(product, { url, shop, settings } = {}) {
 
   const shipping = shippingDetails(settings);
 
+  const reviewCount = Number(reviewSummary?.count) || 0;
+  const reviewAverage = Number(reviewSummary?.average) || 0;
+  const visibleReviews = Array.isArray(reviews) ? reviews.slice(0, 10) : [];
+
   return {
     "@type": "Product",
     "@id": `${pageUrl}#product`,
@@ -214,15 +222,45 @@ export function buildProductNode(product, { url, shop, settings } = {}) {
       `${product.name} from the official Peaks Sports store.`,
     image: images.length ? images : [SITE_LOGO_URL],
     sku: product.id || product.slug,
-    mpn: product.id || product.slug,
     url: pageUrl,
     brand: {
       "@type": "Brand",
-      name: cleanHeader(shop?.name) || SITE_NAME,
+      name: cleanHeader(product.brand) || cleanHeader(shop?.name) || SITE_NAME,
     },
     category: humanCategory(product.categories?.[0]),
     ...(product.color ? { color: product.color } : {}),
     ...(additionalProperty.length ? { additionalProperty } : {}),
+    ...(reviewCount > 0 && reviewAverage > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(reviewAverage.toFixed(2)),
+            reviewCount: Math.trunc(reviewCount),
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
+    ...(visibleReviews.length > 0
+      ? {
+          review: visibleReviews.map((review) => ({
+            "@type": "Review",
+            author: {
+              "@type": "Person",
+              name: review.customerName || "Verified customer",
+            },
+            ...(review.createdAt ? { datePublished: review.createdAt } : {}),
+            ...(review.title ? { name: review.title } : {}),
+            reviewBody: review.comment,
+            reviewRating: {
+              "@type": "Rating",
+              ratingValue: Number(review.rating),
+              bestRating: 5,
+              worstRating: 1,
+            },
+          })),
+        }
+      : {}),
     offers: {
       "@type": "Offer",
       "@id": `${pageUrl}#offer`,
@@ -239,6 +277,10 @@ export function buildProductNode(product, { url, shop, settings } = {}) {
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
+      eligibleRegion: {
+        "@type": "Country",
+        name: "United Arab Emirates",
+      },
       seller: {
         "@type": "Organization",
         "@id": ORGANIZATION_ID,
@@ -259,7 +301,7 @@ export function buildItemListNode({ id, name, items } = {}) {
     "@type": "ItemList",
     ...(id ? { "@id": id } : {}),
     ...(name ? { name } : {}),
-    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    itemListOrder: "https://schema.org/ItemListUnordered",
     numberOfItems: list.length,
     itemListElement: list.map((item, index) => ({
       "@type": "ListItem",

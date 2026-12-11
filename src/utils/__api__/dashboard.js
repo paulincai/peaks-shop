@@ -11,6 +11,7 @@ import connectDB from "lib/mongodb";
 import { USER_TYPES } from "lib/auth/roles";
 import { formatDate } from "lib/dates";
 import { minorToMajor, num, round2 } from "lib/numbers";
+import { listAllReviews } from "lib/product-reviews";
 import { totalStock } from "lib/products/availability";
 import { REFUND_FIELDS, toRefundRequestDTO } from "lib/refunds";
 import { getShopBySlug } from "lib/shops";
@@ -21,7 +22,6 @@ import PackagePayment from "models/PackagePayment.model";
 import Payout from "models/Payout.model";
 import PayoutRequest from "models/PayoutRequest.model";
 import Product from "models/Product.model";
-import ProductReview from "models/ProductReview.model";
 import RefundRequest from "models/RefundRequest.model";
 import Shop from "models/Shop.model";
 import User from "models/User.model";
@@ -208,18 +208,9 @@ const brands = cache(async () => {
 });
 
 // product reviews
-// Same denormalized review snapshot the vendor reader uses (lib/reviews.js
-// reviewRowFields), so the admin and vendor tables report the same fields.
-const reviews = cache(async () => {
-  await connectDB();
-
-  const docs = await ProductReview.find({})
-    .select("rating comment product.id product.title product.thumbnail customer.name")
-    .sort({ _id: -1 })
-    .lean();
-
-  return docs.map(({ _id, ...rest }) => ({ ...rest, id: String(_id) }));
-});
+// Reads the live shopreviews collection through the shared reader so the admin
+// and vendor views render the same review records and status vocabulary.
+const reviews = cache(async () => listAllReviews());
 
 // orders
 const orders = cache(async () => {
@@ -403,7 +394,9 @@ const payoutRequests = cache(async () => {
   await connectDB();
 
   const docs = await PayoutRequest.find({})
-    .select("no seller shopName totalAmount requestAmount date createdAt status")
+    .select(
+      "no seller shopName totalAmount requestAmount date createdAt status",
+    )
     .sort({ _id: -1 })
     .lean();
 

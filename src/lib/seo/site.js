@@ -68,6 +68,7 @@ export const SITE_LOGO_PATH = "/peaks-logo-black.png";
 export const SITE_LOGO_URL = `${SITE_URL}${SITE_LOGO_PATH}`;
 
 export const CONTACT_EMAIL = "info@peakssports.com";
+export const MAIN_SITE_URL = "https://www.peakssports.com";
 export const SOCIAL_PROFILES = ["https://www.instagram.com/peaks_sports/"];
 
 export const CURRENCY = "AED";

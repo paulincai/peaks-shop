@@ -94,7 +94,7 @@ export default function MiniCart() {
               height: 40,
             }}
             LinkComponent={Link}
-            href="/checkout-alternative"
+            href="/checkout"
           >
             Checkout Now ({currency(getTotalPrice())})
           </Button>

@@ -10,11 +10,6 @@ export const StyledRoot = styled("div")(({ theme }) => ({
     paddingTop: theme.spacing(1),
     marginBottom: theme.spacing(3),
   },
-  "& .shop": {
-    display: "flex",
-    alignItems: "center",
-    gap: theme.spacing(1),
-  },
   "& .variant-group": {
     gap: "0.5rem",
     display: "flex",

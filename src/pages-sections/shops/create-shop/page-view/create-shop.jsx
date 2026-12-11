@@ -175,9 +175,9 @@ export default function CreateShopPageView({ user, existingShop = null }) {
             <Button
               variant="outlined"
               color="primary"
-              onClick={() => router.push(`/shops/${created.slug}`)}
+              onClick={() => router.push("/")}
             >
-              View shop page
+              Visit storefront
             </Button>
             <Button variant="text" color="primary" onClick={handleReset}>
               Create another shop
@@ -195,9 +195,7 @@ export default function CreateShopPageView({ user, existingShop = null }) {
           Open your shop
         </Typography>
         <Typography color="text.secondary" sx={{ mb: 3 }}>
-          {user?.name
-            ? `Signed in as ${user.name}. `
-            : ""}
+          {user?.name ? `Signed in as ${user.name}. ` : ""}
           Set up your shop in a few steps and start selling.
         </Typography>
 
@@ -217,8 +215,8 @@ export default function CreateShopPageView({ user, existingShop = null }) {
               </Button>
             }
           >
-            You already manage {existingShop.name}. You can still create
-            another shop.
+            You already manage {existingShop.name}. You can still create another
+            shop.
           </Alert>
         ) : null}
 

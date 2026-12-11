@@ -284,6 +284,7 @@ export function toClientProduct(product) {
         : Number(product.salePrice),
     stock: Number(product?.stock) || 0,
     color: String(product?.color || "").trim(),
+    brand: String(product?.brand || "").trim(),
     sizes: readProductSizes(product?.sizes),
     tags: Array.isArray(product?.tags) ? product.tags : [],
     categories: Array.isArray(product?.categories) ? product.categories : [],

@@ -4,6 +4,12 @@ import { notFound } from "next/navigation";
 import { ProductDetailsPageView } from "pages-sections/product-details/page-view";
 
 // API FUNCTIONS
+import { getCurrentUser } from "lib/auth/server";
+import {
+  getProductReviewSummary,
+  getReviewViewerState,
+  listProductReviews,
+} from "lib/product-reviews";
 import { getStorefrontProduct, getStorefrontProductPage } from "lib/products";
 
 export async function generateMetadata({ params }) {
@@ -24,11 +30,22 @@ export default async function EmbedProductDetails({ params }) {
 
   if (!data) notFound();
 
+  const product = data.product;
+  const user = await getCurrentUser().catch(() => null);
+  const [reviewSummary, reviews, reviewViewer] = await Promise.all([
+    getProductReviewSummary(product.id),
+    listProductReviews(product.id),
+    getReviewViewerState({ productId: product.id, user }),
+  ]);
+
   return (
     <ProductDetailsPageView
-      product={data.product}
+      product={product}
       relatedProducts={data.relatedProducts}
       frequentlyBought={[]}
+      reviewSummary={reviewSummary}
+      reviews={reviews}
+      reviewViewer={reviewViewer}
       embedded
     />
   );

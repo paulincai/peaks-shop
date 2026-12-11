@@ -262,7 +262,7 @@ export default function FooterPeaks() {
               mb: "-0.08em",
             }}
           >
-            Peak Sports
+            Peaks Sports
           </Typography>
 
           <Box

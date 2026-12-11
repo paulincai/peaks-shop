@@ -83,6 +83,22 @@ export async function countStorefrontProducts(shopSlug = STOREFRONT_SHOP_SLUG) {
   return Product.countDocuments({ shopSlug, published: { $ne: false } });
 }
 
+// Full published catalogue for machine-readable feeds (Google Merchant Center).
+// The storefront list projection omits descriptions, so feeds read their own
+// projection rather than re-fetching each product by slug.
+export async function listStorefrontFeedProducts(limit = 1000) {
+  await connectDB();
+
+  return Product.find({
+    shopSlug: STOREFRONT_SHOP_SLUG,
+    published: { $ne: false },
+  })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .select(PRODUCT_LIST_FIELDS)
+    .lean();
+}
+
 // Sitemap-only projection, cached across requests. The sitemap is dynamic so
 // builds never require the database, but crawler hits should not re-read the
 // whole catalogue or its heavy arrays.

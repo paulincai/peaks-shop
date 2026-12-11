@@ -1,4 +1,14 @@
-// The embedded shop's home is the Flash Sale view. It reuses the homepage
-// Flash Sale section (pages-sections/fashion-3/section-2) so the two cannot
-// drift apart.
-export { default } from "pages-sections/fashion-3/section-2";
+import ProductGrid from "components/product-grid";
+
+import { STOREFRONT_SHOP_SLUG, listStorefrontProducts } from "lib/products";
+import { toStorefrontProduct } from "lib/products/fields";
+
+// The embeddable shop home reuses the live storefront catalogue instead of the
+// template's static Flash Sale data.
+export default async function EmbedShopProducts() {
+  const products = (await listStorefrontProducts(STOREFRONT_SHOP_SLUG, 12)).map(
+    (product) => toStorefrontProduct(product),
+  );
+
+  return <ProductGrid products={products} title="Shop" />;
+}
