@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 
 import connectDB from "lib/mongodb";
+import {
+  isRetryableMailError,
+  sendOrderConfirmationForIntent,
+} from "lib/email/transactional";
 import { buildStockDecrements } from "lib/products/stock";
 import { getStripe } from "lib/stripe";
 import Order from "models/Order.model";
 import Product from "models/Product.model";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 async function setOrderStatus(paymentIntentId, status, extra = {}) {
   if (!paymentIntentId) return;
@@ -89,6 +94,23 @@ async function handleEvent(event) {
         // Keep the existing best-effort contract: a Mongo hiccup must not 500
         // the webhook after a real payment was captured.
         console.error("[stripe] Failed to mark order paid / decrement:", error);
+      }
+
+      try {
+        await sendOrderConfirmationForIntent(intent.id);
+      } catch (error) {
+        if (isRetryableMailError(error)) {
+          console.error(
+            "[email] Failed to send order confirmation; requesting Stripe retry:",
+            error,
+          );
+          throw error;
+        }
+
+        console.error(
+          "[email] Permanent order confirmation failure; not retrying:",
+          error,
+        );
       }
       break;
     }

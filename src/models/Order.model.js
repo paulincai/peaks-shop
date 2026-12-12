@@ -43,6 +43,8 @@ const orderSchema = new mongoose.Schema(
       name: { type: String, default: null },
     },
     paidAt: { type: Date, default: null },
+    confirmationEmailSentAt: { type: Date, default: null },
+    confirmationEmailClaimedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );
