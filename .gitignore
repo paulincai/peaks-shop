@@ -18,6 +18,3 @@ firebase-debug.log
 .next/*
 .vercel
 .env*
-
-# Local Netlify folder
-.netlify

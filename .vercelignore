@@ -4,7 +4,6 @@ secrets/
 .env*.local
 
 # Local build artifacts and caches
-.netlify/
 .seed-backups/
 .next/
 node_modules/
@@ -16,7 +15,6 @@ merc/
 .kilo/
 .vscode/
 firebase-debug.log
-deno.lock
 TO_DO_MARKETING.md
 flouer_power_seo.md
 hover-card.png
