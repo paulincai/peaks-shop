@@ -3,15 +3,13 @@ import Rating from "@mui/material/Rating";
 import IconButton from "@mui/material/IconButton";
 import RemoveRedEye from "@mui/icons-material/RemoveRedEye";
 
-// GLOBAL CUSTOM COMPONENTS
-import LazyImage from "components/LazyImage";
-
 // LOCAL CUSTOM COMPONENTS
 import AddToCart from "./add-to-cart";
 import ProductPrice from "../product-price";
 import ProductTitle from "../product-title";
 import DiscountChip from "../discount-chip";
 import FavoriteButton from "./favorite-button";
+import ProductImageGallery from "./image-gallery";
 
 // STYLED COMPONENTS
 import { ImageWrapper, ContentWrapper, StyledCard, HoverIconWrapper } from "./styles";
@@ -27,17 +25,19 @@ import { ImageWrapper, ContentWrapper, StyledCard, HoverIconWrapper } from "./st
 export default function ProductCard1({
   product,
   showProductSize,
-  showRating = true
+  showRating = true,
+  sx
 }) {
   const {
     slug,
     title,
     price,
     thumbnail,
+    images,
     rating,
     discount
   } = product;
-  return <StyledCard elevation={6}>
+  return <StyledCard elevation={6} sx={sx}>
       <ImageWrapper>
         {/* DISCOUNT PERCENT CHIP IF AVAILABLE */}
         <DiscountChip discount={discount} />
@@ -53,10 +53,12 @@ export default function ProductCard1({
           <FavoriteButton />
         </HoverIconWrapper>
 
-        {/* PRODUCT IMAGE / THUMBNAIL */}
-        <Link href={`/products/${slug}`}>
-          <LazyImage priority alt={title} width={500} height={500} src={thumbnail} className="thumbnail" />
-        </Link>
+        {/* PRODUCT IMAGE GALLERY / THUMBNAILS */}
+        <ProductImageGallery
+          href={`/products/${slug}`}
+          images={images?.length ? images : [thumbnail]}
+          title={title}
+        />
       </ImageWrapper>
 
       <ContentWrapper>

@@ -51,9 +51,6 @@ export default function HoverActions({ product }) {
       {/* PRODUCT QUICK VIEW BUTTON */}
       <div className="quick-view-btn">
         <QuickViewButton
-          fullWidth
-          size="large"
-          color="dark"
           variant="contained"
           className="product-view-action"
           onClick={() =>

@@ -20,6 +20,7 @@ export default function RelatedProducts({
   if (!products || !products.length) return null;
   return <div className="mb-4">
       <Typography variant="h3" sx={{
+      mt: 5,
       mb: 3
     }}>
         Related Products
@@ -32,7 +33,12 @@ export default function RelatedProducts({
         sm: 6,
         xs: 12
       }} key={product.id}>
-            <ProductCard1 product={product} />
+            <ProductCard1
+              product={product}
+              sx={{
+                backgroundColor: "common.white"
+              }}
+            />
           </Grid>)}
       </Grid>
     </div>;

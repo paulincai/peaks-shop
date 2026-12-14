@@ -45,12 +45,16 @@ export default function ProductQuickView({ product }) {
       sx={{
         zIndex: 1501,
         boxShadow: 5,
+        "& .MuiDialog-paper": {
+          backgroundColor: "#fff",
+        },
       }}
     >
       <DialogContent
         sx={{
           maxWidth: 900,
           width: "100%",
+          backgroundColor: "#fff",
         }}
       >
         <div>
@@ -158,9 +162,12 @@ export default function ProductQuickView({ product }) {
 
               <Button
                 size="large"
-                color="dark"
+                color="secondary"
                 variant="contained"
                 onClick={handleSelectSize}
+                sx={{
+                  padding: ".6rem 2rem",
+                }}
               >
                 Select size
               </Button>
@@ -172,11 +179,16 @@ export default function ProductQuickView({ product }) {
           onClick={router.back}
           sx={{
             position: "absolute",
-            top: 3,
-            right: 3,
+            top: 12,
+            right: 12,
+            backgroundColor: "secondary.main",
+            color: "#fff",
+            ":hover": {
+              backgroundColor: "secondary.dark",
+            },
           }}
         >
-          <Close fontSize="small" color="secondary" />
+          <Close fontSize="small" />
         </IconButton>
       </DialogContent>
     </Dialog>
