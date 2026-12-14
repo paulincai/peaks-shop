@@ -1,3 +1,22 @@
+# Local secrets (production uses platform env vars)
 secrets/
 .env
 .env*.local
+
+# Local build artifacts and caches
+.netlify/
+.seed-backups/
+.next/
+node_modules/
+
+# Seed-only source photography; production serves optimized WebP from S3
+merc/
+
+# Local tooling and docs not needed at runtime
+.kilo/
+.vscode/
+firebase-debug.log
+deno.lock
+TO_DO_MARKETING.md
+flouer_power_seo.md
+hover-card.png
