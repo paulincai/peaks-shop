@@ -155,6 +155,7 @@ export async function finalizeSale({
   chargeMethod,
   lines,
   customerEmail,
+  note,
   stripePaymentIntentId,
 }) {
   if (!Array.isArray(lines) || lines.length === 0) {
@@ -162,6 +163,8 @@ export async function finalizeSale({
   }
 
   await connectDB();
+
+  const isGiveaway = chargeMethod === "giveaway";
 
   if (stripePaymentIntentId) {
     const existing = await Sale.findOne({ stripePaymentIntentId }).lean();
@@ -181,15 +184,18 @@ export async function finalizeSale({
     return { error: "insufficient_stock", items: [stock.failed] };
   }
 
-  const amount = calculateSaleAmount(lines);
+  // A giveaway removes stock but collects no money: force the total to zero
+  // rather than trusting any catalog price, and record it outside the paid
+  // revenue reports.
+  const amount = isGiveaway ? 0 : calculateSaleAmount(lines);
 
   try {
     const sale = await Sale.create({
       shopSlug,
       staffSub: staffSub || "",
       staffName: staffName || "",
-      status: "paid",
-      channel: "pos",
+      status: isGiveaway ? "recorded" : "paid",
+      channel: isGiveaway ? "giveaway" : "pos",
       chargeMethod,
       currency: getStripeCurrency(),
       amount,
@@ -204,6 +210,7 @@ export async function finalizeSale({
         size: line.size || "",
       })),
       customerEmail: customerEmail || "",
+      note: note || "",
       stripePaymentIntentId: stripePaymentIntentId || null,
       stockDecremented: true,
       createdBySub: staffSub || "",
@@ -267,7 +274,7 @@ export async function listShopSales(shopSlug, limit = 200) {
     .sort({ createdAt: -1 })
     .limit(limit)
     .select(
-      "shopSlug staffName status channel chargeMethod currency amount subtotal items customerEmail createdAt finalizedAt",
+      "shopSlug staffName status channel chargeMethod currency amount subtotal items customerEmail note createdAt finalizedAt",
     )
     .lean();
 }

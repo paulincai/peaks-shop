@@ -36,13 +36,20 @@ const tableHeading = [
   { id: "items", label: "Items", align: "left" },
   { id: "chargeMethod", label: "Method", align: "left" },
   { id: "status", label: "Status", align: "left" },
+  { id: "note", label: "Note", align: "left" },
   { id: "amount", label: "Total", align: "right" },
 ];
 
-const METHOD_LABELS = { cash: "Cash", card: "Card", other: "Other" };
+const METHOD_LABELS = {
+  cash: "Cash",
+  card: "Card",
+  other: "Other",
+  giveaway: "Giveaway",
+};
 
 const STATUS_COLORS = {
   paid: "success",
+  recorded: "info",
   pending: "warning",
   canceled: "error",
 };
@@ -55,13 +62,25 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
 }
 
+function itemLabel(items = []) {
+  return items
+    .map((item) => {
+      const qty = Number(item.qty) || 0;
+
+      return qty > 1 ? `${item.title} ×${qty}` : item.title;
+    })
+    .filter(Boolean)
+    .join(", ");
+}
+
 export default function VendorSalesPageView({ sales = [] }) {
   // Give the table scalar sort keys. `items` becomes the total quantity so the
-  // column sorts numerically while the array stays out of the sort comparator.
+  // column sorts numerically while the text list stays in `itemLabel`.
   const rows = useMemo(
     () =>
       sales.map((sale) => ({
         ...sale,
+        itemLabel: itemLabel(sale.items),
         items: (sale.items || []).reduce(
           (count, item) => count + (Number(item.qty) || 0),
           0,
@@ -88,12 +107,12 @@ export default function VendorSalesPageView({ sales = [] }) {
   return (
     <PageWrapper title="Sales">
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        In-person sales rung up from the Point of Sale.
+        In-person sales and recorded giveaways from the Point of Sale.
       </Typography>
 
       <Card>
         <OverlayScrollbar>
-          <TableContainer sx={{ minWidth: 720 }}>
+          <TableContainer sx={{ minWidth: 900 }}>
             <Table>
               <TableHeader
                 order={order}
@@ -112,7 +131,16 @@ export default function VendorSalesPageView({ sales = [] }) {
 
                       <TableCell align="left">#{sale.number}</TableCell>
 
-                      <TableCell align="left">{sale.items}</TableCell>
+                      <TableCell align="left">
+                        <Typography
+                          variant="body2"
+                          noWrap
+                          title={sale.itemLabel}
+                          sx={{ maxWidth: 220 }}
+                        >
+                          {sale.itemLabel || "—"}
+                        </Typography>
+                      </TableCell>
 
                       <TableCell align="left">
                         {METHOD_LABELS[sale.chargeMethod] || sale.chargeMethod}
@@ -127,10 +155,24 @@ export default function VendorSalesPageView({ sales = [] }) {
                         />
                       </TableCell>
 
+                      <TableCell align="left">
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          noWrap
+                          title={sale.note}
+                          sx={{ maxWidth: 220 }}
+                        >
+                          {sale.note || "—"}
+                        </Typography>
+                      </TableCell>
+
                       <TableCell align="right">
                         <Box>
                           <Typography variant="body2" component="span">
-                            {currency(sale.amount / 100)}
+                            {sale.channel === "giveaway"
+                              ? "Free"
+                              : currency(sale.amount / 100)}
                           </Typography>
                         </Box>
                       </TableCell>

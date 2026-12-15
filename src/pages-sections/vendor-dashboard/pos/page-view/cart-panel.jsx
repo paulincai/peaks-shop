@@ -16,6 +16,7 @@ import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 
 import { currency } from "lib";
+import { MAX_NOTE_LENGTH } from "lib/sales/constants";
 import { MINIMUM_PAYMENT_AMOUNT } from "lib/stripe/cart";
 
 function lineKey(line) {
@@ -31,12 +32,15 @@ export default function CartPanel({
   onChargeMethodChange,
   customerEmail,
   onCustomerEmailChange,
+  giveawayNote,
+  onGiveawayNoteChange,
   onChangeQty,
   onRemove,
   onCharge,
   submitting,
 }) {
   const cardTooSmall = cartMinor < MINIMUM_PAYMENT_AMOUNT;
+  const isGiveaway = chargeMethod === "giveaway";
 
   return (
     <Card sx={{ p: 2, position: { md: "sticky" }, top: { md: 16 } }}>
@@ -109,7 +113,18 @@ export default function CartPanel({
         sx={{ mb: 2 }}
       >
         <Typography variant="subtitle1">Total</Typography>
-        <Typography variant="h6">{currency(cartTotal)}</Typography>
+
+        <Box sx={{ textAlign: "right" }}>
+          <Typography variant="h6">
+            {isGiveaway ? "Free" : currency(cartTotal)}
+          </Typography>
+
+          {isGiveaway ? (
+            <Typography variant="caption" color="text.secondary">
+              Retail value {currency(cartTotal)}
+            </Typography>
+          ) : null}
+        </Box>
       </Stack>
 
       <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -127,7 +142,25 @@ export default function CartPanel({
         <ToggleButton value="cash">Cash</ToggleButton>
         <ToggleButton value="card">Card</ToggleButton>
         <ToggleButton value="other">Other</ToggleButton>
+        <ToggleButton value="giveaway">Giveaway</ToggleButton>
       </ToggleButtonGroup>
+
+      {isGiveaway ? (
+        <TextField
+          fullWidth
+          required
+          multiline
+          minRows={2}
+          size="small"
+          label="Giveaway note"
+          placeholder="What happened to these items? e.g. Raffle prize at Dubai Marathon"
+          value={giveawayNote}
+          onChange={(event) => onGiveawayNoteChange(event.target.value)}
+          slotProps={{ htmlInput: { maxLength: MAX_NOTE_LENGTH } }}
+          helperText="Required. Stock is deducted and no revenue is recorded."
+          sx={{ mb: 2 }}
+        />
+      ) : null}
 
       <TextField
         fullWidth
@@ -146,6 +179,13 @@ export default function CartPanel({
         </Alert>
       ) : null}
 
+      {isGiveaway ? (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Giveaways deduct stock, record no revenue, and appear in Sales with
+          your note.
+        </Alert>
+      ) : null}
+
       <Button
         fullWidth
         size="large"
@@ -153,11 +193,13 @@ export default function CartPanel({
         color="info"
         loading={submitting}
         disabled={
-          cart.length === 0 || (chargeMethod === "card" && cardTooSmall)
+          cart.length === 0 ||
+          (chargeMethod === "card" && cardTooSmall) ||
+          (isGiveaway && !giveawayNote.trim())
         }
         onClick={onCharge}
       >
-        Charge {currency(cartTotal)}
+        {isGiveaway ? "Record giveaway" : `Charge ${currency(cartTotal)}`}
       </Button>
     </Card>
   );

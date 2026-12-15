@@ -16,10 +16,11 @@ function json(body, status = 200) {
   return NextResponse.json(body, { status, headers: NO_STORE });
 }
 
-// Records a cash or "other" sale: resolves the cart against the shop's catalogue,
-// strictly discharges stock, and writes the Sale. Card sales are rejected here
-// and must go through the manual-capture intent/finalize flow so the charge and
-// the stock discharge stay in lockstep.
+// Records a cash, "other", or giveaway entry: resolves the cart against the
+// shop's catalogue, strictly discharges stock, and writes the Sale. A giveaway
+// is forced to a zero amount by finalizeSale and requires a note explaining it.
+// Card sales are rejected here and must go through the manual-capture
+// intent/finalize flow so the charge and the stock discharge stay in lockstep.
 export async function POST(request) {
   const body = await request.json().catch(() => null);
 
@@ -60,6 +61,7 @@ export async function POST(request) {
       chargeMethod: input.chargeMethod,
       lines: resolved,
       customerEmail: input.customerEmail,
+      note: input.note,
     });
 
     if (result.error) {
