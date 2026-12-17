@@ -27,8 +27,14 @@ export const CardMedia = styled("div")(({ theme }) => ({
     transition: "0.3s",
   },
   ".quick-view-btn": {
-    position: "relative",
-    marginInline: theme.spacing(1),
+    position: "absolute",
+    bottom: 12,
+    left: 0,
+    right: 0,
+    display: "flex",
+    justifyContent: "center",
+    paddingInline: theme.spacing(1),
+    pointerEvents: "none",
   },
 }));
 export const CardContent = styled("div")(({ theme }) => ({
@@ -52,9 +58,12 @@ export const AddToCartButton = styled(IconButton)(({ theme }) => ({
   top: 15,
   right: -40,
   position: "absolute",
-  backgroundColor: "white",
-  transition: "right 0.3s .1s",
-  color: theme.palette.text.primary,
+  backgroundColor: theme.palette.secondary.main,
+  transition: "right 0.3s .1s, background-color 0.3s",
+  color: "#fff",
+  ":hover": {
+    backgroundColor: theme.palette.secondary.dark,
+  },
   ".icon": {
     fontSize: 16,
   },
@@ -63,18 +72,21 @@ export const FavoriteButton = styled(IconButton)(({ theme }) => ({
   top: 55,
   right: -40,
   position: "absolute",
-  backgroundColor: "white",
-  transition: "right 0.3s .2s",
-  color: theme.palette.text.primary,
+  backgroundColor: theme.palette.secondary.main,
+  transition: "right 0.3s .2s, background-color 0.3s",
+  color: "#fff",
+  ":hover": {
+    backgroundColor: theme.palette.secondary.dark,
+  },
   ".icon": {
     fontSize: 16,
   },
 }));
 export const QuickViewButton = styled(Button)({
-  left: 0,
-  bottom: 12,
   opacity: 0,
-  borderRadius: 12,
-  position: "absolute",
-  transition: "opacity 0.5s",
+  padding: "0.45rem 1.4rem",
+  fontSize: 13,
+  lineHeight: 1.4,
+  pointerEvents: "auto",
+  transition: "opacity 0.5s, background-color 0.3s",
 });

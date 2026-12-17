@@ -82,6 +82,17 @@ export default function ProductIntro({ product, reviewSummary = {} }) {
             {product.title}
           </Typography>
 
+          {/* PRODUCT DESCRIPTION */}
+          {product.description ? (
+            <Typography
+              variant="body1"
+              color="text.secondary"
+              sx={{ mb: 2, maxWidth: 560, whiteSpace: "pre-line" }}
+            >
+              {product.description}
+            </Typography>
+          ) : null}
+
           {/* PRODUCT BRAND */}
           {product.brand && (
             <p className="brand">

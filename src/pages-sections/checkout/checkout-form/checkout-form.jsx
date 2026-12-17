@@ -22,6 +22,8 @@ import countryList from "data/countryList";
 // STYLED COMPONENT
 import { ButtonWrapper, CardRoot, FormWrapper } from "./styles";
 
+const CHECKOUT_EMAIL_KEY = "peaks:checkout-email";
+
 
 // uncomment these fields below for from validation
 const validationSchema = yup.object().shape({
@@ -84,7 +86,12 @@ export default function CheckoutForm() {
     }
   } = methods;
   const handleSubmitForm = handleSubmit(values => {
-    alert(JSON.stringify(values, null, 2));
+    try {
+      window.sessionStorage.setItem(
+        CHECKOUT_EMAIL_KEY,
+        String(values.shipping_email || "").trim()
+      );
+    } catch {}
     push("/payment");
   });
   const sameAsShipping = watch("same_as_shipping");

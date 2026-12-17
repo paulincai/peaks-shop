@@ -74,8 +74,8 @@ const PRODUCTS = [
     imageFiles: ["9.png"],
   },
   {
-    slug: "the-baad-goat",
-    name: "THE BAAD GOAT",
+    slug: "the-baah-goat",
+    name: "THE BAAH GOAT",
     color: "Dusty Berry",
     description: "Playfully rebellious. Unapologetically different.",
     imageFiles: ["10.png"],

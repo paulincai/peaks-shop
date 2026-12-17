@@ -64,7 +64,7 @@ export default function FooterPeaks() {
   return (
     <Box component="footer" sx={{ color: "common.bone" }}>
       {/* CALL TO ACTION BAND */}
-      <Box sx={{ backgroundColor: "secondary.main", color: "common.ink" }}>
+      <Box className="on-steel" sx={{ backgroundColor: "secondary.main", color: "common.ink" }}>
         <Container maxWidth="xl">
           <Box
             sx={{

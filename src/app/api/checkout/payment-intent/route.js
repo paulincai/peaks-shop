@@ -15,6 +15,16 @@ import Product from "models/Product.model";
 
 export const dynamic = "force-dynamic";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function normalizeEmail(value) {
+  const email = String(value || "").trim();
+
+  if (email.length === 0 || email.length > 254) return "";
+
+  return EMAIL_PATTERN.test(email) ? email : "";
+}
+
 // Collapses duplicate cart lines for the same product/color/size into one line
 // with the summed quantity. The client cart already dedupes by that key, but the
 // endpoint is directly reachable, and validating each duplicate independently
@@ -128,6 +138,7 @@ export async function POST(request) {
   }
 
   const items = normalizeCartItems(body?.items);
+  const checkoutEmail = normalizeEmail(body?.email);
 
   if (!items) {
     return NextResponse.json(
@@ -182,6 +193,7 @@ export async function POST(request) {
 
   const currency = getStripeCurrency();
   const user = await getCurrentUser().catch(() => null);
+  const recipientEmail = checkoutEmail || user?.email || null;
 
   let stripe;
 
@@ -200,7 +212,7 @@ export async function POST(request) {
       amount,
       currency,
       automatic_payment_methods: { enabled: true },
-      receipt_email: user?.email || undefined,
+      receipt_email: recipientEmail || undefined,
       description: `Checkout (${resolved.length} item${resolved.length > 1 ? "s" : ""})`,
       metadata: {
         userId: user?.sub || "",
@@ -232,7 +244,7 @@ export async function POST(request) {
             })),
             customer: {
               sub: user?.sub || null,
-              email: user?.email || null,
+              email: recipientEmail,
               name: user?.name || null,
             },
           },

@@ -1,8 +1,13 @@
 import mongoose from "mongoose";
 
-export const SALE_STATUSES = ["pending", "paid", "canceled"];
-export const SALE_CHANNELS = ["pos"];
-export const SALE_CHARGE_METHODS = ["cash", "card", "other"];
+import {
+  MAX_NOTE_LENGTH,
+  SALE_CHARGE_METHODS,
+} from "lib/sales/constants";
+
+export const SALE_STATUSES = ["pending", "paid", "recorded", "canceled"];
+export const SALE_CHANNELS = ["pos", "giveaway"];
+export { SALE_CHARGE_METHODS };
 
 // One sold line. Mirrors Order.items so the online and in-person sale records
 // read the same way: `unitPrice` is stored in major units (AED) exactly like
@@ -38,6 +43,8 @@ const saleSchema = new mongoose.Schema(
       default: "paid",
       index: true,
     },
+    // Giveaways use status "recorded" (not "paid") so revenue queries that
+    // filter on paid, such as the vendor dashboard, never count free stock.
     channel: { type: String, enum: SALE_CHANNELS, default: "pos" },
     chargeMethod: {
       type: String,
@@ -45,13 +52,18 @@ const saleSchema = new mongoose.Schema(
       required: true,
     },
     currency: { type: String, required: true },
-    // Minor units (fils), matching the Stripe amount for card sales.
+    // Minor units (fils), matching the Stripe amount for card sales. Giveaways
+    // store 0 because no money changed hands.
     amount: { type: Number, required: true },
     subtotal: { type: Number, required: true },
     items: { type: [saleItemSchema], default: [] },
     customerEmail: { type: String, default: "" },
+    // Free-text description of what happened. Required for giveaways so the
+    // record explains itself long after the event; empty for normal sales.
+    note: { type: String, default: "", maxlength: MAX_NOTE_LENGTH },
     // Set only for card sales. The partial index below ignores the null that
-    // cash/other sales carry, so it stays unique without colliding on null.
+    // cash/other/giveaway sales carry, so it stays unique without colliding on
+    // null.
     stripePaymentIntentId: { type: String, default: null },
     // Guards the strict stock discharge from double-applying (mirrors Order).
     stockDecremented: { type: Boolean, default: false },

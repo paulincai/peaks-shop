@@ -13,10 +13,17 @@ import Typography from "@mui/material/Typography";
 
 import { currency } from "lib";
 
-const METHOD_LABELS = { cash: "Cash", card: "Card", other: "Other" };
+const METHOD_LABELS = {
+  cash: "Cash",
+  card: "Card",
+  other: "Other",
+  giveaway: "Giveaway",
+};
 
 export default function SaleConfirmation({ shopSlug, sale, onReset }) {
   const email = sale.customerEmail;
+  const isGiveaway =
+    sale.channel === "giveaway" || sale.chargeMethod === "giveaway";
 
   return (
     <Card
@@ -30,7 +37,7 @@ export default function SaleConfirmation({ shopSlug, sale, onReset }) {
       <CheckCircle color="success" sx={{ fontSize: 56 }} />
 
       <Typography variant="h4" sx={{ mt: 1 }}>
-        Sale complete
+        {isGiveaway ? "Giveaway recorded" : "Sale complete"}
       </Typography>
 
       <Typography color="text.secondary" sx={{ mt: 0.5 }}>
@@ -38,7 +45,7 @@ export default function SaleConfirmation({ shopSlug, sale, onReset }) {
       </Typography>
 
       <Typography variant="h3" sx={{ my: 2 }}>
-        {currency(sale.amount / 100)}
+        {isGiveaway ? "Free" : currency(sale.amount / 100)}
       </Typography>
 
       <Alert severity="success" icon={false} sx={{ mb: 2 }}>
@@ -68,15 +75,29 @@ export default function SaleConfirmation({ shopSlug, sale, onReset }) {
             </Box>
 
             <Typography variant="body2">
-              {currency(item.unitPrice * item.qty)}
+              {isGiveaway ? "Free" : currency(item.unitPrice * item.qty)}
             </Typography>
           </Box>
         ))}
       </Stack>
 
+      {isGiveaway && sale.note ? (
+        <Box sx={{ textAlign: "left", mb: 3 }}>
+          <Typography variant="subtitle2">Giveaway note</Typography>
+
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ whiteSpace: "pre-wrap" }}
+          >
+            {sale.note}
+          </Typography>
+        </Box>
+      ) : null}
+
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
         <Button fullWidth variant="contained" color="info" onClick={onReset}>
-          Charge another
+          {isGiveaway ? "Record another" : "Charge another"}
         </Button>
 
         <Button

@@ -45,6 +45,19 @@ export const components = {
       ".bg-white": {
         backgroundColor: "white"
       },
+      // Buttons sitting on a steel (#8DA6C4) surface stay black, but keep the
+      // global fully-rounded shape.
+      ".on-steel .MuiButton-root": {
+        color: dark.contrastText,
+        backgroundColor: dark.main
+      },
+      ".on-steel .MuiButton-root.MuiButton-contained, .on-steel .MuiButton-root.MuiButton-outlined": {
+        color: dark.contrastText,
+        backgroundColor: dark.main,
+        "&:hover": {
+          backgroundColor: dark[800]
+        }
+      },
       ...classes()
     }
   },
@@ -152,7 +165,6 @@ export const components = {
       },
       style: {
         color: dark.main,
-        borderRadius: 12,
         transition: "all 0.3s",
         backgroundColor: "transparent",
         ":hover": {
@@ -181,20 +193,41 @@ export const components = {
     },
     styleOverrides: {
       sizeSmall: {
-        borderRadius: 6
+        borderRadius: 999
       },
       sizeMedium: {
-        borderRadius: 8
+        borderRadius: 999
       },
       sizeLarge: {
         padding: ".6rem 2.5rem",
-        borderRadius: 12
+        borderRadius: 999
       },
       root: {
         minWidth: 0,
         minHeight: 0,
         fontWeight: 500,
-        textTransform: "capitalize"
+        textTransform: "capitalize",
+        borderRadius: 999,
+        "&.MuiButton-root.MuiButton-contained": {
+          color: "#fff",
+          backgroundColor: secondary.main,
+          transition: "all 0.3s",
+          "&:hover": {
+            backgroundColor: secondary.dark
+          }
+        },
+        "&.MuiButton-root.MuiButton-contained.Mui-disabled": {
+          color: alpha("#fff", 0.75),
+          backgroundColor: alpha(secondary.main, 0.45)
+        },
+        "&.MuiButton-root.MuiButton-outlined": {
+          color: dark.main,
+          borderColor: secondary.main,
+          "&:hover": {
+            borderColor: secondary.dark,
+            backgroundColor: alpha(secondary.main, 0.12)
+          }
+        }
       }
     }
   },
@@ -236,7 +269,7 @@ export const components = {
   MuiIconButton: {
     styleOverrides: {
       root: {
-        borderRadius: 12
+        borderRadius: 999
       }
     }
   },

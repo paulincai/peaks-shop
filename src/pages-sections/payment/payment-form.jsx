@@ -42,6 +42,22 @@ import FormLabel from "./form-label";
 const PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = PUBLISHABLE_KEY ? loadStripe(PUBLISHABLE_KEY) : null;
 
+const CHECKOUT_EMAIL_KEY = "peaks:checkout-email";
+
+function readCheckoutEmail() {
+  try {
+    return window.sessionStorage.getItem(CHECKOUT_EMAIL_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function clearCheckoutEmail() {
+  try {
+    window.sessionStorage.removeItem(CHECKOUT_EMAIL_KEY);
+  } catch {}
+}
+
 export default function PaymentForm() {
   const [paymentMethod, setPaymentMethod] = useState("credit-card");
   const { state } = useCart();
@@ -123,6 +139,7 @@ function PaymentMethods({ paymentMethod, setPaymentMethod }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          email: readCheckoutEmail(),
           items: state.cart.map(({ id, title, price, qty, color, size }) => ({
             id,
             title,
@@ -166,6 +183,7 @@ function PaymentMethods({ paymentMethod, setPaymentMethod }) {
       }
 
       if (paymentIntent?.status === "succeeded") {
+        clearCheckoutEmail();
         const pending = consumePendingPurchase();
         if (pending) {
           trackPurchase({ ...pending, transactionId: paymentIntent.id });

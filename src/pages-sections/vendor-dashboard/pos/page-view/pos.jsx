@@ -9,6 +9,7 @@ import Grid from "@mui/material/Grid";
 import Button from "@mui/material/Button";
 
 import { getSizeStock } from "lib/products/availability";
+import { MAX_NOTE_LENGTH } from "lib/sales/constants";
 import { MAX_POS_ITEMS } from "lib/sales/fields";
 import { toMinorUnits } from "lib/stripe/cart";
 
@@ -24,6 +25,9 @@ const ERROR_MESSAGES = {
   invalid_qty: "One or more quantities are invalid.",
   invalid_method: "Choose a payment method.",
   invalid_email: "Enter a valid customer email or leave it blank.",
+  invalid_note: "Enter a valid giveaway note.",
+  note_required: "Add a note explaining what happened to these items.",
+  note_too_long: `The giveaway note is too long. Keep it under ${MAX_NOTE_LENGTH} characters.`,
   insufficient_stock:
     "Some items are no longer in stock. Update the cart and try again.",
   sale_failed: "The sale could not be recorded. Please try again.",
@@ -63,6 +67,7 @@ export default function PosPageView({
   const [search, setSearch] = useState("");
   const [chargeMethod, setChargeMethod] = useState("cash");
   const [customerEmail, setCustomerEmail] = useState("");
+  const [giveawayNote, setGiveawayNote] = useState("");
   const [pickerProduct, setPickerProduct] = useState(null);
   const [cardOpen, setCardOpen] = useState(false);
   const [sale, setSale] = useState(null);
@@ -179,6 +184,7 @@ export default function PosPageView({
   const resetCart = () => {
     setCart([]);
     setCustomerEmail("");
+    setGiveawayNote("");
     setStatus(null);
   };
 
@@ -223,6 +229,14 @@ export default function PosPageView({
       return;
     }
 
+    if (chargeMethod === "giveaway" && !giveawayNote.trim()) {
+      setStatus({
+        severity: "error",
+        message: ERROR_MESSAGES.note_required,
+      });
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -234,6 +248,8 @@ export default function PosPageView({
           chargeMethod,
           items: itemsPayload,
           customerEmail: customerEmail.trim() || undefined,
+          note:
+            chargeMethod === "giveaway" ? giveawayNote.trim() : undefined,
         }),
       });
       const data = await response.json().catch(() => null);
@@ -314,6 +330,7 @@ export default function PosPageView({
         onReset={() => {
           setSale(null);
           setChargeMethod("cash");
+          setGiveawayNote("");
         }}
       />
     );
@@ -367,6 +384,8 @@ export default function PosPageView({
             onChargeMethodChange={setChargeMethod}
             customerEmail={customerEmail}
             onCustomerEmailChange={setCustomerEmail}
+            giveawayNote={giveawayNote}
+            onGiveawayNoteChange={setGiveawayNote}
             onChangeQty={changeQty}
             onRemove={removeLine}
             onCharge={handleCharge}

@@ -1,14 +1,10 @@
 import Container from "@mui/material/Container";
 
 // LOCAL CUSTOM COMPONENTS
-import ProductTabs from "../product-tabs";
 import ProductIntro from "../product-intro";
 import ProductReviews from "../product-reviews";
 import RelatedProducts from "../related-products";
 import FrequentlyBought from "../frequently-bought";
-import ProductDescription from "../product-description";
-
-// CUSTOM DATA MODEL
 
 // ==============================================================
 
@@ -22,13 +18,6 @@ export default function ProductDetailsPageView(props) {
       <ProductIntro
         product={props.product}
         reviewSummary={props.reviewSummary}
-      />
-
-      {/* PRODUCT DESCRIPTION */}
-      <ProductTabs
-        description={
-          <ProductDescription description={props.product.description} />
-        }
       />
 
       {/* CUSTOMER REVIEWS */}

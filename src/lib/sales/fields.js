@@ -1,4 +1,8 @@
 import { cleanString } from "lib/sanitize";
+import {
+  MAX_NOTE_LENGTH,
+  SALE_CHARGE_METHODS,
+} from "lib/sales/constants";
 
 /**
  * POS sale input validation and the client-safe sale projection, shared by the
@@ -14,8 +18,6 @@ export const MAX_POS_QTY = 999;
 export const MAX_EMAIL_LENGTH = 254;
 export const MAX_SIZE_LABEL = 16;
 export const MAX_COLOR_LABEL = 40;
-
-export const POS_CHARGE_METHODS = ["cash", "card", "other"];
 
 // ObjectIds are 24 hex chars. Checking the shape here keeps this module free of
 // a mongoose import while still rejecting obviously malformed product ids.
@@ -61,7 +63,7 @@ export function normalizePosLines(items) {
 export function normalizeChargeMethod(value) {
   const method = typeof value === "string" ? value.trim().toLowerCase() : "";
 
-  return POS_CHARGE_METHODS.includes(method) ? method : null;
+  return SALE_CHARGE_METHODS.includes(method) ? method : null;
 }
 
 // Returns `{ email }` (empty string when omitted) or `{ error }` for a malformed
@@ -82,6 +84,23 @@ export function normalizeCustomerEmail(value) {
   return { email };
 }
 
+// Validates the free-text note. Giveaways require one (enforced by
+// normalizeSaleInput); normal sales may leave it blank. Overlong notes are
+// rejected instead of truncated so the stored description stays faithful.
+export function normalizeSaleNote(value) {
+  if (value === undefined || value === null || value === "") {
+    return { note: "" };
+  }
+
+  if (typeof value !== "string") return { error: "invalid_note" };
+
+  const note = value.trim();
+
+  if (note.length > MAX_NOTE_LENGTH) return { error: "note_too_long" };
+
+  return { note };
+}
+
 // Validates a full sale body. `requireMethod` is false for the card intent and
 // finalize routes, whose method is implicit.
 export function normalizeSaleInput(body, { requireMethod = true } = {}) {
@@ -93,18 +112,27 @@ export function normalizeSaleInput(body, { requireMethod = true } = {}) {
 
   if (emailResult.error) return emailResult;
 
+  const noteResult = normalizeSaleNote(body?.note);
+
+  if (noteResult.error) return noteResult;
+
   let chargeMethod = null;
 
   if (requireMethod) {
     chargeMethod = normalizeChargeMethod(body?.chargeMethod);
 
     if (!chargeMethod) return { error: "invalid_method" };
+
+    if (chargeMethod === "giveaway" && !noteResult.note) {
+      return { error: "note_required" };
+    }
   }
 
   return {
     lines: linesResult.lines,
     chargeMethod,
     customerEmail: emailResult.email,
+    note: noteResult.note,
   };
 }
 
@@ -166,6 +194,7 @@ export function toClientSale(sale) {
       size: item?.size || "",
     })),
     customerEmail: sale?.customerEmail || "",
+    note: sale?.note || "",
     createdAt: toIso(sale?.createdAt),
     finalizedAt: toIso(sale?.finalizedAt),
   };
