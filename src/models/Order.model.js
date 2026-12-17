@@ -6,6 +6,11 @@ const orderItemSchema = new mongoose.Schema(
   {
     productId: { type: String, required: true },
     title: { type: String, required: true },
+    // Snapshot of the shop and pre-discount shelf price at purchase time so
+    // discounts remain reconstructible even if the product changes or is
+    // deleted. Older orders may have these blank (see backfill script).
+    shopSlug: { type: String, default: "" },
+    listPrice: { type: Number, default: null },
     price: { type: Number, required: true },
     qty: { type: Number, required: true, min: 1 },
     // Which variant line was purchased. Required to decrement the right size at

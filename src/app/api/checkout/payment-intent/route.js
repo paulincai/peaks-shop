@@ -104,6 +104,10 @@ function resolveItems(items, productsById) {
     resolved.push({
       id: item.id,
       title: client.name || item.title,
+      // Snapshot the pre-discount shelf price and owning shop so discounts and
+      // shop attribution survive later product edits/deletes.
+      listPrice: client.price,
+      shopSlug: product.shopSlug || "",
       price: unitPrice,
       qty: item.qty,
       color: item.color || client.color || "",
@@ -219,6 +223,8 @@ export async function POST(request) {
             items: resolved.map((item) => ({
               productId: item.id,
               title: item.title,
+              shopSlug: item.shopSlug,
+              listPrice: item.listPrice,
               price: item.price,
               qty: item.qty,
               color: item.color,

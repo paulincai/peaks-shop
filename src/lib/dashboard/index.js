@@ -1,6 +1,17 @@
 import connectDB from "lib/mongodb";
 import { num, round2 } from "lib/numbers";
 import { totalStock } from "lib/products/availability";
+import {
+  addDays,
+  buildOnlineTransactions,
+  buildPosTransactions,
+  businessParts,
+  startOfBusinessDay,
+  startOfBusinessMonth,
+  startOfBusinessYear,
+  startOfPreviousBusinessMonth,
+  weekdayFormatter,
+} from "lib/reports/sales";
 import { getStoreSettings } from "lib/store-settings";
 import Order from "models/Order.model";
 import Product from "models/Product.model";
@@ -8,10 +19,8 @@ import Sale from "models/Sale.model";
 
 import {
   CARD_FEE_RATE,
-  computeShippingShare,
   isPositiveChange,
   percentChange,
-  priceTransaction,
   SHIPPING_COST_PER_PACKAGE,
   summarizeTransactions,
 } from "./profitability";
@@ -20,10 +29,11 @@ import {
  * Real-data feeds for the vendor dashboard. Both sale sources count:
  *
  * - `Sale` (POS) is already scoped by `shopSlug`.
- * - `Order` (online) has no shop scope, so it is filtered by the shop's product
- *   ids and each line is attributed to this shop. Orders containing another
- *   shop's products only contribute this shop's lines, and the per-package
- *   shipping cost is split pro-rata so the AED 25 is never double-counted.
+ * - `Order` (online) has no shop scope, so lines are attributed to this shop by
+ *   the snapshotted `item.shopSlug` (falling back to the shop's product ids for
+ *   legacy rows). Orders containing another shop's products only contribute
+ *   this shop's lines, and the per-package shipping cost is split pro-rata so
+ *   the AED 25 is never double-counted.
  *
  * Only `paid` transactions drive the money metrics. Pending/failed/canceled
  * records are ignored so profitability reflects money actually collected.
@@ -44,140 +54,12 @@ const MONTHS = [
   "Dec",
 ];
 
-// Sales are measured on the UAE business day, regardless of where the app is
-// hosted. The UAE has no daylight saving, so Asia/Dubai is a fixed UTC+4.
-const BUSINESS_TIME_ZONE = "Asia/Dubai";
-const BUSINESS_OFFSET_MS = 4 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const businessPartsFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: BUSINESS_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hourCycle: "h23",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-});
-
-const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
-  weekday: "short",
-  timeZone: BUSINESS_TIME_ZONE,
-});
-
-function businessParts(date) {
-  const parts = {};
-
-  for (const part of businessPartsFormatter.formatToParts(date)) {
-    if (part.type !== "literal") parts[part.type] = part.value;
-  }
-
-  return {
-    year: Number(parts.year),
-    month: Number(parts.month),
-    day: Number(parts.day),
-  };
-}
-
-function startOfBusinessDay(date) {
-  const { year, month, day } = businessParts(date);
-
-  return new Date(Date.UTC(year, month - 1, day) - BUSINESS_OFFSET_MS);
-}
-
-function startOfBusinessMonth(date) {
-  const { year, month } = businessParts(date);
-
-  return new Date(Date.UTC(year, month - 1, 1) - BUSINESS_OFFSET_MS);
-}
-
-function startOfPreviousBusinessMonth(date) {
-  const { year, month } = businessParts(date);
-
-  return new Date(Date.UTC(year, month - 2, 1) - BUSINESS_OFFSET_MS);
-}
-
-function startOfBusinessYear(date) {
-  const { year } = businessParts(date);
-
-  return new Date(Date.UTC(year, 0, 1) - BUSINESS_OFFSET_MS);
-}
-
-function addDays(date, days) {
-  return new Date(date.getTime() + days * DAY_MS);
-}
-
 function inRange(transaction, from, to) {
-  const time = new Date(transaction.createdAt).getTime();
+  const time = new Date(transaction.occurredAt).getTime();
 
   if (!Number.isFinite(time)) return false;
 
   return time >= from.getTime() && (!to || time < to.getTime());
-}
-
-function buildPosTransactions(sales) {
-  return (sales || []).map((sale) => {
-    const items = sale.items || [];
-    const gross = items.reduce(
-      (total, item) => total + num(item.unitPrice) * num(item.qty),
-      0,
-    );
-    const units = items.reduce((total, item) => total + num(item.qty), 0);
-
-    return {
-      id: String(sale._id),
-      createdAt: sale.createdAt,
-      channel: "pos",
-      gross,
-      units,
-      isCard: sale.chargeMethod === "card",
-      // In-person goods are handed over; there is no shipment to pay for.
-      shipping: 0,
-      product: items[0]?.title || "In-person sale",
-      itemCount: items.length,
-    };
-  });
-}
-
-function buildOnlineTransactions(orders, shopProductIds) {
-  const transactions = [];
-
-  for (const order of orders || []) {
-    const items = order.items || [];
-    const orderUnits = items.reduce((total, item) => total + num(item.qty), 0);
-
-    let gross = 0;
-    let units = 0;
-    const shopItems = [];
-
-    for (const item of items) {
-      if (!shopProductIds.has(String(item.productId))) continue;
-
-      gross += num(item.price) * num(item.qty);
-      units += num(item.qty);
-      shopItems.push(item);
-    }
-
-    if (units <= 0) continue;
-
-    transactions.push({
-      id: String(order._id),
-      // Attribute online revenue to the moment it was collected, not when the
-      // checkout was started, so period boundaries are correct.
-      createdAt: order.paidAt || order.createdAt,
-      channel: "online",
-      gross,
-      units,
-      isCard: true,
-      // One package per order, shared across every unit in it.
-      shipping: computeShippingShare(orderUnits, units),
-      product: shopItems[0]?.title || "Online order",
-      itemCount: shopItems.length,
-    });
-  }
-
-  return transactions;
 }
 
 function makeCard({
@@ -288,28 +170,37 @@ export async function getVendorDashboard(shopSlug) {
 
   // Narrow the order read to this shop's products before any in-memory work so
   // one vendor's dashboard never scans every marketplace order.
-  const orders = shopProductIds.length
-    ? await Order.find({
-        status: "paid",
-        "items.productId": { $in: shopProductIds },
+  const orders = await Order.find({
+    status: "paid",
+    $and: [
+      {
+        $or: [
+          { "items.shopSlug": shopSlug },
+          { "items.productId": { $in: shopProductIds } },
+        ],
+      },
+      {
         $or: [
           { paidAt: { $gte: rangeStart } },
           { paidAt: null, createdAt: { $gte: rangeStart } },
         ],
-      })
-        .select("items amount createdAt paidAt")
-        .lean()
-    : [];
+      },
+    ],
+  })
+    .select("items currency amount createdAt paidAt")
+    .lean();
 
   const transactions = [
-    ...buildPosTransactions(sales),
-    ...buildOnlineTransactions(orders, shopProductIdSet),
-  ]
-    .map((transaction) => priceTransaction(transaction, vatRate))
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    ...buildPosTransactions(sales, vatRate),
+    ...buildOnlineTransactions(orders, {
+      shopSlug,
+      shopProductIds: shopProductIdSet,
+      vatRate,
+    }),
+  ].sort(
+    (a, b) =>
+      new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime(),
+  );
 
   const thisMonthStart = startOfBusinessMonth(now);
   const thisWeekStart = addDays(startOfBusinessDay(now), -6);
@@ -388,7 +279,7 @@ export async function getVendorDashboard(shopSlug) {
   const monthlyProfit = Array(12).fill(0);
 
   for (const transaction of transactions) {
-    const date = new Date(transaction.createdAt);
+    const date = new Date(transaction.occurredAt);
 
     if (!Number.isFinite(date.getTime())) continue;
 

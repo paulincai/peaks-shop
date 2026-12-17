@@ -125,6 +125,8 @@ export function resolveSaleLines(lines, productsById) {
       productId: String(line.productId),
       title: client.name,
       sku: client.slug,
+      // Pre-discount shelf price snapshot for discount reporting.
+      listPrice: client.price,
       price: unitPrice,
       qty: line.qty,
       color: line.color || client.color || "",
@@ -198,6 +200,10 @@ export async function finalizeSale({
         productId: line.productId,
         title: line.title,
         sku: line.sku || "",
+        listPrice:
+          line.listPrice === undefined || line.listPrice === null
+            ? null
+            : Number(line.listPrice) || 0,
         unitPrice: Number(line.price) || 0,
         qty: line.qty,
         color: line.color || "",

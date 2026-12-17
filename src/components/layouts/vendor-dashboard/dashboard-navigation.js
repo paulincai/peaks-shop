@@ -139,9 +139,19 @@ export function getVendorNavigation(shopSlug) {
       path: `${base}/reviews`,
     },
     {
+      name: "Reports",
+      icon: duotone.ProjectChart,
+      path: `${base}/reports`,
+    },
+    {
       name: "Shop Setting",
       icon: duotone.SiteSetting,
       path: `${base}/shop-settings`,
+    },
+    {
+      name: "API Keys",
+      icon: duotone.Settings,
+      path: `${base}/api-keys`,
     },
     {
       name: "Support Tickets",

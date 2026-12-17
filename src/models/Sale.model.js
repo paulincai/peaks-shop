@@ -12,6 +12,8 @@ const saleItemSchema = new mongoose.Schema(
     productId: { type: String, required: true },
     title: { type: String, required: true },
     sku: { type: String, default: "" },
+    // Pre-discount shelf price snapshot; null for legacy rows (see backfill).
+    listPrice: { type: Number, default: null },
     unitPrice: { type: Number, required: true },
     qty: { type: Number, required: true, min: 1 },
     color: { type: String, default: "" },

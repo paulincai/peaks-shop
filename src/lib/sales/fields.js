@@ -156,6 +156,10 @@ export function toClientSale(sale) {
       productId: String(item?.productId || ""),
       title: item?.title || "",
       sku: item?.sku || "",
+      listPrice:
+        item?.listPrice === null || item?.listPrice === undefined
+          ? null
+          : Number(item.listPrice) || 0,
       unitPrice: Number(item?.unitPrice) || 0,
       qty: Number(item?.qty) || 0,
       color: item?.color || "",
